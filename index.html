@@ -482,6 +482,7 @@
         pronunciationProgress: {},
         listeningDone: {},
         speakingDone: {},
+        topicProgress: {},
         dailyDone: {
           date: new Date().toISOString().slice(0, 10),
           pron: false,
@@ -535,6 +536,13 @@
           }
         ],
         ui: {
+          roadmapLevel: 'basic',
+          activeTopicId: 'basic-greetings',
+          topicSection: 'culture',
+          topicVocabIdx: 0,
+          topicArtStep: 0,
+          topicPhraseCtx: 'work',
+          topicRoleplayIdx: 0,
           vocabTrack: 'all',
           vocabWord: 'banana',
           vocabQuery: '',
@@ -578,6 +586,7 @@
           merged.settings = Object.assign(deepClone(DEFAULT_STATE.settings), parsed.settings || {});
           merged.profile = Object.assign(deepClone(DEFAULT_STATE.profile), parsed.profile || {});
           merged.ui = Object.assign(deepClone(DEFAULT_STATE.ui), parsed.ui || {});
+          merged.topicProgress = (parsed.topicProgress && typeof parsed.topicProgress === 'object') ? parsed.topicProgress : {};
           // Keep default speed strictly at 1.0x until user explicitly adjusts it
           if (!(parsed.settings && parsed.settings.userAdjustedSpeed === true)) {
             merged.settings.speed = 1.0;
@@ -589,6 +598,8 @@
           if (typeof merged.settings.loopArt !== 'boolean') merged.settings.loopArt = false;
           if (typeof merged.ui.vocabArtStep !== 'number') merged.ui.vocabArtStep = 0;
           if (typeof merged.ui.pronArtStep !== 'number') merged.ui.pronArtStep = 0;
+          if (typeof merged.ui.topicArtStep !== 'number') merged.ui.topicArtStep = 0;
+          if (typeof merged.ui.topicVocabIdx !== 'number') merged.ui.topicVocabIdx = 0;
           if (typeof merged.ui.showViInSpeaking !== 'boolean') merged.ui.showViInSpeaking = true;
           const today = new Date().toISOString().slice(0, 10);
           if (!merged.dailyDone || merged.dailyDone.date !== today) {
@@ -3206,6 +3217,747 @@
       ];
 
       // ============================================================
+      // 4B. STRUCTURED TOPIC ROADMAP (BASIC -> INTERMEDIATE -> ADVANCED)
+      // ============================================================
+      const ROADMAP_LEVELS = [
+        {
+          id: 'basic',
+          label: 'Cơ bản',
+          badge: 'A0 – A1',
+          subtitle: 'Xây gốc phản xạ: chào hỏi, giới thiệu, lịch sự & câu ngắn hằng ngày',
+          topics: [
+            {
+              id: 'basic-greetings',
+              num: '01',
+              title: 'Văn hóa chào hỏi',
+              summary: 'Chào theo buổi · Xã giao · Công việc, lớp học & tạm biệt',
+              tag: '5 phần · Đầy đủ',
+              status: 'ready'
+            },
+            {
+              id: 'basic-intro',
+              num: '02',
+              title: 'Giới thiệu bản thân & công việc',
+              summary: 'Tên, nghề nghiệp, nơi làm việc, học tập & sở thích',
+              tag: 'Sắp xây dựng',
+              status: 'planned'
+            },
+            {
+              id: 'basic-polite',
+              num: '03',
+              title: 'Cảm ơn, Xin lỗi & Xin phép',
+              summary: 'Thank you, Sorry, Excuse me & nhờ nhắc lại lịch sự',
+              tag: 'Sắp xây dựng',
+              status: 'planned'
+            },
+            {
+              id: 'basic-time',
+              num: '04',
+              title: 'Số đếm, Giờ giấc & Lịch hẹn',
+              summary: 'Hỏi giờ, chốt lịch họp, ngày tháng & deadline',
+              tag: 'Sắp xây dựng',
+              status: 'planned'
+            },
+            {
+              id: 'basic-questions',
+              num: '05',
+              title: 'Hỏi đáp ngắn nơi làm việc & lớp học',
+              summary: 'Hỏi giảng viên, hỏi đồng nghiệp khi chưa hiểu rõ',
+              tag: 'Sắp xây dựng',
+              status: 'planned'
+            },
+            {
+              id: 'basic-daily',
+              num: '06',
+              title: 'Sinh hoạt & Gọi đồ hằng ngày',
+              summary: 'Quán cà phê, mua sắm, hỏi đường & nhờ giúp đỡ',
+              tag: 'Sắp xây dựng',
+              status: 'planned'
+            }
+          ]
+        },
+        {
+          id: 'intermediate',
+          label: 'Trung cấp',
+          badge: 'A2 – B1',
+          subtitle: 'Giao tiếp trôi chảy trong họp hành, học tập & làm việc nhóm',
+          topics: [
+            {
+              id: 'int-meetings',
+              num: '07',
+              title: 'Họp online & Báo cáo tiến độ',
+              summary: 'Mở họp, chia màn hình, cập nhật việc đã làm & vướng mắc',
+              tag: 'Chặng 2',
+              status: 'planned'
+            },
+            {
+              id: 'int-presentation',
+              num: '08',
+              title: 'Thuyết trình & Thảo luận nhóm',
+              summary: 'Mở đầu bài nói, chuyển slide, đồng tình & góp ý nhẹ nhàng',
+              tag: 'Chặng 2',
+              status: 'planned'
+            },
+            {
+              id: 'int-email',
+              num: '09',
+              title: 'Email, Tin nhắn & Xác nhận việc',
+              summary: 'Nhắn Slack/Teams tự nhiên, xác nhận lịch & xin phản hồi',
+              tag: 'Chặng 2',
+              status: 'planned'
+            }
+          ]
+        },
+        {
+          id: 'advanced',
+          label: 'Nâng cao',
+          badge: 'B2+',
+          subtitle: 'Phản xạ tự nhiên, tranh luận chuyên nghiệp & nghe tốc độ bản xứ',
+          topics: [
+            {
+              id: 'adv-opinion',
+              num: '10',
+              title: 'Trình bày quan điểm & Tranh luận',
+              summary: 'Bảo vệ ý kiến thuyết phục, phản biện lịch sự',
+              tag: 'Chặng 3',
+              status: 'planned'
+            },
+            {
+              id: 'adv-negotiation',
+              num: '11',
+              title: 'Đàm phán & Xử lý tình huống khó',
+              summary: 'Xin dời hạn, từ chối khéo & thương lượng phương án',
+              tag: 'Chặng 3',
+              status: 'planned'
+            },
+            {
+              id: 'adv-native',
+              num: '12',
+              title: 'Nghe bản xứ nhanh & Thành ngữ công sở',
+              summary: 'Nối âm tốc độ cao, cụm từ bản xứ hay dùng trong họp',
+              tag: 'Chặng 3',
+              status: 'planned'
+            }
+          ]
+        }
+      ];
+
+      const TOPIC_CURRICULUM = {
+        'basic-greetings': {
+          id: 'basic-greetings',
+          num: '01',
+          levelLabel: 'Cơ bản · Chủ đề 1',
+          title: 'Văn hóa chào hỏi',
+          cultureRules: [
+            {
+              id: 'cr-time',
+              badge: 'Quy tắc 1',
+              title: 'Chào theo khung giờ (và bẫy "Good night")',
+              note: 'Người Việt hay nhầm dùng "Good night" để chào buổi tối. Trong tiếng Anh, "Good night" CHỈ dùng lúc chia tay về ngủ.',
+              rows: [
+                { tag: '05h – 12h', en: 'Good morning', viSound: 'gút MÓ(r)-nình', vi: 'Chào buổi sáng (lúc gặp)' },
+                { tag: '12h – 18h', en: 'Good afternoon', viSound: 'gút ép-tờ-NUN', vi: 'Chào buổi chiều (lúc gặp)' },
+                { tag: 'Sau 18h', en: 'Good evening', viSound: 'gút ÍI(v)-nình', vi: 'Chào buổi tối (lúc mới gặp)' },
+                { tag: '⚠️ Chia tay', en: 'Good night', viSound: 'gút NAI(t)', vi: 'Chúc ngủ ngon / Tạm biệt tối muộn' }
+              ]
+            },
+            {
+              id: 'cr-howareyou',
+              badge: 'Quy tắc 2',
+              title: '"How are you?" là câu chào, không phải hỏi bệnh',
+              note: 'Giống người Việt hỏi "Ăn cơm chưa?", đối phương chỉ chào xã giao. Đáp ngắn gọn, tích cực rồi hỏi lại — tránh câu sách cũ cứng nhắc "I am fine, thank you, and you?".',
+              rows: [
+                { tag: 'Họ hỏi', en: 'How are you?', viSound: 'HAO a du?', vi: 'Chào bạn, khỏe không?' },
+                { tag: 'Đáp tự nhiên', en: "I'm good, thanks. And you?", viSound: 'aim GÚT, (th)enk(s). èn DIU?', vi: 'Mình ổn, cảm ơn. Còn bạn?' },
+                { tag: 'Công sở', en: 'Doing well, thank you. How about you?', viSound: 'ĐU-ình weo, (th)enk diu. HAO ờ-bao diu?', vi: 'Tôi vẫn tốt, cảm ơn. Còn anh/chị?' }
+              ]
+            },
+            {
+              id: 'cr-meet-see',
+              badge: 'Quy tắc 3',
+              title: 'Gặp lần đầu khác hoàn toàn Gặp lại người quen',
+              note: 'Rất nhiều người Việt nói "Nice to meet you" với cả đồng nghiệp đã làm chung lâu năm — người bản xứ sẽ thấy lạ!',
+              rows: [
+                { tag: 'Lần đầu gặp', en: 'Nice to meet you!', viSound: 'NAI(s) tờ MÍT-du!', vi: 'Rất vui được làm quen với bạn!' },
+                { tag: 'Đã quen rồi', en: 'Nice to see you again!', viSound: 'NAI(s) tờ XÍ-du ờ-GHEN!', vi: 'Rất vui được gặp lại bạn!' },
+                { tag: 'Xưng hô', en: 'Good morning, Professor. / Hi Alex!', viSound: 'gút MÓ(r)-nình prờ-FÉ-xờ(r) / hai É-lệk(s)', vi: 'Lớp học: Professor/Teacher · Đồng nghiệp: gọi tên riêng' }
+              ]
+            },
+            {
+              id: 'cr-register',
+              badge: 'Quy tắc 4',
+              title: 'Chọn đúng mức độ: Trang trọng vs Thân mật',
+              note: 'Không dùng "Hey!" hay "What\'s up?" với sếp, khách hàng hoặc giảng viên lần đầu gặp. An toàn nhất cho mọi hoàn cảnh là "Hello" hoặc "Good morning/afternoon".',
+              rows: [
+                { tag: 'Trang trọng', en: 'Hello, pleased to meet you.', viSound: 'hờ-LÔU, plii(z)d tờ MÍT-du', vi: 'Sếp, khách hàng, phỏng vấn, giảng viên' },
+                { tag: 'Tự nhiên', en: "Hi! How's it going?", viSound: 'hai! hao-zịt GÔ-ình?', vi: 'Đồng nghiệp, bạn học cùng lớp' },
+                { tag: 'Thân mật', en: "Hey, what's up?", viSound: 'hây, WẮT-xắp?', vi: 'Chỉ dùng với bạn thân / đồng nghiệp rất thân' }
+              ]
+            }
+          ],
+          vocab: [
+            {
+              word: 'hello',
+              track: 'work',
+              level: 'Chào chuẩn',
+              ipa: '/həˈloʊ/',
+              viSound: 'hờ - LÔU',
+              viSoundNote: 'Nhấn mạnh âm sau "LÔU" và khép nhẹ môi tròn ở cuối. Dùng an toàn với mọi đối tượng.',
+              syllables: [{ en: 'hel', vi: 'hờ', stressed: false }, { en: 'LO', vi: 'LÔU', stressed: true }],
+              artSteps: [
+                { sound: '/l/', label: 'Bước 1: l (đầu lưỡi chạm lợi)', pose: 'alveolar_l', voiced: true, tonguePos: 'Đầu lưỡi chạm nhẹ vào lợi trên ngay sau răng cửa.', tongueMove: 'Hạ nhanh đầu lưỡi xuống để mở vào âm ÔU.', airflow: 'Hơi rung êm thoát qua hai bên mép lưỡi.' },
+                { sound: '/oʊ/', label: 'Bước 2: LÔU (tròn môi)', pose: 'round_w_u', voiced: true, tonguePos: 'Lưỡi lùi nhẹ phía sau, môi bắt đầu mở vừa.', tongueMove: 'Cuối âm thu tròn hai môi lại như sắp huýt sáo.', airflow: 'Âm vang cao và dài hơn âm "hờ" ban đầu.' }
+              ],
+              meaning: {
+                pos: 'Lời chào · An toàn mọi lúc',
+                core: 'Xin chào',
+                howToUnderstand: 'Lời chào lịch sự, chuẩn mực nhất — dùng được cả khi gọi điện, mở đầu họp online, gặp sếp hay thầy cô.',
+                example: { en: 'Hello everyone, welcome to the meeting.', vi: 'Xin chào mọi người, chào mừng đến với buổi họp.' },
+                confusable: 'Đừng đọc ngang "hê lô" bằng nhau — nhấn cao lên ở "LÔU" (hờ-LÔU) sẽ nghe Tây hơn hẳn.'
+              }
+            },
+            {
+              word: 'good morning',
+              track: 'work',
+              level: '05h – 12h',
+              ipa: '/ɡʊd ˈmɔːr.nɪŋ/',
+              viSound: 'gút MÓ(r)-nình',
+              viSoundNote: 'Trọng âm rơi vào "MÓ(r)". Khi nói tự nhiên, âm /d/ ở "good" chỉ chặn nhẹ lưỡi chứ không đọc rõ "gút-đờ".',
+              syllables: [{ en: 'good', vi: 'gút', stressed: false }, { en: 'MOR', vi: 'MÓ(r)', stressed: true }, { en: 'ning', vi: 'nình', stressed: false }],
+              artSteps: [
+                { sound: '/ɡ/', label: 'Bước 1: g (gốc lưỡi chạm vòm)', pose: 'velar_stop', voiced: true, tonguePos: 'Gốc lưỡi nâng lên chạm vòm mềm phía sau.', tongueMove: 'Bật nhẹ gốc lưỡi xuống vào vần "út".', airflow: 'Cổ họng rung nhẹ, không bật hơi mạnh.' },
+                { sound: '/r/', label: 'Bước 2: MÓ(r) (uốn nhẹ lưỡi)', pose: 'retroflex_r', voiced: true, tonguePos: 'Đầu lưỡi hơi cong lên phía sau, không chạm vòm.', tongueMove: 'Giữ lưỡi uốn nhẹ khi nối sang âm mũi /n/.', airflow: 'Hơi rung đều từ cổ họng, tạo màu giọng Mỹ.' },
+                { sound: '/ŋ/', label: 'Bước 3: -nình (âm mũi ng)', pose: 'nasal_n', voiced: true, tonguePos: 'Đầu lưỡi chạm lợi rồi gốc lưỡi nâng nhẹ cho đuôi -ng.', tongueMove: 'Thả lỏng nhẹ giọng ở âm cuối.', airflow: 'Luồng hơi rung đi lên khoang mũi.' }
+              ],
+              meaning: {
+                pos: 'Chào buổi sáng',
+                core: 'Chào buổi sáng (trước 12h trưa)',
+                howToUnderstand: 'Câu chào công sở & lớp học chuẩn nhất vào buổi sáng. Có thể thêm tên người nghe phía sau: "Good morning, Minh!"',
+                example: { en: 'Good morning, team! Ready to start?', vi: 'Chào buổi sáng cả nhóm! Sẵn sàng bắt đầu chưa?' },
+                confusable: 'Chỉ dùng trước 12 giờ trưa. Sau 12 giờ chuyển ngay sang "Good afternoon".'
+              }
+            },
+            {
+              word: 'good afternoon',
+              track: 'work',
+              level: '12h – 18h',
+              ipa: '/ɡʊd ˌæf.tərˈnuːn/',
+              viSound: 'gút ép-tờ-NUN',
+              viSoundNote: 'Nhấn mạnh nhất ở cuối "NUN" (kéo dài nhẹ âm u) và nhớ chạm răng trên lên môi dưới ở âm /f/ của "af-".',
+              syllables: [{ en: 'good', vi: 'gút', stressed: false }, { en: 'af', vi: 'ép(f)', stressed: false }, { en: 'ter', vi: 'tờ', stressed: false }, { en: 'NOON', vi: 'NUN', stressed: true }],
+              artSteps: [
+                { sound: '/æ/', label: 'Bước 1: ép (mở hàm /æ/)', pose: 'open_front_ae', voiced: true, tonguePos: 'Hạ cằm mở miệng rộng, lưỡi nằm thấp phía trước.', tongueMove: 'Mở lai giữa "e" và "a".', airflow: 'Hơi vang mở rõ trước khi chuyển sang /f/.' },
+                { sound: '/f/', label: 'Bước 2: (f) răng chạm môi dưới', pose: 'labiodental_f', voiced: false, tonguePos: 'Răng cửa trên chạm nhẹ lên lòng môi dưới.', tongueMove: 'Thổi luồng gió mảnh rồi bật nhanh sang /t/.', airflow: 'Gió xì nhẹ qua khe răng-môi, KHÔNG rung cổ.' },
+                { sound: '/uː/ + /n/', label: 'Bước 3: NUN (tròn môi + mũi)', pose: 'round_w_u', voiced: true, tonguePos: 'Chu tròn môi cho âm u dài, rồi đầu lưỡi chạm lợi trên kết thúc bằng /n/.', tongueMove: 'Giữ tròn môi gọn rồi khép lưỡi lên lợi.', airflow: 'Hơi vang cao ở "NUN", cuối hơi đi lên mũi.' }
+              ],
+              meaning: {
+                pos: 'Chào buổi chiều',
+                core: 'Chào buổi chiều (12h – 18h)',
+                howToUnderstand: 'Dùng rất nhiều trong họp chiều với khách hàng, sếp hoặc giảng viên lớp ca chiều.',
+                example: { en: 'Good afternoon, Ms. Lan. Thanks for joining.', vi: 'Chào buổi chiều chị Lan. Cảm ơn chị đã tham gia.' },
+                confusable: 'Đừng quên âm /f/ trong "afternoon" — đừng đọc thành "áp-tơ-nun" kiểu tiếng Việt.'
+              }
+            },
+            {
+              word: 'good evening',
+              track: 'education',
+              level: 'Sau 18h (lúc gặp)',
+              ipa: '/ɡʊd ˈiːv.nɪŋ/',
+              viSound: 'gút ÍI(v)-nình',
+              viSoundNote: 'Chỉ có 2 nhịp "ÍV - nình" (KHÔNG đọc 3 tiếng "i-vơ-ninh"!). Kéo dài "Í" rồi chạm răng trên lên môi dưới rung nhẹ âm /v/.',
+              syllables: [{ en: 'good', vi: 'gút', stressed: false }, { en: 'EVE', vi: 'ÍI(v)', stressed: true }, { en: 'ning', vi: 'nình', stressed: false }],
+              artSteps: [
+                { sound: '/iː/', label: 'Bước 1: Í (kéo dài cười nhẹ)', pose: 'high_front_i', voiced: true, tonguePos: 'Khóe miệng kéo ngang như cười mỉm, lưỡi nâng cao phía trước.', tongueMove: 'Kéo dài âm "i" rõ rồi đưa môi dưới chạm răng trên.', airflow: 'Âm cao, sáng và nhấn mạnh nhất cụm.' },
+                { sound: '/v/', label: 'Bước 2: (v) răng-môi rung cổ', pose: 'labiodental_f', voiced: true, tonguePos: 'Răng trên chạm nhẹ môi dưới như âm /f/.', tongueMove: 'Giữ rung nhẹ 0.1s rồi nối thẳng sang "nình".', airflow: 'Cổ họng RUNG rõ khi gió thoát qua khe răng-môi.' },
+                { sound: '/n/', label: 'Bước 3: -nình (âm mũi)', pose: 'nasal_n', voiced: true, tonguePos: 'Đầu lưỡi áp lên lợi trên chặn khoang miệng.', tongueMove: 'Thả nhẹ giọng xuống ở cuối từ.', airflow: 'Hơi rung thoát nhẹ lên khoang mũi.' }
+              ],
+              meaning: {
+                pos: 'Chào buổi tối',
+                core: 'Chào buổi tối (dùng khi mới gặp sau 18h)',
+                howToUnderstand: 'Vào lớp học tối, gặp đối tác ăn tối hoặc họp muộn, luôn mở lời bằng "Good evening" (chứ KHÔNG dùng Good night).',
+                example: { en: 'Good evening, class! How was your day?', vi: 'Chào buổi tối cả lớp! Hôm nay của mọi người thế nào?' },
+                confusable: 'Lúc GẶP buổi tối: Good evening · Lúc CHIA TAY đi ngủ: Good night.'
+              }
+            },
+            {
+              word: 'good night',
+              track: 'daily',
+              level: '⚠️ Chỉ lúc chia tay',
+              ipa: '/ɡʊd naɪt/',
+              viSound: 'gút NAI(t)',
+              viSoundNote: 'Bật nhẹ âm /t/ ở cuối "NAI(t)". Nhớ kỹ: KHÔNG dùng khi mới gặp nhau buổi tối!',
+              syllables: [{ en: 'good', vi: 'gút', stressed: false }, { en: 'NIGHT', vi: 'NAI(t)', stressed: true }],
+              artSteps: [
+                { sound: '/n/', label: 'Bước 1: n (lưỡi chạm lợi)', pose: 'nasal_n', voiced: true, tonguePos: 'Đầu lưỡi đặt sát lợi trên.', tongueMove: 'Hạ lưỡi mượt sang vần "ai".', airflow: 'Hơi rung nhẹ qua mũi.' },
+                { sound: '/t/', label: 'Bước 2: (t) bật nhẹ cuối', pose: 'alveolar_stop', voiced: false, tonguePos: 'Đầu lưỡi chạm nhanh lên lợi trên sau vần "ai".', tongueMove: 'Bật nhẹ đầu lưỡi xuống tạo tiếng /t/ gọn.', airflow: 'Một nhịp hơi gió nhỏ, KHÔNG rung cổ.' }
+              ],
+              meaning: {
+                pos: 'Lời chúc ngủ ngon / Tạm biệt tối',
+                core: 'Chúc ngủ ngon / Tạm biệt buổi tối',
+                howToUnderstand: 'Chỉ nói khi kết thúc buổi học tối, kết thúc cuộc gọi tối muộn hoặc trước khi đi ngủ.',
+                example: { en: 'Good night! See you tomorrow morning.', vi: 'Chúc ngủ ngon / Chào tạm biệt tối nhé! Hẹn sáng mai gặp.' },
+                confusable: 'Gặp thầy cô lúc 8h tối mà nói "Good night, teacher!" là giống như đuổi thầy đi ngủ vậy — hãy nói "Good evening"!'
+              }
+            },
+            {
+              word: 'nice to meet you',
+              track: 'work',
+              level: 'Gặp lần đầu',
+              ipa: '/naɪs tə ˈmiːt juː/',
+              viSound: 'NAI(s) tờ MÍ-chiu',
+              viSoundNote: 'Người bản xứ nối /t/ của "meet" với /j/ của "you" thành âm giống "chiu" → nghe như "Nai-x tờ MÍ-chiu"!',
+              syllables: [{ en: 'NICE', vi: 'NAI(s)', stressed: true }, { en: 'to', vi: 'tờ', stressed: false }, { en: 'MEET', vi: 'MÍ(t)', stressed: true }, { en: 'you', vi: 'chiu', stressed: false }],
+              artSteps: [
+                { sound: '/s/', label: 'Bước 1: NAI(s) xì gió nhẹ', pose: 'alveolar_fric', voiced: false, tonguePos: 'Đầu lưỡi sát lợi trên, khép nhẹ hai hàm răng.', tongueMove: 'Xì gió mảnh /s/ rồi chuyển nhanh sang "tờ".', airflow: 'Luồng gió mảnh, sắc, không rung cổ.' },
+                { sound: '/iː/', label: 'Bước 2: MÍ (kéo dài cười nhẹ)', pose: 'high_front_i', voiced: true, tonguePos: 'Khóe miệng kéo ngang, lưỡi nâng cao phía trước.', tongueMove: 'Kéo rõ âm /iː/ để không nhầm từ khác.', airflow: 'Âm cao, rõ và là trọng tâm của cả câu.' },
+                { sound: '/tʃ/', label: 'Bước 3: -chiu (nối t + y)', pose: 'postalveolar_fric', voiced: false, tonguePos: 'Đầu lưỡi chạm sau lợi, hai môi chu nhẹ ra trước.', tongueMove: 'Bật nhanh vào âm "iu" để nối mượt "meet you".', airflow: 'Hơi bật gọn, tự nhiên như người Mỹ.' }
+              ],
+              meaning: {
+                pos: 'Câu chào gặp lần đầu',
+                core: 'Rất vui được gặp bạn (lần đầu tiên)',
+                howToUnderstand: 'Dùng ngay sau khi biết tên một người mới (đồng nghiệp mới, khách hàng mới, bạn học mới). Khi người ta nói câu này với bạn, đáp lại: "Nice to meet you too!"',
+                example: { en: "Hi, I'm Minh. Nice to meet you!", vi: 'Chào bạn, mình là Minh. Rất vui được gặp bạn!' },
+                confusable: 'Nếu đã quen từ trước rồi thì đổi "meet" thành "see": "Nice to see you!"'
+              }
+            },
+            {
+              word: 'nice to see you',
+              track: 'work',
+              level: 'Gặp lại người quen',
+              ipa: '/naɪs tə ˈsiː juː/',
+              viSound: 'NAI(s) tờ XÍ-du',
+              viSoundNote: 'Thay chữ "meet" bằng "see" (kéo dài "XÍ"). Thêm "again" ở cuối nếu lâu rồi mới gặp lại.',
+              syllables: [{ en: 'NICE', vi: 'NAI(s)', stressed: true }, { en: 'to', vi: 'tờ', stressed: false }, { en: 'SEE', vi: 'XÍ', stressed: true }, { en: 'you', vi: 'du', stressed: false }],
+              artSteps: [
+                { sound: '/s/', label: 'Bước 1: XÍ (âm gió /s/)', pose: 'alveolar_fric', voiced: false, tonguePos: 'Hai hàm răng khép nhẹ, đầu lưỡi gần lợi trên.', tongueMove: 'Xì nhẹ /s/ rồi mở ngay vào âm /iː/.', airflow: 'Luồng gió mảnh không rung cổ.' },
+                { sound: '/iː/', label: 'Bước 2: XÍ (kéo dài /iː/)', pose: 'high_front_i', voiced: true, tonguePos: 'Môi kéo ngang như cười nhẹ.', tongueMove: 'Kéo dài âm "i" rồi thu tròn môi sang "you".', airflow: 'Hơi vang cao, thân thiện.' }
+              ],
+              meaning: {
+                pos: 'Câu chào người đã quen',
+                core: 'Rất vui được gặp lại bạn',
+                howToUnderstand: 'Dùng khi gặp lại đồng nghiệp, giảng viên hoặc bạn học mà bạn từng gặp trước đây.',
+                example: { en: 'Hey! Nice to see you again.', vi: 'Chào bạn! Rất vui được gặp lại bạn.' },
+                confusable: 'Lần đầu = Nice to MEET you · Đã quen = Nice to SEE you.'
+              }
+            },
+            {
+              word: 'how are you',
+              track: 'daily',
+              level: 'Chào xã giao',
+              ipa: '/haʊ ɑːr juː/',
+              viSound: 'HAO a du',
+              viSoundNote: 'Đọc liền nhịp "HAO-a-du" (lên hoặc hạ nhẹ cuối câu đều tự nhiên). Nhớ đây là lời chào xã giao!',
+              syllables: [{ en: 'HOW', vi: 'HAO', stressed: true }, { en: 'are', vi: 'a(r)', stressed: false }, { en: 'you', vi: 'du', stressed: false }],
+              artSteps: [
+                { sound: '/r/', label: 'Bước 1: a(r) (cong nhẹ lưỡi)', pose: 'retroflex_r', voiced: true, tonguePos: 'Mở miệng vừa, đầu lưỡi hơi cong lên phía sau.', tongueMove: 'Chuyển mượt sang âm tròn môi "you".', airflow: 'Hơi rung đều, nhẹ.' },
+                { sound: '/uː/', label: 'Bước 2: du (thu tròn môi)', pose: 'round_w_u', voiced: true, tonguePos: 'Lưỡi lùi sau, hai môi chu tròn gọn.', tongueMove: 'Kết thúc gọn câu hỏi.', airflow: 'Hơi rung nhẹ, thân thiện.' }
+              ],
+              meaning: {
+                pos: 'Câu hỏi thăm xã giao',
+                core: 'Bạn khỏe không? / Dạo này sao rồi?',
+                howToUnderstand: 'Gần như mọi cuộc nói chuyện tiếng Anh đều mở đầu bằng câu này (hoặc "How are you doing?" / "How\'s it going?"). Đáp nhanh: "I\'m good, thanks. And you?"',
+                example: { en: 'Hi Minh, how are you doing today?', vi: 'Chào Minh, hôm nay bạn thế nào?' },
+                confusable: 'Đừng đứng im suy nghĩ kể chuyện sức khỏe thật — chỉ cần đáp ngắn "I\'m good, thanks!" là chuẩn văn hóa.'
+              }
+            },
+            {
+              word: 'excuse me',
+              track: 'education',
+              level: 'Mở lời lịch sự',
+              ipa: '/ɪkˈskjuːz miː/',
+              viSound: 'ịk-XKIU(z) mi',
+              viSoundNote: 'Nhấn mạnh âm giữa "XKIU(z)", cuối âm có tiếng rung nhẹ như ong vo ve "(z)" trước khi đọc "mi".',
+              syllables: [{ en: 'ex', vi: 'ịk', stressed: false }, { en: 'CUSE', vi: 'XKIU(z)', stressed: true }, { en: 'me', vi: 'mi', stressed: false }],
+              artSteps: [
+                { sound: '/k/', label: 'Bước 1: XKIU (bật cuống lưỡi /k/)', pose: 'velar_stop', voiced: false, tonguePos: 'Gốc lưỡi nâng lên chạm vòm mềm sau âm /s/.', tongueMove: 'Bật nhanh gốc lưỡi vào âm "iu".', airflow: 'Một nhịp hơi sắc gọn, nhấn mạnh.' },
+                { sound: '/z/', label: 'Bước 2: (z) rung cổ họng', pose: 'alveolar_fric', voiced: true, tonguePos: 'Giống vị trí /s/ (đầu lưỡi sát lợi trên).', tongueMove: 'Giữ khe hẹp để xì gió có rung.', airflow: 'Cổ họng RUNG nhẹ như tiếng ong kêu "zzz".' },
+                { sound: '/iː/', label: 'Bước 3: mi (khép môi rồi mở)', pose: 'high_front_i', voiced: true, tonguePos: 'Mím nhẹ hai môi cho /m/ rồi kéo ngang cho "i".', tongueMove: 'Mở môi nhẹ và đọc gọn "mi".', airflow: 'Âm vang sáng, lịch sự.' }
+              ],
+              meaning: {
+                pos: 'Câu mở lời / Xin phép lịch sự',
+                core: 'Xin phép / Xin lỗi (để bắt chuyện hoặc hỏi)',
+                howToUnderstand: 'Cực kỳ hữu ích trong lớp học và công sở khi bạn muốn gọi giảng viên, hỏi người lạ hoặc xin phép đi qua.',
+                example: { en: 'Excuse me, teacher, may I ask a question?', vi: 'Thưa thầy/cô cho em xin phép hỏi một câu ạ?' },
+                confusable: 'Xin phép bắt chuyện = Excuse me · Nhận lỗi khi làm sai = Sorry.'
+              }
+            },
+            {
+              word: 'goodbye',
+              track: 'work',
+              level: 'Tạm biệt lịch sự',
+              ipa: '/ɡʊdˈbaɪ/',
+              viSound: 'gút-BAI',
+              viSoundNote: 'Nhấn mạnh vào "BAI", hai môi mím kín rồi bật mở nhẹ. Thân mật hơn có thể rút gọn còn "Bye!" hoặc "Bye-bye!".',
+              syllables: [{ en: 'good', vi: 'gút', stressed: false }, { en: 'BYE', vi: 'BAI', stressed: true }],
+              artSteps: [
+                { sound: '/ɡ/', label: 'Bước 1: gút (bật gốc lưỡi)', pose: 'velar_stop', voiced: true, tonguePos: 'Gốc lưỡi chạm vòm mềm.', tongueMove: 'Hạ nhanh rồi chuyển sang mím môi /b/.', airflow: 'Hơi rung nhẹ, đọc lướt.' },
+                { sound: '/b/', label: 'Bước 2: BAI (mím bật hai môi)', pose: 'bilabial_stop', voiced: true, tonguePos: 'Hai môi mím kín hơi, lưỡi thả lỏng.', tongueMove: 'Bật mở hai môi dứt khoát vào vần "ai".', airflow: 'Âm rung rõ, cao giọng ở "BAI".' }
+              ],
+              meaning: {
+                pos: 'Lời tạm biệt',
+                core: 'Tạm biệt',
+                howToUnderstand: 'Lời tạm biệt rõ ràng, lịch sự. Trong công việc hằng ngày, người bản xứ thường ghép thêm câu chúc: "Have a good day, bye!"',
+                example: { en: 'Goodbye everyone, thank you for your time.', vi: 'Tạm biệt mọi người, cảm ơn đã dành thời gian.' },
+                confusable: 'Dùng "Goodbye" một mình đôi khi hơi lạnh; thêm "See you tomorrow!" sẽ ấm áp hơn nhiều.'
+              }
+            },
+            {
+              word: 'see you later',
+              track: 'work',
+              level: 'Hẹn gặp lại',
+              ipa: '/siː juː ˈleɪ.tər/',
+              viSound: 'xí du LÂY-tờ(r)',
+              viSoundNote: 'Nhấn rõ vào "LÂY". Người Mỹ thường đọc /t/ ở "later" mềm gần như "đờ" (LÂY-đờr).',
+              syllables: [{ en: 'see you', vi: 'xí du', stressed: false }, { en: 'LA', vi: 'LÂY', stressed: true }, { en: 'ter', vi: 'tờ(r)', stressed: false }],
+              artSteps: [
+                { sound: '/l/', label: 'Bước 1: LÂY (đầu lưỡi chạm lợi)', pose: 'alveolar_l', voiced: true, tonguePos: 'Đầu lưỡi áp lên lợi trên phía sau răng cửa.', tongueMove: 'Hạ lưỡi nhanh để mở vào "ÂY".', airflow: 'Hơi rung đều, nhấn rõ nhịp chính.' },
+                { sound: '/r/', label: 'Bước 2: -tờ(r) (uốn nhẹ cuối)', pose: 'retroflex_r', voiced: true, tonguePos: 'Sau âm /t/ nhẹ, uốn nhẹ đầu lưỡi lên phía sau.', tongueMove: 'Thả lỏng nhẹ giọng xuống.', airflow: 'Âm trầm, gọn, tự nhiên.' }
+              ],
+              meaning: {
+                pos: 'Tạm biệt hẹn gặp lại',
+                core: 'Hẹn gặp lại sau nhé',
+                howToUnderstand: 'Câu tạm biệt tự nhiên nhất với đồng nghiệp & bạn học. Đổi cuối câu linh hoạt: "See you tomorrow" (mai gặp), "See you next class" (buổi học sau gặp).',
+                example: { en: 'Thanks for the call. See you later!', vi: 'Cảm ơn về cuộc gọi nhé. Hẹn gặp lại sau!' },
+                confusable: 'Không nhất thiết phải gặp lại trong cùng ngày — "See you later" chỉ là cách chào thân thiện.'
+              }
+            },
+            {
+              word: 'have a good day',
+              track: 'daily',
+              level: 'Chúc lịch sự',
+              ipa: '/hæv ə ɡʊd deɪ/',
+              viSound: 'hép-vờ gút ĐÂY',
+              viSoundNote: 'Nối "have a" thành "hép-vờ" (răng trên chạm môi dưới rung /v/), nhấn rõ chữ "ĐÂY" ở cuối!',
+              syllables: [{ en: 'have a', vi: 'hép-vờ', stressed: false }, { en: 'good', vi: 'gút', stressed: false }, { en: 'DAY', vi: 'ĐÂY', stressed: true }],
+              artSteps: [
+                { sound: '/æ/', label: 'Bước 1: hép (mở hàm /æ/)', pose: 'open_front_ae', voiced: true, tonguePos: 'Mở hàm rộng cho âm /æ/ của "have".', tongueMove: 'Chuyển nhanh sang răng trên chạm môi dưới.', airflow: 'Hơi mở rõ, thân thiện.' },
+                { sound: '/v/', label: 'Bước 2: -vờ (nối have a)', pose: 'labiodental_f', voiced: true, tonguePos: 'Răng trên chạm môi dưới, cổ họng rung.', tongueMove: 'Nối mượt sang âm lướt "ờ" (a).', airflow: 'Hơi rung nhẹ, tạo nhịp nối tự nhiên.' },
+                { sound: '/d/', label: 'Bước 3: ĐÂY (bật đầu lưỡi /d/)', pose: 'alveolar_stop', voiced: true, tonguePos: 'Đầu lưỡi chạm lợi trên rồi bật xuống.', tongueMove: 'Mở rõ vào vần "ÂY" cao giọng.', airflow: 'Âm vang mạnh, tích cực.' }
+              ],
+              meaning: {
+                pos: 'Câu chúc kết thúc lịch sự',
+                core: 'Chúc bạn một ngày tốt lành!',
+                howToUnderstand: 'Câu "vạn năng" khi kết thúc buổi họp, rời lớp học hay mua cà phê. Đối phương chúc bạn câu này, đáp nhanh: "You too!" (Bạn cũng vậy nhé!).',
+                example: { en: 'Thanks so much! Have a good day!', vi: 'Cảm ơn rất nhiều! Chúc một ngày tốt lành!' },
+                confusable: 'Cuối tuần đổi thành "Have a great weekend!", buổi tối đổi thành "Have a good evening!".'
+              }
+            }
+          ],
+          phrases: [
+            {
+              ctx: 'work',
+              situation: 'Mở đầu buổi họp online',
+              themEn: 'Good morning everyone, can you hear me?',
+              themIpa: '/ɡʊd ˈmɔːr.nɪŋ ˈev.ri.wʌn | kæn juː hɪr miː/',
+              themViSound: 'gút MÓ(r)-nình É(v)-ri-wăn, kèn diu HIA mi?',
+              themVi: 'Chào buổi sáng mọi người, mọi người nghe rõ tôi nói không?',
+              youEn: 'Good morning! Yes, I can hear you clearly.',
+              youViSound: 'gút MÓ(r)-nình! DÉS(s), ai kèn HIA diu KLIA-li.',
+              youVi: 'Chào buổi sáng! Vâng, tôi nghe bạn rất rõ.',
+              tip: 'Bật rõ âm /s/ ở "Yes" và nhấn "KLIA-li" (clearly).'
+            },
+            {
+              ctx: 'work',
+              situation: 'Gặp đồng nghiệp mới lần đầu',
+              themEn: "Hi, I'm Alex from the product team. Nice to meet you!",
+              themIpa: '/haɪ aɪm ˈæl.ɪks frʌm ðə ˈprɑː.dʌkt tiːm | naɪs tə miːt juː/',
+              themViSound: 'hai, aim É-lệk(s) fròm đờ PRÓ-đăk(t) tiim. NAI(s) tờ MÍ-chiu!',
+              themVi: 'Chào bạn, mình là Alex bên nhóm sản phẩm. Rất vui được gặp bạn!',
+              youEn: "Nice to meet you too, Alex! I'm Minh.",
+              youViSound: 'NAI(s) tờ MÍ-chiu TUU, É-lệk(s)! aim Minh.',
+              youVi: 'Mình cũng rất vui được gặp bạn, Alex! Mình là Minh.',
+              tip: 'Gọi lại tên đối phương ("Alex") giúp bạn ghi điểm thân thiện và dễ nhớ tên họ.'
+            },
+            {
+              ctx: 'work',
+              situation: 'Hỏi thăm đầu ngày với đồng nghiệp',
+              themEn: "Morning! How's it going today?",
+              themIpa: '/ˈmɔːr.nɪŋ | haʊz ɪt ˈɡoʊ.ɪŋ təˈdeɪ/',
+              themViSound: 'MÓ(r)-nình! hao-zịt GÔ-ình tờ-ĐÂY?',
+              themVi: 'Chào buổi sáng! Hôm nay công việc ổn chứ?',
+              youEn: "Pretty good, thanks! How about you?",
+              youViSound: 'PRÍ-đi GÚT, (th)enk(s)! HAO ờ-bao diu?',
+              youVi: 'Khá ổn, cảm ơn bạn! Còn bạn thì sao?',
+              tip: 'Nối "How\'s it" nghe như "hao-zịt". Đáp gọn "Pretty good, thanks!" cực tự nhiên.'
+            },
+            {
+              ctx: 'work',
+              situation: 'Chào sếp hoặc khách hàng buổi chiều',
+              themEn: 'Good afternoon, thank you for making time today.',
+              themIpa: '/ɡʊd ˌæf.tərˈnuːn | θæŋk juː fɔːr ˈmeɪ.kɪŋ taɪm təˈdeɪ/',
+              themViSound: 'gút ép-tờ-NUN, (th)enk diu fò MÂY-kình taim tờ-ĐÂY.',
+              themVi: 'Chào buổi chiều, cảm ơn bạn đã thu xếp thời gian hôm nay.',
+              youEn: 'Good afternoon! Happy to be here.',
+              youViSound: 'gút ép-tờ-NUN! HÉP-pi tờ bi HIA.',
+              youVi: 'Chào buổi chiều ạ! Rất vui được có mặt hôm nay.',
+              tip: 'Cụm "Happy to be here" ngắn, dễ đọc nhưng cực kỳ chuyên nghiệp.'
+            },
+            {
+              ctx: 'education',
+              situation: 'Chào giảng viên đầu buổi học',
+              themEn: 'Good evening everyone! Ready for today’s lesson?',
+              themIpa: '/ɡʊd ˈiːv.nɪŋ ˈev.ri.wʌn | ˈred.i fɔːr təˈdeɪz ˈles.ən/',
+              themViSound: 'gút ÍI(v)-nình É(v)-ri-wăn! RÉ-đi fò tờ-ĐÂY(z) LÉ-xừn?',
+              themVi: 'Chào buổi tối cả lớp! Sẵn sàng cho bài học hôm nay chưa?',
+              youEn: 'Good evening, teacher! Yes, I am ready.',
+              youViSound: 'gút ÍI(v)-nình, TÍ-chờ(r)! DÉS(s), ai èm RÉ-đi.',
+              youVi: 'Chào buổi tối thầy/cô ạ! Vâng, em sẵn sàng rồi ạ.',
+              tip: 'Nhớ dùng "Good evening" (2 âm tiết Ív-nình), KHÔNG dùng Good night.'
+            },
+            {
+              ctx: 'education',
+              situation: 'Mở lời lịch sự để hỏi giảng viên',
+              themEn: 'Does anyone have a question before we move on?',
+              themIpa: '/dʌz ˈen.i.wʌn hæv ə ˈkwes.tʃən bɪˈfɔːr wiː muːv ɑːn/',
+              themViSound: 'đơ(z) É-ni-wăn hép-vờ KWÉ(s)-chừn bi-FÓ wi MUV-on?',
+              themVi: 'Có ai có câu hỏi nào trước khi ta sang phần mới không?',
+              youEn: 'Excuse me, Professor. May I ask a quick question?',
+              youViSound: 'ịk-XKIU(z) mi, prờ-FÉ-xờ(r). Mây ai ÁSK ờ kwik KWÉ(s)-chừn?',
+              youVi: 'Thưa thầy/cô cho em xin phép hỏi nhanh một câu ạ?',
+              tip: 'Bắt đầu bằng "Excuse me" luôn lịch sự và giúp giảng viên chú ý ngay.'
+            },
+            {
+              ctx: 'education',
+              situation: 'Gặp lại bạn cùng lớp',
+              themEn: 'Hey! Nice to see you again. How was your week?',
+              themIpa: '/heɪ | naɪs tə siː juː əˈɡen | haʊ wʌz jʊr wiːk/',
+              themViSound: 'hây! NAI(s) tờ XÍ-du ờ-GHEN. HAO wơ(z) dò WÍK?',
+              themVi: 'Chào bạn! Vui quá gặp lại bạn. Tuần rồi thế nào?',
+              youEn: 'Nice to see you too! It was busy, but good.',
+              youViSound: 'NAI(s) tờ XÍ-du TUU! ít wơ(z) BÍ-zi, băt GÚT.',
+              youVi: 'Cũng vui được gặp lại bạn! Hơi bận nhưng vẫn ổn.',
+              tip: 'Đã học chung lớp là người quen → dùng "Nice to SEE you", không dùng "meet".'
+            },
+            {
+              ctx: 'daily',
+              situation: 'Chào thân mật với bạn bè',
+              themEn: "Hey, what's up?",
+              themIpa: '/heɪ | wʌts ʌp/',
+              themViSound: 'hây, WẮT-xắp?',
+              themVi: 'Ê, có gì mới không / Sao rồi?',
+              youEn: 'Not much! Just finished work. How about you?',
+              youViSound: 'nát MẮ(ch)! dớt FÍ-nish(t) WỚK. HAO ờ-bao diu?',
+              youVi: 'Cũng không có gì nhiều! Mình mới xong việc. Bạn sao rồi?',
+              tip: 'Khi ai hỏi "What\'s up?", đáp "Not much!" (Không có gì mới) là chuẩn bản xứ nhất.'
+            },
+            {
+              ctx: 'daily',
+              situation: 'Lâu ngày gặp lại người quen',
+              themEn: 'Long time no see! How have you been?',
+              themIpa: '/lɔːŋ taɪm noʊ siː | haʊ hæv juː biːn/',
+              themViSound: 'LONG taim nâu XÍ! HAO hép-diu BIN?',
+              themVi: 'Lâu quá không gặp! Dạo này bạn thế nào rồi?',
+              youEn: "I've been great, thanks! Good to see you.",
+              youViSound: 'ai(v) bin GRÂY(t), (th)enk(s)! gút tờ XÍ-du.',
+              youVi: 'Mình vẫn rất ổn, cảm ơn! Vui quá gặp lại bạn.',
+              tip: '"How have you been?" dùng khi lâu rồi mới gặp lại.'
+            },
+            {
+              ctx: 'bye',
+              situation: 'Chào tạm biệt cuối ngày làm việc',
+              themEn: 'Have a great evening! See you tomorrow.',
+              themIpa: '/hæv ə ɡreɪt ˈiːv.nɪŋ | siː juː təˈmɔːr.oʊ/',
+              themViSound: 'hép-vờ GRÂY(t) ÍI(v)-nình! xí du tờ-MÓ-râu.',
+              themVi: 'Chúc buổi tối vui vẻ nhé! Hẹn ngày mai gặp.',
+              youEn: 'You too! See you tomorrow.',
+              youViSound: 'DIU TUU! xí du tờ-MÓ-râu.',
+              youVi: 'Bạn cũng vậy nhé! Hẹn mai gặp.',
+              tip: '"You too!" là câu đáp lại mọi lời chúc ngắn gọn và chuẩn xác nhất.'
+            },
+            {
+              ctx: 'bye',
+              situation: 'Chào cuối buổi học tối',
+              themEn: 'Great work today, everyone! Good night.',
+              themIpa: '/ɡreɪt wɜːrk təˈdeɪ ˈev.ri.wʌn | ɡʊd naɪt/',
+              themViSound: 'GRÂY(t) wớk tờ-ĐÂY É(v)-ri-wăn! gút NAI(t).',
+              themVi: 'Hôm nay cả lớp làm tốt lắm! Chúc ngủ ngon nhé.',
+              youEn: 'Thank you, teacher! Good night and see you next class.',
+              youViSound: '(th)enk diu TÍ-chờ(r)! gút NAI(t) èn xí du nék(st) KLÁS(s).',
+              youVi: 'Em cảm ơn thầy/cô! Chúc thầy/cô ngủ ngon, hẹn buổi sau ạ.',
+              tip: 'Lúc tan lớp tối về ngủ thì dùng "Good night" là hoàn toàn chính xác!'
+            },
+            {
+              ctx: 'bye',
+              situation: 'Tạm biệt cuối tuần thứ Sáu',
+              themEn: 'Have a wonderful weekend!',
+              themIpa: '/hæv ə ˈwʌn.dər.fəl ˈwiːk.end/',
+              themViSound: 'hép-vờ WĂN-đờ-fồ WÍ-ken(d)!',
+              themVi: 'Chúc cuối tuần tuyệt vời nhé!',
+              youEn: 'Thanks, you too! See you on Monday.',
+              youViSound: '(th)enk(s), DIU TUU! xí du on MĂN-đây.',
+              youVi: 'Cảm ơn, bạn cũng vậy nhé! Hẹn gặp thứ Hai.',
+              tip: 'Chiều thứ Sáu nói "Have a great weekend!" cực kỳ ghi điểm ở công sở.'
+            }
+          ],
+          connectedListening: [
+            {
+              id: 'gl-1',
+              title: 'Chào lần đầu (nuốt âm t + y)',
+              en: 'Nice to meet you!',
+              linkedHtml: 'Nice <span class="link-chunk">to</span> <span class="link-chunk">meet + you → MÍ-chiu</span>',
+              viSound: 'NAI(s) tờ MÍ-chiu!',
+              vi: 'Rất vui được gặp bạn!',
+              why: 'Khi /t/ ở cuối "meet" gặp /j/ ở đầu "you", miệng tự ghép thành âm /tʃ/ ("ch").'
+            },
+            {
+              id: 'gl-2',
+              title: 'Hỏi thăm siêu nhanh kiểu Mỹ',
+              en: "How's it going?",
+              linkedHtml: '<span class="link-chunk">How\'s + it → Hao-zịt</span> <span class="link-chunk">going → GÔ-ình</span>',
+              viSound: 'Hao-zịt GÔ-ình?',
+              vi: 'Dạo này thế nào / Ổn không?',
+              why: 'Chữ "s" của "How\'s" đọc là /z/ nối thẳng sang "it" thành "hao-zịt".'
+            },
+            {
+              id: 'gl-3',
+              title: 'Chào bạn thân cực gọn',
+              en: "Hey, what's up?",
+              linkedHtml: 'Hey, <span class="link-chunk">what\'s + up → WẮT-xắp</span>',
+              viSound: 'hây, WẮT-xắp?',
+              vi: 'Ê, có gì mới không?',
+              why: 'Âm /s/ của "what\'s" kéo dính sang "up" nên bạn sẽ nghe liền thành 2 tiếng "wắt-xắp".'
+            },
+            {
+              id: 'gl-4',
+              title: 'Chúc một ngày tốt lành',
+              en: 'Have a good day!',
+              linkedHtml: '<span class="link-chunk">Have + a → Hép-vờ</span> <span class="link-chunk">good day → gút ĐÂY</span>',
+              viSound: 'hép-vờ gút ĐÂY!',
+              vi: 'Chúc một ngày tốt lành!',
+              why: 'Âm /v/ cuối "have" nối sang "a" thành "hép-vờ"; 2 chữ /d/ giữa "good day" chỉ bật 1 lần.'
+            }
+          ],
+          roleplays: [
+            {
+              id: 'gr-work',
+              title: 'Vào họp online buổi sáng',
+              trackLabel: 'Công việc',
+              turns: [
+                {
+                  partnerName: 'Alex (Đồng nghiệp mới)',
+                  partnerEn: "Good morning! I'm Alex. Nice to meet you!",
+                  partnerVi: 'Chào buổi sáng! Mình là Alex. Rất vui được gặp bạn!',
+                  promptVi: 'Đáp lại lời chào gặp lần đầu:',
+                  choices: [
+                    { en: "Good morning, Alex! Nice to meet you too. I'm Minh.", viSound: 'gút MÓ(r)-nình É-lệk(s)! NAI(s) tờ MÍ-chiu TUU. aim Minh.', vi: 'Chào buổi sáng Alex! Mình cũng rất vui được gặp bạn. Mình là Minh.', tip: 'Đủ lịch sự, gọi lại tên đối phương và giới thiệu tên mình.' },
+                    { en: 'Hello Alex, pleased to meet you!', viSound: 'hờ-LÔU É-lệk(s), PLII(z)d tờ MÍ-chiu!', vi: 'Xin chào Alex, rất hân hạnh được gặp bạn!', tip: 'Trang trọng hơn một chút, rất hợp khi gặp đối tác hoặc quản lý mới.' }
+                  ]
+                },
+                {
+                  partnerName: 'Alex',
+                  partnerEn: "How's it going today?",
+                  partnerVi: 'Hôm nay bạn thế nào?',
+                  promptVi: 'Trả lời xã giao tự nhiên rồi hỏi lại:',
+                  choices: [
+                    { en: "I'm good, thanks! How about you?", viSound: 'aim GÚT, (th)enk(s)! HAO ờ-bao diu?', vi: 'Mình ổn, cảm ơn nhé! Còn bạn thì sao?', tip: 'Tự nhiên, ngắn gọn, đúng chuẩn giao tiếp công sở.' },
+                    { en: 'Doing well, thank you. And you?', viSound: 'ĐU-ình WEO, (th)enk diu. èn DIU?', vi: 'Tôi vẫn tốt, cảm ơn. Còn bạn?', tip: 'Lịch sự và rất gọn gàng.' }
+                  ]
+                },
+                {
+                  partnerName: 'Alex',
+                  partnerEn: 'Great talking to you! Have a good day!',
+                  partnerVi: 'Rất vui được nói chuyện với bạn! Chúc một ngày tốt lành nhé!',
+                  promptVi: 'Chào tạm biệt kết thúc cuộc họp:',
+                  choices: [
+                    { en: 'Thanks, you too! See you later.', viSound: '(th)enk(s), DIU TUU! xí du LÂY-tờ(r).', vi: 'Cảm ơn, bạn cũng vậy nhé! Hẹn gặp lại sau.', tip: '"You too!" đáp lại lời chúc + "See you later" hẹn gặp lại.' },
+                    { en: 'You too, Alex! Have a great day.', viSound: 'DIU TUU, É-lệk(s)! hép-vờ GRÂY(t) ĐÂY.', vi: 'Bạn cũng vậy nhé Alex! Chúc một ngày tuyệt vời.', tip: 'Ấm áp, thân thiện và lịch sự.' }
+                  ]
+                }
+              ]
+            },
+            {
+              id: 'gr-edu',
+              title: 'Lớp học buổi tối (19:30)',
+              trackLabel: 'Giáo dục',
+              turns: [
+                {
+                  partnerName: 'Giảng viên',
+                  partnerEn: 'Good evening! Welcome back to class.',
+                  partnerVi: 'Chào buổi tối! Chào mừng trở lại lớp học.',
+                  promptVi: 'Chào lại giảng viên lúc 19:30 (lúc mới vào lớp):',
+                  choices: [
+                    { en: 'Good evening, teacher! Nice to see you again.', viSound: 'gút ÍI(v)-nình TÍ-chờ(r)! NAI(s) tờ XÍ-du ờ-GHEN.', vi: 'Chào buổi tối thầy/cô! Rất vui được gặp lại thầy/cô ạ.', tip: 'Chuẩn 100%: dùng Good evening (lúc gặp) + Nice to SEE you (đã quen).' },
+                    { en: 'Good evening, Professor! How are you today?', viSound: 'gút ÍI(v)-nình prờ-FÉ-xờ(r)! HAO a du tờ-ĐÂY?', vi: 'Chào buổi tối giáo sư/giảng viên! Hôm nay thầy/cô khỏe không ạ?', tip: 'Rất lịch sự trong môi trường đại học.' }
+                  ]
+                },
+                {
+                  partnerName: 'Giảng viên',
+                  partnerEn: 'I am doing great, thank you. Any questions before we start?',
+                  partnerVi: 'Thầy/cô rất ổn, cảm ơn em. Có câu hỏi nào trước khi bắt đầu không?',
+                  promptVi: 'Xin phép mở lời hỏi lịch sự:',
+                  choices: [
+                    { en: 'Excuse me, teacher. Could I ask a quick question?', viSound: 'ịk-XKIU(z) mi TÍ-chờ(r). cút-ai ÁSK ờ kwik KWÉ(s)-chừn?', vi: 'Thưa thầy/cô cho em xin phép hỏi nhanh một câu ạ?', tip: 'Mở đầu bằng "Excuse me" rất lịch sự.' },
+                    { en: 'No questions for now, thank you!', viSound: 'nâu KWÉ(s)-chừn(z) fò nao, (th)enk diu!', vi: 'Hiện tại em chưa có câu hỏi ạ, cảm ơn thầy/cô!', tip: 'Trả lời gọn, rõ ràng.' }
+                  ]
+                },
+                {
+                  partnerName: 'Giảng viên',
+                  partnerEn: 'Class is finished. Good night everyone!',
+                  partnerVi: 'Lớp học kết thúc rồi. Chúc cả lớp ngủ ngon nhé!',
+                  promptVi: 'Chào tạm biệt giảng viên khi tan lớp tối (21:00):',
+                  choices: [
+                    { en: 'Thank you, teacher! Good night and see you next class.', viSound: '(th)enk diu TÍ-chờ(r)! gút NAI(t) èn xí du nék(st) KLÁS(s).', vi: 'Em cảm ơn thầy/cô! Chúc thầy/cô ngủ ngon, hẹn buổi sau ạ.', tip: 'Tan lớp tối về nhà nghỉ → dùng "Good night" là chuẩn xác!' },
+                    { en: 'Good night! Have a nice evening.', viSound: 'gút NAI(t)! hép-vờ NAI(s) ÍI(v)-nình.', vi: 'Chúc ngủ ngon ạ! Chúc thầy/cô buổi tối vui vẻ.', tip: 'Ngắn gọn và lịch sự.' }
+                  ]
+                }
+              ]
+            }
+          ],
+          quiz: [
+            {
+              id: 'gq1',
+              type: 'text',
+              prompt: '20:00 tối bạn mới bước vào lớp học online và chào giảng viên. Câu nào ĐÚNG văn hóa?',
+              options: ['Good night, teacher!', 'Good evening, teacher!', 'Goodbye, teacher!'],
+              correct: 1,
+              explain: 'Lúc MỚI GẶP buổi tối luôn dùng "Good evening". "Good night" chỉ dùng lúc chia tay đi ngủ.'
+            },
+            {
+              id: 'gq2',
+              type: 'text',
+              prompt: 'Đồng nghiệp Mỹ gặp bạn ở hành lang và nói "How\'s it going?". Bạn đáp thế nào cho tự nhiên nhất?',
+              options: ["I'm good, thanks! How about you?", 'My health is normal, I slept 7 hours.', 'Yes, I am going to the office.'],
+              correct: 0,
+              explain: '"How\'s it going?" là lời chào xã giao giống "How are you?" — đáp ngắn gọn tích cực rồi hỏi lại.'
+            },
+            {
+              id: 'gq3',
+              type: 'text',
+              prompt: 'Bạn gặp lại một đồng nghiệp đã làm chung 1 năm nay. Bạn nên nói câu nào?',
+              options: ['Nice to meet you!', 'Nice to see you again!', 'Good night!'],
+              correct: 1,
+              explain: '"Nice to meet you" chỉ dùng khi gặp LẦN ĐẦU. Gặp lại người quen phải dùng "Nice to see you".'
+            },
+            {
+              id: 'gq4',
+              type: 'audio',
+              audioText: "Nice to meet you, I'm Alex.",
+              prompt: 'Bấm nghe câu chào và chọn câu đáp lại phù hợp nhất:',
+              options: ["Nice to meet you too, Alex!", 'Good night, Alex!', 'No, thank you.'],
+              correct: 0,
+              explain: 'Khi ai đó nói "Nice to meet you", câu đáp lại chuẩn nhất là "Nice to meet you too!"'
+            },
+            {
+              id: 'gq5',
+              type: 'text',
+              prompt: 'Bạn muốn lịch sự gọi giảng viên hoặc sếp để hỏi một việc. Bạn mở lời bằng cụm nào?',
+              options: ["Hey, what's up?", 'Excuse me...', 'Good night...'],
+              correct: 1,
+              explain: '"Excuse me..." là câu mở lời lịch sự chuẩn nhất để thu hút sự chú ý của thầy cô, sếp hoặc người lạ.'
+            },
+            {
+              id: 'gq6',
+              type: 'text',
+              prompt: 'Đồng nghiệp chúc bạn cuối giờ làm: "Have a good day!". Bạn đáp nhanh thế nào?',
+              options: ['Thanks, you too!', 'Nice to meet you!', 'Excuse me!'],
+              correct: 0,
+              explain: '"Thanks, you too!" (Cảm ơn, bạn cũng vậy nhé!) dùng để đáp lại mọi lời chúc tốt đẹp.'
+            }
+          ]
+        }
+      };
+
+      // ============================================================
       // 5. PLACEMENT ASSESSMENT DATA (2-MIN PERSONALIZATION)
       // ============================================================
       const ASSESSMENT_QUESTIONS = [
@@ -3655,6 +4407,7 @@
           this.entry = entry;
           this.stepIdx = startIdx;
           if (scopeKey === 'vocab') state.ui.vocabArtStep = startIdx;
+          else if (scopeKey === 'topic') state.ui.topicArtStep = startIdx;
           else state.ui.pronArtStep = startIdx;
 
           if (!silentOk) {
@@ -3667,6 +4420,7 @@
             this.stepIdx = idx;
             this.isSpeakingWord = false;
             if (scopeKey === 'vocab') state.ui.vocabArtStep = idx;
+            else if (scopeKey === 'topic') state.ui.topicArtStep = idx;
             else state.ui.pronArtStep = idx;
             this.syncWidgetDom(scopeKey, entry, idx);
             this.updatePlayBtnUI();
@@ -3865,7 +4619,9 @@
         const steps = (entry && entry.artSteps && entry.artSteps.length)
           ? entry.artSteps
           : [buildStepFromPose('schwa_relaxed', 0)];
-        let curIdx = scopeKey === 'vocab' ? (state.ui.vocabArtStep || 0) : (state.ui.pronArtStep || 0);
+        let curIdx = scopeKey === 'vocab'
+          ? (state.ui.vocabArtStep || 0)
+          : (scopeKey === 'topic' ? (state.ui.topicArtStep || 0) : (state.ui.pronArtStep || 0));
         if (curIdx >= steps.length) curIdx = 0;
         const step = steps[curIdx];
         const isPlayingThis = ArticulationPlayer.active && ArticulationPlayer.scopeKey === scopeKey;
@@ -3959,7 +4715,8 @@
             PhonemeAudio.unlock();
             if (ArticulationPlayer.active && ArticulationPlayer.scopeKey === scopeKey) {
               ArticulationPlayer.stop(true);
-              ArticulationPlayer.syncWidgetDom(scopeKey, entry, scopeKey === 'vocab' ? state.ui.vocabArtStep : state.ui.pronArtStep);
+              const curStep = scopeKey === 'vocab' ? state.ui.vocabArtStep : (scopeKey === 'topic' ? state.ui.topicArtStep : state.ui.pronArtStep);
+              ArticulationPlayer.syncWidgetDom(scopeKey, entry, curStep);
               return;
             }
             ArticulationPlayer.play(entry, scopeKey, { startIdx: 0, singleStep: false });
@@ -4047,16 +4804,51 @@
         });
       }
 
+      function getTopicProgress(topicId) {
+        if (!state.topicProgress || typeof state.topicProgress !== 'object') state.topicProgress = {};
+        if (!state.topicProgress[topicId]) {
+          state.topicProgress[topicId] = { culture: false, vocabSeen: {}, phrases: false, practice: false, quizScore: null };
+        }
+        return state.topicProgress[topicId];
+      }
+
+      function getTopicPercent(topicId) {
+        const tp = getTopicProgress(topicId);
+        let done = 0;
+        if (tp.culture) done += 20;
+        if (tp.vocabSeen && Object.keys(tp.vocabSeen).length >= 3) done += 20;
+        if (tp.phrases) done += 20;
+        if (tp.practice) done += 20;
+        if (typeof tp.quizScore === 'number' && tp.quizScore >= 4) done += 20;
+        return done;
+      }
+
+      function openTopic(topicId, section) {
+        const data = TOPIC_CURRICULUM[topicId];
+        if (!data) {
+          showToast('Chủ đề này sẽ xây dựng tiếp theo! Hoàn thành Chủ đề 1 trước hoặc nhắn mình mở tiếp nhé.', 'info');
+          return;
+        }
+        ArticulationPlayer.stop(true);
+        ArticulationPlayer.lastKey = null;
+        state.ui.activeTopicId = topicId;
+        if (section) state.ui.topicSection = section;
+        else if (!state.ui.topicSection) state.ui.topicSection = 'culture';
+        state.ui.topicArtStep = 0;
+        switchTab('topic');
+      }
+
       function switchTab(tabName) {
         ArticulationPlayer.stop(true);
         state.activeTab = tabName;
         saveState();
+        const navKey = tabName === 'topic' ? 'overview' : tabName;
         document.querySelectorAll('[data-tab]').forEach(btn => {
-          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === navKey);
         });
         document.querySelectorAll('[data-mobile-tab]').forEach(btn => {
           const mTab = btn.getAttribute('data-mobile-tab');
-          btn.classList.toggle('active', mTab === tabName || (mTab === 'vocab' && tabName === 'pronunciation'));
+          btn.classList.toggle('active', mTab === navKey || (mTab === 'vocab' && navKey === 'pronunciation'));
         });
         renderMain();
         try { window.scrollTo(0, 0); } catch (e) {}
@@ -4080,7 +4872,7 @@
       }
 
       // ============================================================
-      // 8. TAB 1: OVERVIEW & QUICK WORD DECODER
+      // 8. TAB 1: HOME ROADMAP BY TOPICS (BASIC -> ADVANCED)
       // ============================================================
       function renderOverview() {
         const p = state.profile;
@@ -4089,92 +4881,81 @@
         const totalPron = PRONUNCIATION_MODULES.reduce((acc, m) => acc + m.items.length, 0);
         const listenCompleted = Object.keys(state.listeningDone).length;
         const speakCompleted = Object.keys(state.speakingDone).length;
-        const dailyStepsDone = [state.dailyDone.pron, state.dailyDone.listen, state.dailyDone.speak].filter(Boolean).length;
-
-        const weakTab = (p.weakestAxis === 'pronunciation') ? 'vocab' : (p.weakestAxis === 'speaking' ? 'speaking' : 'listening');
         const levelShort = (p.levelTitle || 'A0').split('·')[0].trim();
+
+        const activeLevelId = state.ui.roadmapLevel || 'basic';
+        const activeLevel = ROADMAP_LEVELS.find(l => l.id === activeLevelId) || ROADMAP_LEVELS[0];
+        const greetPct = getTopicPercent('basic-greetings');
 
         return `
           <section class="fade-in space-y-4">
-            <!-- Block 1: Compact Welcome Hero -->
-            <div class="surface-card p-5 space-y-4">
-              <div class="space-y-1.5">
+            <!-- Block 1: Compact Roadmap Header & Quick Continue -->
+            <div class="surface-card p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2 text-[12px]">
                   <span class="px-2.5 py-1 rounded-full font-bold status-chip-primary">${escapeHtml(levelShort)}</span>
                   <span class="px-2.5 py-1 rounded-full bg-[var(--content)] text-[var(--foreground)] font-semibold tabular-nums">🔥 ${p.streak} ngày</span>
                   <span class="px-2.5 py-1 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] font-semibold tabular-nums">⭐ ${p.xp} XP</span>
                 </div>
-                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight pt-1">Học 15 phút hôm nay</h2>
-                <p class="text-[14px] text-[var(--muted-foreground)]">Ưu tiên: <strong class="text-[var(--foreground)]">Công việc → Giáo dục → Đời sống</strong></p>
-              </div>
-              <div class="flex items-center gap-2.5">
-                <button type="button" data-jump="${weakTab}" class="btn-primary focus-ring flex-1 min-h-[48px] px-4 rounded-2xl text-[15px] font-bold">
-                  ▶ Học ngay
-                </button>
-                <button type="button" id="ov-start-test" class="btn-secondary focus-ring min-h-[48px] px-4 rounded-2xl text-[14px] font-semibold shrink-0">
+                <button type="button" id="ov-start-test" class="btn-secondary focus-ring min-h-[36px] px-3 rounded-xl text-[13px] font-bold shrink-0">
                   ${p.tested ? 'Test lại' : 'Test 2p'}
                 </button>
               </div>
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">Lộ trình học theo chủ đề</h2>
+                <p class="text-[14px] text-[var(--muted-foreground)] mt-0.5">Chọn chủ đề bên dưới để học từ cơ bản đến nâng cao.</p>
+              </div>
+              <button type="button" data-open-topic="basic-greetings" class="btn-primary focus-ring w-full min-h-[50px] px-4 rounded-2xl text-[15px] font-bold flex items-center justify-between gap-2">
+                <span class="truncate">▶ ${greetPct > 0 ? 'Tiếp tục' : 'Bắt đầu'}: Chủ đề 1 · Văn hóa chào hỏi</span>
+                <span class="text-[13px] opacity-90 tabular-nums shrink-0">${greetPct}% ›</span>
+              </button>
             </div>
 
-            <!-- Block 2: Instant Word Search -->
-            <div class="surface-card p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-[15px] font-bold">Tra từ &amp; Xem hình lưỡi</h3>
-                <span class="text-[12px] font-semibold text-[var(--primary)]">IPA · Việt · Hơi</span>
-              </div>
-              <form id="ov-quick-word-form" class="flex gap-2">
-                <input id="ov-quick-word-input" type="text" placeholder="Nhập từ: banana, schedule..." class="flex-1 min-w-0 min-h-[48px] px-3.5 rounded-xl text-base bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
-                <button type="submit" class="btn-primary focus-ring min-h-[48px] px-5 rounded-xl text-[15px] font-bold shrink-0">Tra</button>
-              </form>
-              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                ${['banana', 'schedule', 'report', 'think', 'presentation'].map(w => `
-                  <button type="button" data-quick-word="${w}" class="btn-secondary min-h-[38px] px-3.5 rounded-full text-[13px] font-semibold shrink-0">${w}</button>
+            <!-- Block 2: Level Switcher + Topic Cards (DEFAULT ON HOME) -->
+            <div class="space-y-3">
+              <div class="p-1 rounded-2xl bg-[var(--content)] border border-[var(--border)] grid grid-cols-3 gap-1">
+                ${ROADMAP_LEVELS.map(lv => `
+                  <button type="button" data-roadmap-level="${lv.id}" class="min-h-[44px] rounded-xl text-[14px] font-bold transition-all focus-ring ${lv.id === activeLevel.id ? 'bg-[var(--card)] text-[var(--primary)] shadow-sm' : 'text-[var(--muted-foreground)]'}">
+                    ${escapeHtml(lv.label)}
+                  </button>
                 `).join('')}
               </div>
-            </div>
 
-            <!-- Block 3: 2x2 Feature Discovery Grid -->
-            <div class="grid grid-cols-2 gap-3">
-              <button type="button" data-jump="vocab" class="feature-tile focus-ring p-4 text-left space-y-2.5">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center status-chip-primary">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                </div>
-                <div>
-                  <div class="text-[15px] font-extrabold leading-snug">Từ &amp; Khẩu hình</div>
-                  <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">${VOCAB_LIBRARY.length} từ + hình lưỡi</div>
-                </div>
-              </button>
+              <div class="flex items-center justify-between gap-2 px-1">
+                <div class="text-[14px] font-extrabold">${escapeHtml(activeLevel.label)} <span class="text-[var(--muted-foreground)] font-semibold">(${escapeHtml(activeLevel.badge)})</span></div>
+                <div class="text-[12px] font-semibold text-[var(--muted-foreground)]">${activeLevel.topics.length} chủ đề</div>
+              </div>
 
-              <button type="button" data-jump="pronunciation" class="feature-tile focus-ring p-4 text-left space-y-2.5">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center status-chip-warning">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
-                </div>
-                <div>
-                  <div class="text-[15px] font-extrabold leading-snug">Chỉnh phát âm</div>
-                  <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">${totalPron} âm hay sai</div>
-                </div>
-              </button>
-
-              <button type="button" data-jump="listening" class="feature-tile focus-ring p-4 text-left space-y-2.5">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: color-mix(in srgb, var(--chart-2) 14%, transparent); color: var(--chart-2);">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
-                </div>
-                <div>
-                  <div class="text-[15px] font-extrabold leading-snug">Luyện nghe</div>
-                  <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">${LISTENING_LESSONS.length} bài nối âm</div>
-                </div>
-              </button>
-
-              <button type="button" data-jump="speaking" class="feature-tile focus-ring p-4 text-left space-y-2.5">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center status-chip-success">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                </div>
-                <div>
-                  <div class="text-[15px] font-extrabold leading-snug">Giao tiếp</div>
-                  <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">${SPEAKING_SCENARIOS.length} tình huống</div>
-                </div>
-              </button>
+              <div class="space-y-2.5">
+                ${activeLevel.topics.map(tp => {
+                  const isReady = tp.status === 'ready';
+                  const pct = isReady ? getTopicPercent(tp.id) : 0;
+                  return `
+                    <button type="button" data-open-topic="${tp.id}" class="feature-tile focus-ring w-full p-4 text-left flex items-start gap-3.5 ${isReady ? '' : 'opacity-75'}">
+                      <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-[15px] shrink-0 ${pct === 100 ? 'status-chip-success' : (isReady ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--content)] text-[var(--muted-foreground)]')}">
+                        ${pct === 100 ? '✓' : escapeHtml(tp.num)}
+                      </div>
+                      <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="text-[16px] font-extrabold leading-snug text-[var(--foreground)]">${escapeHtml(tp.title)}</div>
+                          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${isReady ? (pct === 100 ? 'status-chip-success' : 'status-chip-primary') : 'bg-[var(--content)] text-[var(--muted-foreground)]'}">
+                            ${isReady ? (pct > 0 ? pct + '%' : 'Sẵn sàng') : escapeHtml(tp.tag)}
+                          </span>
+                        </div>
+                        <p class="text-[13px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(tp.summary)}</p>
+                        ${isReady ? `
+                          <div class="flex items-center gap-2 pt-0.5">
+                            <div class="flex-1 h-2 rounded-full overflow-hidden" style="background: var(--content);">
+                              <div class="h-full rounded-full transition-all duration-300" style="width:${Math.max(8, pct)}%; background: var(--primary);"></div>
+                            </div>
+                            <span class="text-[13px] font-bold text-[var(--primary)] shrink-0">Vào học ›</span>
+                          </div>
+                        ` : ''}
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
             </div>
 
             ${dueCount > 0 ? `
@@ -4184,41 +4965,22 @@
               </button>
             ` : ''}
 
-            <!-- Block 4: Today's 3-Step Checklist -->
-            <div class="surface-card overflow-hidden">
-              <div class="px-4 py-3.5 flex items-center justify-between border-b border-[var(--card-border)]">
-                <h3 class="text-[15px] font-bold">Bài hôm nay</h3>
-                <span class="text-[12px] font-bold px-2.5 py-0.5 rounded-full ${dailyStepsDone === 3 ? 'status-chip-success' : 'bg-[var(--content)] text-[var(--muted-foreground)]'} tabular-nums">${dailyStepsDone}/3 xong</span>
+            <!-- Compact Instant Word Search -->
+            <div class="surface-card p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-[15px] font-bold">Tra nhanh 1 từ + Hình lưỡi</h3>
+                <span class="text-[12px] font-semibold text-[var(--primary)]">IPA · Việt · Hơi</span>
               </div>
-              <div class="divide-y divide-[var(--card-border)]">
-                <button type="button" data-jump="vocab" class="w-full px-4 min-h-[56px] flex items-center justify-between gap-3 text-left hover:bg-[var(--content)] transition-colors">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-7 h-7 rounded-full text-[13px] font-extrabold flex items-center justify-center shrink-0 ${state.dailyDone.pron ? 'status-chip-success' : 'status-chip-primary'}">${state.dailyDone.pron ? '✓' : '1'}</span>
-                    <span class="text-[15px] font-semibold truncate">Học khẩu hình 1 từ</span>
-                  </div>
-                  <span class="text-[13px] text-[var(--muted-foreground)] font-medium shrink-0">5p ›</span>
-                </button>
-                <button type="button" data-jump="listening" class="w-full px-4 min-h-[56px] flex items-center justify-between gap-3 text-left hover:bg-[var(--content)] transition-colors">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-7 h-7 rounded-full text-[13px] font-extrabold flex items-center justify-center shrink-0 ${state.dailyDone.listen ? 'status-chip-success' : 'status-chip-primary'}">${state.dailyDone.listen ? '✓' : '2'}</span>
-                    <span class="text-[15px] font-semibold truncate">Nghe 1 câu công việc</span>
-                  </div>
-                  <span class="text-[13px] text-[var(--muted-foreground)] font-medium shrink-0">5p ›</span>
-                </button>
-                <button type="button" data-jump="speaking" class="w-full px-4 min-h-[56px] flex items-center justify-between gap-3 text-left hover:bg-[var(--content)] transition-colors">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-7 h-7 rounded-full text-[13px] font-extrabold flex items-center justify-center shrink-0 ${state.dailyDone.speak ? 'status-chip-success' : 'status-chip-primary'}">${state.dailyDone.speak ? '✓' : '3'}</span>
-                    <span class="text-[15px] font-semibold truncate">Luyện 1 câu giao tiếp</span>
-                  </div>
-                  <span class="text-[13px] text-[var(--muted-foreground)] font-medium shrink-0">5p ›</span>
-                </button>
-              </div>
+              <form id="ov-quick-word-form" class="flex gap-2">
+                <input id="ov-quick-word-input" type="text" placeholder="Nhập từ: hello, banana, schedule..." class="flex-1 min-w-0 min-h-[46px] px-3.5 rounded-xl text-base bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
+                <button type="submit" class="btn-primary focus-ring min-h-[46px] px-5 rounded-xl text-[15px] font-bold shrink-0">Tra</button>
+              </form>
             </div>
 
-            <!-- Compact Progress Bars (flat inside 1 card) -->
-            <div class="surface-card p-4 space-y-3.5">
+            <!-- Compact Progress Bars -->
+            <div class="surface-card p-4 space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="text-[15px] font-bold">Tiến độ của bạn</h3>
+                <h3 class="text-[15px] font-bold">Tiến độ kỹ năng</h3>
                 <span class="text-[12px] text-[var(--muted-foreground)] tabular-nums">${pronMastered}/${totalPron} âm · ${listenCompleted}/${LISTENING_LESSONS.length} nghe · ${speakCompleted}/${SPEAKING_SCENARIOS.length} nói</span>
               </div>
               <div class="space-y-3">
@@ -4227,6 +4989,415 @@
                 ${renderSkillMeter('Giao tiếp', p.scores.speaking, 'var(--chart-3)', p.weakestAxis === 'speaking')}
               </div>
             </div>
+          </section>
+        `;
+      }
+
+      // ============================================================
+      // 8B. TOPIC LEARNING STUDIO (5-PART INTERACTIVE VIEW)
+      // ============================================================
+      let topicPracticeState = { revealedListening: {}, roleplayStep: 0, chosenReplies: {} };
+      let topicQuizState = { answers: {}, submitted: false };
+
+      function renderTopicView() {
+        const topicId = state.ui.activeTopicId || 'basic-greetings';
+        const topic = TOPIC_CURRICULUM[topicId] || TOPIC_CURRICULUM['basic-greetings'];
+        const section = state.ui.topicSection || 'culture';
+        const tp = getTopicProgress(topic.id);
+        const pct = getTopicPercent(topic.id);
+
+        const sections = [
+          { id: 'culture', label: '1. Văn hóa', done: !!tp.culture },
+          { id: 'vocab', label: '2. Từ & Lưỡi', done: tp.vocabSeen && Object.keys(tp.vocabSeen).length >= 3 },
+          { id: 'phrases', label: '3. Mẫu câu', done: !!tp.phrases },
+          { id: 'practice', label: '4. Nghe & Nói', done: !!tp.practice },
+          { id: 'quiz', label: '5. Kiểm tra', done: typeof tp.quizScore === 'number' && tp.quizScore >= 4 }
+        ];
+
+        let bodyHtml = '';
+
+        if (section === 'culture') {
+          bodyHtml = `
+            <div class="space-y-3.5">
+              ${topic.cultureRules.map(rule => `
+                <div class="surface-card p-4 sm:p-5 space-y-3">
+                  <div class="space-y-1">
+                    <span class="inline-block text-[12px] font-bold status-chip-primary px-2.5 py-0.5 rounded-full">${escapeHtml(rule.badge)}</span>
+                    <h3 class="text-[17px] font-extrabold leading-snug">${escapeHtml(rule.title)}</h3>
+                    <p class="text-[14px] text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(rule.note)}</p>
+                  </div>
+                  <div class="space-y-2">
+                    ${rule.rows.map(r => `
+                      <div class="soft-panel p-3.5 flex items-center justify-between gap-3">
+                        <div class="space-y-0.5 min-w-0">
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)]">${escapeHtml(r.tag)}</span>
+                            <span class="text-[15px] font-extrabold text-[var(--foreground)]">${escapeHtml(r.en)}</span>
+                          </div>
+                          <div class="text-[14px] font-bold text-[var(--primary)]">${formatViSoundHtml(r.viSound)}</div>
+                          <div class="text-[13px] text-[var(--muted-foreground)]">${escapeHtml(r.vi)}</div>
+                        </div>
+                        <button type="button" data-speak-text="${escapeHtml(r.en)}" class="btn-primary min-w-[44px] min-h-[44px] rounded-xl text-[14px] font-bold flex items-center justify-center shrink-0" aria-label="Nghe mẫu">▶</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+
+              <button type="button" id="topic-done-culture" class="btn-primary focus-ring w-full min-h-[50px] px-4 rounded-2xl text-[15px] font-bold">
+                Đã nắm quy tắc → Học 12 từ &amp; khẩu hình ›
+              </button>
+            </div>
+          `;
+        } else if (section === 'vocab') {
+          const vocabList = topic.vocab || [];
+          let vIdx = state.ui.topicVocabIdx || 0;
+          if (vIdx < 0 || vIdx >= vocabList.length) vIdx = 0;
+          const entry = vocabList[vIdx];
+          if (entry) {
+            if (!tp.vocabSeen) tp.vocabSeen = {};
+            tp.vocabSeen[entry.word] = true;
+          }
+
+          bodyHtml = `
+            <div class="space-y-3.5">
+              <!-- Horizontal Word Strip -->
+              <div class="surface-card p-3.5 space-y-2">
+                <div class="flex items-center justify-between text-[13px]">
+                  <span class="font-bold">Chọn từ / cụm chào hỏi (${vIdx + 1}/${vocabList.length})</span>
+                  <span class="text-[var(--primary)] font-bold tabular-nums">Đã xem ${Object.keys(tp.vocabSeen || {}).length}/${vocabList.length}</span>
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                  ${vocabList.map((it, idx) => `
+                    <button type="button" data-topic-vocab="${idx}" class="min-h-[40px] px-3.5 rounded-xl text-[14px] font-bold border shrink-0 whitespace-nowrap transition-all ${idx === vIdx ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
+                      ${escapeHtml(it.word)}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Active Greeting Word Card -->
+              <div class="surface-card p-4 sm:p-6 space-y-5">
+                <div class="space-y-3.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[12px] font-bold status-chip-primary px-2.5 py-0.5 rounded-full">${escapeHtml(entry.level)}</span>
+                    <button type="button" id="topic-vocab-save-srs" class="btn-secondary min-h-[38px] px-3 rounded-xl text-[13px] font-bold">+ Lưu</button>
+                  </div>
+
+                  <h3 class="text-3xl font-extrabold tracking-tight leading-none">${escapeHtml(entry.word)}</h3>
+
+                  <div class="soft-panel p-4 space-y-2">
+                    <div class="text-xl sm:text-2xl font-extrabold leading-snug">${formatViSoundHtml(entry.viSound)}</div>
+                    <div class="text-[15px] leading-snug">
+                      <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(entry.ipa)}</span>
+                      <span class="text-[var(--muted-foreground)] mx-1">·</span>
+                      <strong class="text-[var(--foreground)]">${escapeHtml(entry.meaning.core)}</strong>
+                    </div>
+                    ${entry.syllables && entry.syllables.length > 1 ? `
+                      <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${entry.syllables.map(s => `
+                          <span class="px-2.5 py-1 rounded-lg text-[13px] ${s.stressed ? 'status-chip-primary font-bold' : 'bg-[var(--card)] text-[var(--muted-foreground)]'}">
+                            ${escapeHtml(s.en)} → ${escapeHtml(s.vi)}
+                          </span>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-speak-text="${escapeHtml(entry.word)}" class="btn-primary focus-ring flex-1 min-h-[48px] px-4 rounded-2xl text-[15px] font-bold">▶ Nghe mẫu</button>
+                    <button type="button" data-open-speed-sheet class="btn-secondary focus-ring min-h-[48px] px-3.5 rounded-2xl text-[14px] font-bold tabular-nums shrink-0"><span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
+                    <button type="button" id="topic-vocab-mic" class="btn-secondary focus-ring min-h-[48px] px-3.5 rounded-2xl text-[14px] font-bold shrink-0">Đọc thử</button>
+                  </div>
+                  <div id="topic-vocab-mic-fb" class="hidden text-[14px] p-3.5 rounded-xl soft-panel"></div>
+                  ${entry.viSoundNote ? `<div class="text-[14px] leading-relaxed px-3.5 py-2.5 rounded-xl status-chip-primary">${escapeHtml(entry.viSoundNote)}</div>` : ''}
+                </div>
+
+                <!-- 60fps Animated SVG Mouth/Tongue/Airflow -->
+                ${renderArticulationWidget(entry, 'topic')}
+
+                <!-- Meaning & Example -->
+                <div class="pt-3 border-t border-[var(--card-border)] space-y-3.5">
+                  <div class="space-y-1">
+                    <h4 class="text-[15px] font-extrabold">Cách dùng đúng lúc</h4>
+                    <p class="text-[15px] text-[var(--foreground)] leading-relaxed">${escapeHtml(entry.meaning.howToUnderstand)}</p>
+                  </div>
+                  ${entry.meaning.example ? `
+                    <div class="soft-panel p-4 space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[12px] font-bold text-[var(--muted-foreground)] uppercase">Ví dụ</span>
+                        <button type="button" data-speak-text="${escapeHtml(entry.meaning.example.en)}" class="btn-primary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe câu</button>
+                      </div>
+                      <p class="text-base font-bold">"${escapeHtml(entry.meaning.example.en)}"</p>
+                      <p class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(entry.meaning.example.vi)}</p>
+                    </div>
+                  ` : ''}
+                  ${entry.meaning.confusable ? `
+                    <div class="text-[14px] p-3.5 rounded-xl status-chip-warning leading-relaxed">
+                      <strong>Tránh nhầm:</strong> ${escapeHtml(entry.meaning.confusable)}
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                  <button type="button" id="topic-vocab-prev" ${vIdx === 0 ? 'disabled' : ''} class="btn-secondary min-h-[48px] px-4 rounded-xl text-[14px] font-semibold ${vIdx === 0 ? 'opacity-40 cursor-not-allowed' : ''}">← Từ trước</button>
+                  ${vIdx < vocabList.length - 1
+                    ? `<button type="button" id="topic-vocab-next" class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold">Từ tiếp theo →</button>`
+                    : `<button type="button" data-topic-sec="phrases" class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold">Sang Phần 3: Mẫu câu ›</button>`
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (section === 'phrases') {
+          const ctx = state.ui.topicPhraseCtx || 'work';
+          const list = topic.phrases.filter(item => item.ctx === ctx);
+          bodyHtml = `
+            <div class="space-y-3.5">
+              <div class="surface-card p-3">
+                <div class="grid grid-cols-4 gap-1.5">
+                  ${[
+                    { id: 'work', label: 'Công việc' },
+                    { id: 'education', label: 'Giáo dục' },
+                    { id: 'daily', label: 'Đời sống' },
+                    { id: 'bye', label: 'Tạm biệt' }
+                  ].map(c => `
+                    <button type="button" data-topic-ctx="${c.id}" class="pill-tab ${ctx === c.id ? 'active' : ''} focus-ring min-h-[42px] px-2 rounded-xl text-[13px] truncate">${c.label}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              ${list.map((ph, idx) => `
+                <div class="surface-card p-4 sm:p-5 space-y-3.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[13px] font-extrabold text-[var(--primary)]">${escapeHtml(ph.situation)}</span>
+                    <button type="button" data-topic-save-phrase="${ctx}:${idx}" class="btn-secondary min-h-[36px] px-3 rounded-xl text-[12px] font-bold shrink-0">+ Lưu đáp án</button>
+                  </div>
+
+                  <!-- What they say -->
+                  <div class="soft-panel p-3.5 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[12px] font-bold text-[var(--muted-foreground)] uppercase">Người ta nói</span>
+                      <button type="button" data-speak-text="${escapeHtml(ph.themEn)}" class="btn-secondary min-h-[38px] px-3 rounded-xl text-[13px] font-bold">▶ Nghe</button>
+                    </div>
+                    <div class="text-[15px] font-bold leading-snug">"${escapeHtml(ph.themEn)}"</div>
+                    <div class="text-[14px] font-bold text-[var(--primary)]">${formatViSoundHtml(ph.themViSound)}</div>
+                    <div class="text-[13px] text-[var(--muted-foreground)]">${escapeHtml(ph.themVi)}</div>
+                  </div>
+
+                  <!-- How you reply -->
+                  <div class="p-3.5 rounded-2xl border border-[var(--primary)] bg-[var(--card)] space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[12px] font-extrabold text-[var(--primary)] uppercase">Bạn đáp lại</span>
+                      <button type="button" data-speak-text="${escapeHtml(ph.youEn)}" class="btn-primary min-h-[38px] px-3 rounded-xl text-[13px] font-bold">▶ Nghe đáp</button>
+                    </div>
+                    <div class="text-[15px] font-extrabold leading-snug">"${escapeHtml(ph.youEn)}"</div>
+                    <div class="text-[14px] font-bold text-[var(--primary)]">${formatViSoundHtml(ph.youViSound)}</div>
+                    <div class="text-[13px] text-[var(--muted-foreground)]">${escapeHtml(ph.youVi)}</div>
+                  </div>
+
+                  <div class="text-[13px] text-[var(--muted-foreground)]">
+                    <strong class="text-[var(--success)]">Mẹo:</strong> ${escapeHtml(ph.tip)}
+                  </div>
+                </div>
+              `).join('')}
+
+              <button type="button" id="topic-done-phrases" class="btn-primary focus-ring w-full min-h-[50px] px-4 rounded-2xl text-[15px] font-bold">
+                Xong mẫu câu → Luyện Nghe &amp; Hội thoại ›
+              </button>
+            </div>
+          `;
+        } else if (section === 'practice') {
+          const rpIdx = state.ui.topicRoleplayIdx || 0;
+          const rp = topic.roleplays[rpIdx] || topic.roleplays[0];
+          const stepIdx = Math.min(topicPracticeState.roleplayStep || 0, rp.turns.length - 1);
+          const turn = rp.turns[stepIdx];
+          const pickedIdx = topicPracticeState.chosenReplies[stepIdx];
+          const pickedChoice = typeof pickedIdx === 'number' ? turn.choices[pickedIdx] : null;
+
+          bodyHtml = `
+            <div class="space-y-4">
+              <!-- A: Connected Speech Listening for Greetings -->
+              <div class="surface-card p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-[16px] font-extrabold">A. Nghe nối âm khi chào</h3>
+                  <button type="button" data-open-speed-sheet class="btn-secondary min-h-[36px] px-2.5 rounded-xl text-[12px] font-bold tabular-nums">🔊 <span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
+                </div>
+                <div class="space-y-2.5">
+                  ${topic.connectedListening.map(gl => {
+                    const open = !!topicPracticeState.revealedListening[gl.id];
+                    return `
+                      <div class="soft-panel p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[14px] font-bold">${escapeHtml(gl.title)}</span>
+                          <button type="button" data-speak-text="${escapeHtml(gl.en)}" class="btn-primary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold shrink-0">▶ Nghe</button>
+                        </div>
+                        ${open ? `
+                          <div class="bg-[var(--card)] rounded-xl p-3 space-y-1.5 border border-[var(--primary)] fade-in">
+                            <div class="text-[15px] font-extrabold">${escapeHtml(gl.en)}</div>
+                            <div class="text-[14px] leading-relaxed">${gl.linkedHtml}</div>
+                            <div class="text-[14px] font-bold text-[var(--primary)]">${formatViSoundHtml(gl.viSound)}</div>
+                            <div class="text-[13px] text-[var(--muted-foreground)]">${escapeHtml(gl.why)}</div>
+                          </div>
+                        ` : `
+                          <button type="button" data-topic-reveal="${gl.id}" class="btn-secondary w-full min-h-[42px] rounded-xl text-[13px] font-bold">Xem giải mã nối âm</button>
+                        `}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- B: Interactive 2-Way Greeting Roleplay -->
+              <div class="surface-card p-4 sm:p-5 space-y-4">
+                <div class="space-y-2.5">
+                  <h3 class="text-[16px] font-extrabold">B. Thực hành chào hỏi 2 chiều</h3>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    ${topic.roleplays.map((r, i) => `
+                      <button type="button" data-topic-rp="${i}" class="pill-tab ${i === rpIdx ? 'active' : ''} min-h-[42px] px-2.5 rounded-xl text-[13px] truncate">
+                        ${escapeHtml(r.trackLabel)}: ${escapeHtml(r.title)}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="text-[12px] font-bold text-[var(--primary)]">Lượt ${stepIdx + 1}/${rp.turns.length}</div>
+
+                <div class="soft-panel p-4 rounded-2xl rounded-tl-md space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[13px] font-extrabold text-[var(--primary)]">${escapeHtml(turn.partnerName)}</span>
+                    <button type="button" data-speak-text="${escapeHtml(turn.partnerEn)}" class="btn-primary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
+                  </div>
+                  <p class="text-base font-bold">"${escapeHtml(turn.partnerEn)}"</p>
+                  <p class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(turn.partnerVi)}</p>
+                </div>
+
+                <div class="space-y-2.5">
+                  <div class="text-[14px] font-bold">${escapeHtml(turn.promptVi)}</div>
+                  ${turn.choices.map((c, idx) => {
+                    const selected = pickedIdx === idx;
+                    return `
+                      <div class="p-4 rounded-2xl border transition-all ${selected ? 'bg-[var(--content)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]'}">
+                        <button type="button" data-topic-rp-choice="${idx}" class="w-full text-left focus-ring space-y-1">
+                          <div class="font-bold text-[15px] leading-snug">${escapeHtml(c.en)}</div>
+                          <div class="text-[14px] font-bold text-[var(--primary)]">${formatViSoundHtml(c.viSound)}</div>
+                          <div class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(c.vi)}</div>
+                        </button>
+                        <div class="flex items-center gap-2 mt-2.5">
+                          <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
+                        </div>
+                        ${selected ? `
+                          <div class="mt-3 pt-2.5 border-t border-[var(--border)] space-y-2 fade-in">
+                            <div class="text-[13px]"><strong class="text-[var(--success)]">Mẹo:</strong> ${escapeHtml(c.tip)}</div>
+                            <button type="button" id="topic-rp-mic" class="btn-primary w-full min-h-[44px] rounded-xl text-[14px] font-bold">Đọc to câu này</button>
+                            <div id="topic-rp-mic-fb" class="hidden text-[14px] p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]"></div>
+                          </div>
+                        ` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                  <button type="button" id="topic-rp-prev" ${stepIdx === 0 ? 'disabled' : ''} class="btn-secondary min-h-[48px] px-4 rounded-xl text-[14px] font-semibold ${stepIdx === 0 ? 'opacity-40 cursor-not-allowed' : ''}">← Trước</button>
+                  ${stepIdx < rp.turns.length - 1
+                    ? `<button type="button" id="topic-rp-next" ${pickedChoice ? '' : 'disabled'} class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold ${pickedChoice ? '' : 'opacity-45 cursor-not-allowed'}">Lượt tiếp →</button>`
+                    : `<button type="button" id="topic-done-practice" ${pickedChoice ? '' : 'disabled'} class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold ${pickedChoice ? '' : 'opacity-45 cursor-not-allowed'}">Xong thực hành → Làm bài Quiz ›</button>`
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (section === 'quiz') {
+          const qs = topic.quiz || [];
+          const answeredCount = Object.keys(topicQuizState.answers).length;
+          let correctCount = 0;
+          if (topicQuizState.submitted) {
+            qs.forEach(q => { if (topicQuizState.answers[q.id] === q.correct) correctCount++; });
+          }
+
+          bodyHtml = `
+            <div class="space-y-3.5">
+              ${topicQuizState.submitted ? `
+                <div class="surface-card p-5 space-y-3 text-center fade-in">
+                  <span class="inline-block px-3 py-1 rounded-full text-[13px] font-bold ${correctCount >= 4 ? 'status-chip-success' : 'status-chip-warning'}">
+                    Kết quả: ${correctCount}/${qs.length} câu đúng
+                  </span>
+                  <h3 class="text-xl font-extrabold">${correctCount >= 4 ? 'Tuyệt vời! Bạn đã nắm chắc Văn hóa chào hỏi!' : 'Gần đạt rồi! Xem giải thích bên dưới và thử lại nhé.'}</h3>
+                  <div class="flex items-center gap-2 pt-1">
+                    <button type="button" id="topic-quiz-retry" class="btn-secondary flex-1 min-h-[48px] rounded-2xl text-[14px] font-bold">Làm lại</button>
+                    <button type="button" data-jump="overview" class="btn-primary flex-1 min-h-[48px] rounded-2xl text-[15px] font-bold">Về Lộ trình ›</button>
+                  </div>
+                </div>
+              ` : ''}
+
+              ${qs.map((q, qIdx) => {
+                const picked = topicQuizState.answers[q.id];
+                return `
+                  <div class="surface-card p-4 sm:p-5 space-y-3">
+                    <div class="text-[12px] font-bold text-[var(--primary)]">Câu ${qIdx + 1}/${qs.length}</div>
+                    <p class="text-[15px] font-bold leading-snug">${escapeHtml(q.prompt)}</p>
+                    ${q.type === 'audio' ? `
+                      <div class="flex items-center gap-2">
+                        <button type="button" data-speak-text="${escapeHtml(q.audioText)}" class="btn-primary flex-1 min-h-[46px] px-4 rounded-xl text-[14px] font-bold">▶ Nghe câu hỏi</button>
+                        <button type="button" data-open-speed-sheet class="btn-secondary min-h-[46px] px-3 rounded-xl text-[13px] font-bold tabular-nums"><span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
+                      </div>
+                    ` : ''}
+                    <div class="space-y-2">
+                      ${q.options.map((opt, oIdx) => {
+                        let cls = picked === oIdx ? 'bg-[var(--content)] border-[var(--primary)] font-bold' : 'btn-secondary';
+                        if (topicQuizState.submitted) {
+                          if (oIdx === q.correct) cls = 'status-chip-success border border-[var(--success)] font-bold';
+                          else if (picked === oIdx) cls = 'status-chip-error border border-[var(--error)]';
+                        }
+                        return `<button type="button" data-topic-q="${q.id}" data-topic-opt="${oIdx}" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl text-[14px] text-left border transition-all ${cls}">${escapeHtml(opt)}</button>`;
+                      }).join('')}
+                    </div>
+                    ${topicQuizState.submitted ? `
+                      <div class="text-[13px] p-3 rounded-xl soft-panel text-[var(--foreground)]">
+                        <strong>Giải thích:</strong> ${escapeHtml(q.explain)}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+
+              ${!topicQuizState.submitted ? `
+                <button type="button" id="topic-quiz-submit" ${answeredCount < qs.length ? 'disabled' : ''} class="btn-primary w-full min-h-[50px] px-4 rounded-2xl text-[15px] font-bold ${answeredCount < qs.length ? 'opacity-45 cursor-not-allowed' : ''}">
+                  Chấm điểm (${answeredCount}/${qs.length})
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        return `
+          <section class="fade-in space-y-3.5">
+            <!-- Top Back & Progress Bar -->
+            <div class="surface-card p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" data-jump="overview" class="btn-secondary focus-ring min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold shrink-0">← Trang chủ</button>
+                <span class="text-[13px] font-extrabold text-[var(--primary)] tabular-nums">${pct}% hoàn thành</span>
+              </div>
+              <div>
+                <div class="text-[12px] font-bold text-[var(--muted-foreground)]">${escapeHtml(topic.levelLabel)}</div>
+                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">${escapeHtml(topic.title)}</h2>
+              </div>
+              <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--content);">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${Math.max(6, pct)}%; background: var(--primary);"></div>
+              </div>
+
+              <!-- 5 Section Pills -->
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                ${sections.map(s => `
+                  <button type="button" data-topic-sec="${s.id}" class="pill-tab ${section === s.id ? 'active' : ''} focus-ring min-h-[40px] px-3.5 rounded-xl text-[13px] shrink-0 whitespace-nowrap">
+                    ${escapeHtml(s.label)}${s.done ? ' ✓' : ''}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            ${bodyHtml}
           </section>
         `;
       }
@@ -5245,9 +6416,16 @@
           if (state.activeTab !== myTab) return;
           const root = document.querySelector(`[data-art-widget-root="${scopeKey}"]`);
           if (!root) return;
-          const curWord = scopeKey === 'vocab'
-            ? ((state.ui.vocabQuery || '').trim() ? analyzeCustomWord(state.ui.vocabQuery).word : (getVocabByWord(state.ui.vocabWord) || VOCAB_LIBRARY[0]).word)
-            : (((PRONUNCIATION_MODULES.find(m => m.id === state.ui.pronModule) || PRONUNCIATION_MODULES[0]).items.find(i => i.id === state.ui.pronItemId) || {}).word);
+          let curWord = '';
+          if (scopeKey === 'vocab') {
+            curWord = (state.ui.vocabQuery || '').trim() ? analyzeCustomWord(state.ui.vocabQuery).word : (getVocabByWord(state.ui.vocabWord) || VOCAB_LIBRARY[0]).word;
+          } else if (scopeKey === 'topic') {
+            const topic = TOPIC_CURRICULUM[state.ui.activeTopicId || 'basic-greetings'] || TOPIC_CURRICULUM['basic-greetings'];
+            const vItem = (topic.vocab || [])[state.ui.topicVocabIdx || 0] || (topic.vocab || [])[0];
+            curWord = vItem ? vItem.word : '';
+          } else {
+            curWord = (((PRONUNCIATION_MODULES.find(m => m.id === state.ui.pronModule) || PRONUNCIATION_MODULES[0]).items.find(i => i.id === state.ui.pronItemId) || {}).word);
+          }
           if (curWord !== myWord) return;
           ArticulationPlayer.play(entry, scopeKey, { startIdx: 0, singleStep: false, silentOk: !hasUserInteracted });
         }, 80);
@@ -5258,6 +6436,7 @@
         if (!container) return;
 
         if (state.activeTab === 'overview') container.innerHTML = renderOverview();
+        else if (state.activeTab === 'topic') container.innerHTML = renderTopicView();
         else if (state.activeTab === 'vocab') container.innerHTML = renderVocab();
         else if (state.activeTab === 'pronunciation') container.innerHTML = renderPronunciation();
         else if (state.activeTab === 'listening') container.innerHTML = renderListening();
@@ -5275,6 +6454,13 @@
             if (opts.forceArt || ArticulationPlayer.lastKey !== 'vocab:' + curEntry.word) {
               ArticulationPlayer.lastKey = 'vocab:' + curEntry.word;
               triggerAutoPlayIfEnabled(curEntry, 'vocab', !!opts.forceArt);
+            }
+          } else if (state.activeTab === 'topic' && (state.ui.topicSection || 'culture') === 'vocab') {
+            const topic = TOPIC_CURRICULUM[state.ui.activeTopicId || 'basic-greetings'] || TOPIC_CURRICULUM['basic-greetings'];
+            const tEntry = (topic.vocab || [])[state.ui.topicVocabIdx || 0] || (topic.vocab || [])[0];
+            if (tEntry && (opts.forceArt || ArticulationPlayer.lastKey !== 'topic:' + tEntry.word)) {
+              ArticulationPlayer.lastKey = 'topic:' + tEntry.word;
+              triggerAutoPlayIfEnabled(tEntry, 'topic', !!opts.forceArt);
             }
           } else if (state.activeTab === 'pronunciation') {
             const activeMod = PRONUNCIATION_MODULES.find(m => m.id === state.ui.pronModule) || PRONUNCIATION_MODULES[0];
@@ -5301,10 +6487,263 @@
           };
         });
 
-        // Overview jumps & quick word lookup
+        // Overview jumps, Roadmap level switcher, & Topic cards
         root.querySelectorAll('[data-jump]').forEach(btn => {
           btn.onclick = () => switchTab(btn.getAttribute('data-jump'));
         });
+        root.querySelectorAll('[data-roadmap-level]').forEach(btn => {
+          btn.onclick = () => {
+            state.ui.roadmapLevel = btn.getAttribute('data-roadmap-level');
+            saveState();
+            renderMain();
+          };
+        });
+        root.querySelectorAll('[data-open-topic]').forEach(btn => {
+          btn.onclick = () => openTopic(btn.getAttribute('data-open-topic'));
+        });
+
+        // Topic Learning Studio events
+        if (state.activeTab === 'topic') {
+          const topicId = state.ui.activeTopicId || 'basic-greetings';
+          const topic = TOPIC_CURRICULUM[topicId] || TOPIC_CURRICULUM['basic-greetings'];
+          const tp = getTopicProgress(topic.id);
+
+          root.querySelectorAll('[data-topic-sec]').forEach(btn => {
+            btn.onclick = () => {
+              ArticulationPlayer.stop(true);
+              ArticulationPlayer.lastKey = null;
+              state.ui.topicSection = btn.getAttribute('data-topic-sec');
+              state.ui.topicArtStep = 0;
+              saveState();
+              renderMain({ forceArt: state.ui.topicSection === 'vocab' && state.settings.autoPlayArt !== false });
+              try { window.scrollTo(0, 0); } catch (e) {}
+            };
+          });
+
+          const doneCulture = root.querySelector('#topic-done-culture');
+          if (doneCulture) {
+            doneCulture.onclick = () => {
+              if (!tp.culture) { tp.culture = true; addXp(10, 'speaking'); }
+              state.ui.topicSection = 'vocab';
+              state.ui.topicArtStep = 0;
+              ArticulationPlayer.lastKey = null;
+              saveState();
+              renderMain({ forceArt: state.settings.autoPlayArt !== false });
+              try { window.scrollTo(0, 0); } catch (e) {}
+            };
+          }
+
+          if ((state.ui.topicSection || 'culture') === 'vocab') {
+            const vocabList = topic.vocab || [];
+            let vIdx = state.ui.topicVocabIdx || 0;
+            if (vIdx < 0 || vIdx >= vocabList.length) vIdx = 0;
+            const entry = vocabList[vIdx];
+            if (entry) {
+              if (!tp.vocabSeen) tp.vocabSeen = {};
+              if (!tp.vocabSeen[entry.word]) {
+                tp.vocabSeen[entry.word] = true;
+                saveState();
+              }
+              const tWidget = root.querySelector('[data-art-widget-root="topic"]');
+              bindArtWidgetEvents(tWidget, entry, 'topic');
+
+              const tSave = root.querySelector('#topic-vocab-save-srs');
+              if (tSave) {
+                tSave.onclick = () => addPhraseToSrs({
+                  en: entry.word,
+                  ipa: entry.ipa,
+                  viSound: entry.viSound,
+                  vi: entry.meaning.core,
+                  category: entry.track || 'work',
+                  tip: entry.viSoundNote || ''
+                });
+              }
+              const tMic = root.querySelector('#topic-vocab-mic');
+              if (tMic) {
+                tMic.onclick = () => {
+                  const fb = root.querySelector('#topic-vocab-mic-fb');
+                  fb.classList.remove('hidden');
+                  startPronunciationCheck(
+                    entry.word,
+                    (spoken, score) => {
+                      fb.innerHTML = `<div class="font-bold ${score.percent >= 75 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">Độ khớp: ${score.percent}%</div><div>Bạn đọc: <strong>"${escapeHtml(spoken)}"</strong></div>`;
+                      if (score.percent >= 75) addXp(8, 'pronunciation');
+                    },
+                    (type, msg) => { fb.innerHTML = `<div class="${type === 'listening' ? 'text-[var(--primary)] font-semibold' : 'text-[var(--muted-foreground)]'}">${escapeHtml(msg)}</div>`; }
+                  );
+                };
+              }
+            }
+
+            root.querySelectorAll('[data-topic-vocab]').forEach(btn => {
+              btn.onclick = () => {
+                ArticulationPlayer.stop(true);
+                ArticulationPlayer.lastKey = null;
+                state.ui.topicVocabIdx = Number(btn.getAttribute('data-topic-vocab'));
+                state.ui.topicArtStep = 0;
+                saveState();
+                renderMain({ forceArt: state.settings.autoPlayArt !== false });
+              };
+            });
+            const prevV = root.querySelector('#topic-vocab-prev');
+            if (prevV) prevV.onclick = () => {
+              if (vIdx > 0) {
+                ArticulationPlayer.stop(true);
+                ArticulationPlayer.lastKey = null;
+                state.ui.topicVocabIdx = vIdx - 1;
+                state.ui.topicArtStep = 0;
+                saveState();
+                renderMain({ forceArt: state.settings.autoPlayArt !== false });
+              }
+            };
+            const nextV = root.querySelector('#topic-vocab-next');
+            if (nextV) nextV.onclick = () => {
+              if (vIdx < vocabList.length - 1) {
+                ArticulationPlayer.stop(true);
+                ArticulationPlayer.lastKey = null;
+                state.ui.topicVocabIdx = vIdx + 1;
+                state.ui.topicArtStep = 0;
+                saveState();
+                renderMain({ forceArt: state.settings.autoPlayArt !== false });
+              }
+            };
+          }
+
+          root.querySelectorAll('[data-topic-ctx]').forEach(btn => {
+            btn.onclick = () => {
+              state.ui.topicPhraseCtx = btn.getAttribute('data-topic-ctx');
+              saveState();
+              renderMain();
+            };
+          });
+          root.querySelectorAll('[data-topic-save-phrase]').forEach(btn => {
+            btn.onclick = () => {
+              const parts = btn.getAttribute('data-topic-save-phrase').split(':');
+              const phList = topic.phrases.filter(item => item.ctx === parts[0]);
+              const ph = phList[Number(parts[1])];
+              if (ph) {
+                addPhraseToSrs({
+                  en: ph.youEn,
+                  viSound: ph.youViSound,
+                  vi: ph.youVi,
+                  category: parts[0] === 'bye' ? 'work' : parts[0],
+                  tip: ph.tip
+                });
+              }
+            };
+          });
+          const donePhrases = root.querySelector('#topic-done-phrases');
+          if (donePhrases) {
+            donePhrases.onclick = () => {
+              if (!tp.phrases) { tp.phrases = true; addXp(10, 'speaking'); }
+              state.ui.topicSection = 'practice';
+              saveState();
+              renderMain();
+              try { window.scrollTo(0, 0); } catch (e) {}
+            };
+          }
+
+          root.querySelectorAll('[data-topic-reveal]').forEach(btn => {
+            btn.onclick = () => {
+              topicPracticeState.revealedListening[btn.getAttribute('data-topic-reveal')] = true;
+              renderMain();
+            };
+          });
+          root.querySelectorAll('[data-topic-rp]').forEach(btn => {
+            btn.onclick = () => {
+              state.ui.topicRoleplayIdx = Number(btn.getAttribute('data-topic-rp'));
+              topicPracticeState.roleplayStep = 0;
+              topicPracticeState.chosenReplies = {};
+              saveState();
+              renderMain();
+            };
+          });
+          root.querySelectorAll('[data-topic-rp-choice]').forEach(btn => {
+            btn.onclick = () => {
+              const idx = Number(btn.getAttribute('data-topic-rp-choice'));
+              const rp = topic.roleplays[state.ui.topicRoleplayIdx || 0] || topic.roleplays[0];
+              const stepIdx = Math.min(topicPracticeState.roleplayStep || 0, rp.turns.length - 1);
+              topicPracticeState.chosenReplies[stepIdx] = idx;
+              hasUserInteracted = true;
+              PhonemeAudio.unlock();
+              VoiceEngine.speak(rp.turns[stepIdx].choices[idx].en, { rate: state.settings.speed });
+              renderMain();
+            };
+          });
+          const tRpMic = root.querySelector('#topic-rp-mic');
+          if (tRpMic) {
+            tRpMic.onclick = () => {
+              const rp = topic.roleplays[state.ui.topicRoleplayIdx || 0] || topic.roleplays[0];
+              const stepIdx = Math.min(topicPracticeState.roleplayStep || 0, rp.turns.length - 1);
+              const c = rp.turns[stepIdx].choices[topicPracticeState.chosenReplies[stepIdx]];
+              const fb = root.querySelector('#topic-rp-mic-fb');
+              if (!c || !fb) return;
+              fb.classList.remove('hidden');
+              startPronunciationCheck(
+                c.en,
+                (spoken, score) => {
+                  fb.innerHTML = `<strong>Khớp ${score.percent}%</strong> · Bạn nói: "${escapeHtml(spoken)}"`;
+                  if (score.percent >= 70) addXp(10, 'speaking');
+                },
+                (type, msg) => { fb.textContent = msg; }
+              );
+            };
+          }
+          const tRpPrev = root.querySelector('#topic-rp-prev');
+          if (tRpPrev) tRpPrev.onclick = () => {
+            if (topicPracticeState.roleplayStep > 0) { topicPracticeState.roleplayStep--; renderMain(); }
+          };
+          const tRpNext = root.querySelector('#topic-rp-next');
+          if (tRpNext) tRpNext.onclick = () => {
+            const rp = topic.roleplays[state.ui.topicRoleplayIdx || 0] || topic.roleplays[0];
+            if (topicPracticeState.roleplayStep < rp.turns.length - 1) { topicPracticeState.roleplayStep++; renderMain(); }
+          };
+          const donePractice = root.querySelector('#topic-done-practice');
+          if (donePractice) {
+            donePractice.onclick = () => {
+              if (!tp.practice) { tp.practice = true; state.dailyDone.speak = true; addXp(15, 'speaking'); }
+              state.ui.topicSection = 'quiz';
+              saveState();
+              renderMain();
+              try { window.scrollTo(0, 0); } catch (e) {}
+            };
+          }
+
+          root.querySelectorAll('[data-topic-q]').forEach(btn => {
+            btn.onclick = () => {
+              if (topicQuizState.submitted) return;
+              topicQuizState.answers[btn.getAttribute('data-topic-q')] = Number(btn.getAttribute('data-topic-opt'));
+              renderMain();
+            };
+          });
+          const quizSubmit = root.querySelector('#topic-quiz-submit');
+          if (quizSubmit) {
+            quizSubmit.onclick = () => {
+              topicQuizState.submitted = true;
+              const qs = topic.quiz || [];
+              let score = 0;
+              qs.forEach(q => { if (topicQuizState.answers[q.id] === q.correct) score++; });
+              tp.quizScore = Math.max(tp.quizScore || 0, score);
+              if (score >= 4) {
+                addXp(25, 'listening');
+                showToast(`Chúc mừng! Bạn đạt ${score}/${qs.length} câu ở Chủ đề 1 (+25 XP)`, 'success');
+              } else {
+                showToast(`Bạn đạt ${score}/${qs.length} câu. Xem giải thích rồi thử lại nhé!`, 'info');
+              }
+              saveState();
+              renderMain();
+              try { window.scrollTo(0, 0); } catch (e) {}
+            };
+          }
+          const quizRetry = root.querySelector('#topic-quiz-retry');
+          if (quizRetry) {
+            quizRetry.onclick = () => {
+              topicQuizState = { answers: {}, submitted: false };
+              renderMain();
+            };
+          }
+        }
+
         const vocabDrawerBtn = root.querySelector('#toggle-vocab-drawer');
         if (vocabDrawerBtn) {
           vocabDrawerBtn.onclick = () => {
