@@ -2,53 +2,56 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SpeakRoot — Tự học Tiếng Anh Giao Tiếp Cá Nhân Hóa</title>
   <meta name="description" content="Ứng dụng tự học tiếng Anh giao tiếp cá nhân hóa cho người mất gốc: cách đọc tiếng Việt kèm IPA, hình minh họa đặt lưỡi & luồng hơi, giải nghĩa gốc từ và luyện nghe nối âm." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="./styles.css" />
   <style>
     :root {
-      --background: #f8f7f4;
-      --content: #f1efe9;
+      --background: #f4f7f6;
+      --content: #ebf1ef;
       --card: #ffffff;
-      --sidebar: #f4f2ec;
-      --border: #e2dfd7;
-      --card-border: #e5e2da;
-      --foreground: #1c1b18;
-      --muted-foreground: #66635a;
-      --primary: #1d5b4c;
+      --sidebar: #f0f5f3;
+      --border: #dce5e2;
+      --card-border: #e3ebe8;
+      --foreground: #0f172a;
+      --muted-foreground: #52606d;
+      --primary: #0f766e;
       --primary-foreground: #ffffff;
       --secondary: #ffffff;
-      --secondary-foreground: #1c1b18;
-      --link: #1d5b4c;
-      --success: #1b7a46;
-      --warning: #b86b00;
-      --error: #c2362b;
-      --chart-1: #1d5b4c;
+      --secondary-foreground: #0f172a;
+      --link: #0f766e;
+      --success: #15803d;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #0f766e;
       --chart-2: #2563eb;
-      --chart-3: #d97706;
+      --chart-3: #ea580c;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --background: #141413;
-        --content: #1d1c1a;
-        --card: #1b1a18;
-        --sidebar: #161513;
-        --border: #2e2c28;
-        --card-border: #2d2b27;
-        --foreground: #f2f0eb;
-        --muted-foreground: #a5a196;
-        --primary: #3ea88c;
-        --primary-foreground: #0d1a16;
-        --secondary: #22211e;
-        --secondary-foreground: #f2f0eb;
-        --link: #56c2a5;
-        --success: #45c47b;
-        --warning: #f0a83a;
-        --error: #ef6459;
-        --chart-1: #3ea88c;
+        --background: #0c1211;
+        --content: #15201e;
+        --card: #111a18;
+        --sidebar: #0e1615;
+        --border: #223330;
+        --card-border: #1e2e2b;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #2dd4bf;
+        --primary-foreground: #06211e;
+        --secondary: #162421;
+        --secondary-foreground: #f1f5f9;
+        --link: #5eead4;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #2dd4bf;
         --chart-2: #60a5fa;
-        --chart-3: #f59e0b;
+        --chart-3: #fb923c;
       }
     }
 
@@ -58,10 +61,15 @@
       padding: 0;
       background: var(--background);
       color: var(--foreground);
-      font-size: 14px;
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
+    input, select, textarea { font-size: 16px; }
+    button { cursor: pointer; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -85,10 +93,10 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .fade-in { animation: fadeSlide 0.22s ease-out both; }
+    .fade-in { animation: fadeSlide 0.2s ease-out both; }
 
     .stress-hi {
-      font-weight: 700;
+      font-weight: 800;
       text-decoration: underline;
       text-underline-offset: 3px;
       text-decoration-thickness: 2px;
@@ -96,8 +104,8 @@
     }
     .vi-stress {
       display: inline-block;
-      padding: 0 4px;
-      border-radius: 5px;
+      padding: 0 5px;
+      border-radius: 6px;
       font-weight: 800;
       background: color-mix(in srgb, var(--primary) 16%, transparent);
       color: var(--primary);
@@ -106,22 +114,23 @@
       display: inline-block;
       padding: 0 4px;
       margin-left: 1px;
-      border-radius: 4px;
+      border-radius: 5px;
       font-weight: 700;
       background: color-mix(in srgb, var(--warning) 18%, transparent);
       color: var(--warning);
     }
     .link-chunk {
       display: inline-block;
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-weight: 700;
       background: color-mix(in srgb, var(--primary) 14%, transparent);
       color: var(--primary);
     }
     .btn-primary {
       background: var(--primary);
       color: var(--primary-foreground);
+      cursor: pointer;
       transition: opacity 0.15s ease, transform 0.12s ease;
     }
     .btn-primary:hover { opacity: 0.92; }
@@ -130,37 +139,86 @@
       background: var(--secondary);
       color: var(--secondary-foreground);
       border: 1px solid var(--border);
-      transition: background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
     .btn-secondary:hover { border-color: var(--primary); }
+    .btn-secondary:active { transform: scale(0.98); }
     .surface-card {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
+      border-radius: 20px;
+      box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
     }
     .soft-panel {
       background: var(--content);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+      border-radius: 14px;
     }
     .svg-frame {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
+    }
+    .feature-tile {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .feature-tile:hover { border-color: var(--primary); }
+    .feature-tile:active { transform: scale(0.98); }
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: color-mix(in srgb, var(--card) 94%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .mobile-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--muted-foreground);
+      font-size: 11px;
+      font-weight: 500;
+      position: relative;
+      transition: color 0.15s ease;
+    }
+    .mobile-tab-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      transition: background-color 0.15s ease;
+    }
+    .mobile-tab.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .mobile-tab.active .mobile-tab-pill {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
     }
     .pill-tab {
       color: var(--muted-foreground);
+      background: var(--content);
       border: 1px solid transparent;
+      font-weight: 600;
       transition: all 0.15s ease;
     }
     .pill-tab:hover {
       color: var(--foreground);
-      background: var(--content);
+      border-color: var(--border);
     }
     .pill-tab.active {
       background: var(--primary);
       color: var(--primary-foreground);
-      font-weight: 600;
+      font-weight: 700;
     }
     .art-step-btn {
       background: var(--content);
@@ -208,115 +266,176 @@
       font-weight: 700;
     }
     .phase-card {
-      border: 1px solid var(--border);
+      background: var(--content);
+      border: 1px solid transparent;
       transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
     }
     .phase-card.active {
       border-color: var(--primary);
-      background: color-mix(in srgb, var(--primary) 8%, var(--card));
+      background: color-mix(in srgb, var(--primary) 10%, var(--card));
+    }
+    .phase-row {
+      background: var(--content);
+      border: 1px solid transparent;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .phase-row.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 10%, var(--card));
     }
     .speed-slider {
+      height: 6px;
       accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .speed-slider::-webkit-slider-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .speed-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: none;
       cursor: pointer;
     }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen">
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-[var(--background)] border-b border-[var(--border)]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+  <!-- Compact Sticky Top Header -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border)]" style="background: color-mix(in srgb, var(--background) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 font-bold text-base tracking-tight">
+        <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 font-extrabold text-[15px] tracking-tight">
           SR
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate leading-tight">SpeakRoot</h1>
-          <p class="text-xs text-[var(--muted-foreground)] truncate">Lộ trình cá nhân: Công việc → Giáo dục → Đời sống</p>
+          <h1 class="text-base font-extrabold tracking-tight truncate leading-none">SpeakRoot</h1>
+          <p class="hidden lg:block text-xs text-[var(--muted-foreground)] mt-0.5 truncate">Công việc · Giáo dục · Đời sống</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-voice-settings" type="button" class="btn-secondary focus-ring px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5" title="Ẩn/hiện thanh tốc độ và giọng đọc">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-          <span id="header-speed-label" class="tabular-nums">1.0x · US</span>
+      <!-- Desktop Navigation (6 tabs) -->
+      <nav aria-label="Điều hướng máy tính" class="hidden md:flex items-center gap-1 whitespace-nowrap">
+        <button type="button" data-tab="overview" class="pill-tab active focus-ring px-3 py-1.5 rounded-xl text-[13px] shrink-0">Trang chủ</button>
+        <button type="button" data-tab="vocab" class="pill-tab focus-ring px-3 py-1.5 rounded-xl text-[13px] shrink-0">Từ &amp; Khẩu hình</button>
+        <button type="button" data-tab="pronunciation" class="pill-tab focus-ring px-3 py-1.5 rounded-xl text-[13px] shrink-0">Chỉnh âm</button>
+        <button type="button" data-tab="listening" class="pill-tab focus-ring px-3 py-1.5 rounded-xl text-[13px] shrink-0">Nghe</button>
+        <button type="button" data-tab="speaking" class="pill-tab focus-ring px-3 py-1.5 rounded-xl text-[13px] shrink-0">Giao tiếp</button>
+        <button type="button" data-tab="review" class="pill-tab focus-ring px-3 py-1.5 rounded-xl text-[13px] flex items-center gap-1.5 shrink-0">
+          <span>Ôn tập</span>
+          <span id="nav-due-badge" class="hidden px-1.5 py-0.5 rounded-full text-[11px] font-bold status-chip-warning tabular-nums leading-none">0</span>
         </button>
-        <button id="btn-open-test" type="button" class="btn-primary focus-ring px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-voice-settings" type="button" class="btn-secondary focus-ring min-h-[40px] px-3 rounded-full text-[13px] font-bold flex items-center gap-1.5" title="Chỉnh tốc độ và giọng đọc">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          <span id="header-speed-label" class="tabular-nums">1.0x · US</span>
+          <svg class="w-3.5 h-3.5 opacity-60 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <button id="btn-open-test" type="button" class="btn-primary focus-ring min-h-[40px] px-3.5 rounded-full text-[13px] font-bold flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
           <span class="hidden sm:inline">Test năng lực</span>
           <span class="sm:hidden">Test</span>
         </button>
       </div>
     </div>
-
-    <!-- Navigation Strip (6 tabs) -->
-    <nav aria-label="Điều hướng chính" class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
-      <button type="button" data-tab="overview" class="pill-tab active focus-ring px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shrink-0">
-        <span>Lộ trình</span>
-      </button>
-      <button type="button" data-tab="vocab" class="pill-tab focus-ring px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shrink-0">
-        <span>Từ Vựng &amp; Khẩu Hình</span>
-      </button>
-      <button type="button" data-tab="pronunciation" class="pill-tab focus-ring px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shrink-0">
-        <span>Chỉnh Phát Âm</span>
-      </button>
-      <button type="button" data-tab="listening" class="pill-tab focus-ring px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shrink-0">
-        <span>Giải Mã Nghe</span>
-      </button>
-      <button type="button" data-tab="speaking" class="pill-tab focus-ring px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shrink-0">
-        <span>Giao Tiếp</span>
-      </button>
-      <button type="button" data-tab="review" class="pill-tab focus-ring px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shrink-0">
-        <span>Ôn Tập</span>
-        <span id="nav-due-badge" class="hidden px-1.5 py-0.5 rounded-full text-xs font-bold status-chip-warning tabular-nums leading-none">0</span>
-      </button>
-    </nav>
   </header>
 
-  <!-- Global Audio Speed & Accent Bar (visible by default, applies to ALL audio) -->
-  <div id="voice-settings-panel" class="border-b border-[var(--border)] bg-[var(--content)]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div class="flex items-center gap-1.5">
-          <span class="text-[var(--muted-foreground)] font-semibold whitespace-nowrap">Tốc độ chung:</span>
-          <button type="button" id="speed-dec-btn" class="btn-secondary focus-ring w-6 h-6 rounded-md font-bold flex items-center justify-center" aria-label="Giảm tốc độ">−</button>
-          <input id="global-speed-slider" type="range" min="0.4" max="1.5" step="0.05" value="1.0" class="speed-slider w-20 sm:w-28" aria-label="Thanh điều chỉnh tốc độ âm thanh" />
-          <button type="button" id="speed-inc-btn" class="btn-secondary focus-ring w-6 h-6 rounded-md font-bold flex items-center justify-center" aria-label="Tăng tốc độ">+</button>
-          <span id="global-speed-readout" class="font-bold text-[var(--primary)] tabular-nums min-w-[38px] text-center">1.0x</span>
+  <!-- Speed & Voice Bottom Sheet (mobile) / Popover (desktop) -->
+  <div id="voice-settings-panel" class="hidden fixed inset-0 z-50 flex items-end md:items-start md:justify-end" role="dialog" aria-modal="true" aria-label="Tốc độ và giọng đọc">
+    <div id="voice-sheet-backdrop" class="absolute inset-0 bg-black/40"></div>
+    <div class="relative z-10 w-full md:w-[390px] md:mt-16 md:mr-6 bg-[var(--card)] border-t md:border border-[var(--border)] rounded-t-3xl md:rounded-2xl p-5 pb-7 md:pb-5 shadow-2xl space-y-4 fade-in" style="padding-bottom: max(1.75rem, env(safe-area-inset-bottom, 0px));">
+      <div class="w-10 h-1 rounded-full bg-[var(--border)] mx-auto md:hidden"></div>
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold leading-tight">Tốc độ &amp; Giọng đọc</h2>
+          <p class="text-[13px] text-[var(--muted-foreground)] mt-0.5">Mặc định 1.0x · Áp dụng cho tất cả bài học</p>
         </div>
-        <div class="flex items-center gap-1" id="speed-selector">
-          <button type="button" data-speed="0.5" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">0.5x</button>
-          <button type="button" data-speed="0.75" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">0.75x</button>
-          <button type="button" data-speed="1.0" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">1.0x</button>
-          <button type="button" data-speed="1.25" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">1.25x</button>
-          <button type="button" data-speed="1.5" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">1.5x</button>
-        </div>
-        <div class="flex items-center gap-1" id="accent-selector">
-          <button type="button" data-accent="en-US" class="accent-opt btn-secondary px-2 py-1 rounded-md">US</button>
-          <button type="button" data-accent="en-GB" class="accent-opt btn-secondary px-2 py-1 rounded-md">UK</button>
-        </div>
+        <span id="global-speed-readout" class="text-2xl font-extrabold text-[var(--primary)] tabular-nums shrink-0">1.0x</span>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button type="button" id="btn-test-voice" class="btn-secondary px-2.5 py-1 rounded-md font-medium whitespace-nowrap">Nghe thử (<span data-speed-badge>1.0x</span>)</button>
-        <button type="button" id="btn-close-voice-settings" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-1.5 py-1">Ẩn</button>
+
+      <div class="flex items-center gap-3">
+        <button type="button" id="speed-dec-btn" class="btn-secondary focus-ring w-11 h-11 rounded-xl text-lg font-bold flex items-center justify-center shrink-0" aria-label="Giảm tốc độ">−</button>
+        <input id="global-speed-slider" type="range" min="0.4" max="1.5" step="0.05" value="1.0" class="speed-slider flex-1" aria-label="Thanh điều chỉnh tốc độ âm thanh" />
+        <button type="button" id="speed-inc-btn" class="btn-secondary focus-ring w-11 h-11 rounded-xl text-lg font-bold flex items-center justify-center shrink-0" aria-label="Tăng tốc độ">+</button>
+      </div>
+
+      <div class="grid grid-cols-5 gap-1.5" id="speed-selector">
+        <button type="button" data-speed="0.5" class="speed-opt btn-secondary min-h-[42px] rounded-xl text-[13px] font-bold tabular-nums">0.5x</button>
+        <button type="button" data-speed="0.75" class="speed-opt btn-secondary min-h-[42px] rounded-xl text-[13px] font-bold tabular-nums">0.75x</button>
+        <button type="button" data-speed="1.0" class="speed-opt btn-secondary min-h-[42px] rounded-xl text-[13px] font-bold tabular-nums">1.0x</button>
+        <button type="button" data-speed="1.25" class="speed-opt btn-secondary min-h-[42px] rounded-xl text-[13px] font-bold tabular-nums">1.25x</button>
+        <button type="button" data-speed="1.5" class="speed-opt btn-secondary min-h-[42px] rounded-xl text-[13px] font-bold tabular-nums">1.5x</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2" id="accent-selector">
+        <button type="button" data-accent="en-US" class="accent-opt btn-secondary min-h-[44px] rounded-xl text-[14px] font-semibold">Giọng Mỹ (US)</button>
+        <button type="button" data-accent="en-GB" class="accent-opt btn-secondary min-h-[44px] rounded-xl text-[14px] font-semibold">Giọng Anh (UK)</button>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" id="btn-test-voice" class="btn-secondary flex-1 min-h-[46px] rounded-xl text-[14px] font-bold">▶ Nghe thử (<span data-speed-badge>1.0x</span>)</button>
+        <button type="button" id="btn-close-voice-settings" class="btn-primary px-6 min-h-[46px] rounded-xl text-[14px] font-bold">Xong</button>
       </div>
     </div>
   </div>
 
   <!-- Main Workspace -->
-  <main id="app-main" class="max-w-5xl mx-auto px-4 sm:px-6 py-5 pb-14 space-y-5">
+  <main id="app-main" class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 pb-24 md:pb-12 space-y-4">
     <!-- Dynamic Tab Content Rendered Here -->
   </main>
 
+  <!-- Fixed Mobile Bottom Navigation (5 core tabs) -->
+  <nav id="mobile-bottom-nav" aria-label="Điều hướng di động" class="bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[var(--border)]">
+    <div class="grid grid-cols-5 h-[62px] max-w-lg mx-auto px-1">
+      <button type="button" data-mobile-tab="overview" class="mobile-tab active focus-ring">
+        <span class="mobile-tab-pill">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"></path></svg>
+        </span>
+        <span>Trang chủ</span>
+      </button>
+      <button type="button" data-mobile-tab="vocab" class="mobile-tab focus-ring">
+        <span class="mobile-tab-pill">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        </span>
+        <span>Từ &amp; Âm</span>
+      </button>
+      <button type="button" data-mobile-tab="listening" class="mobile-tab focus-ring">
+        <span class="mobile-tab-pill">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+        </span>
+        <span>Nghe</span>
+      </button>
+      <button type="button" data-mobile-tab="speaking" class="mobile-tab focus-ring">
+        <span class="mobile-tab-pill">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        </span>
+        <span>Giao tiếp</span>
+      </button>
+      <button type="button" data-mobile-tab="review" class="mobile-tab focus-ring">
+        <span class="mobile-tab-pill">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18"></path></svg>
+        </span>
+        <span>Ôn tập</span>
+        <span id="mobile-due-badge" class="hidden absolute top-1 right-2.5 min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-extrabold status-chip-warning flex items-center justify-center tabular-nums leading-none">0</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- Assessment Modal -->
-  <div id="assessment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6" style="background: rgba(0,0,0,0.55);">
-    <div class="surface-card w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 fade-in">
+  <div id="assessment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" style="background: rgba(0,0,0,0.5);">
+    <div class="surface-card w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 rounded-2xl space-y-4 fade-in">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <p class="text-xs font-semibold text-[var(--primary)] uppercase tracking-wider">Đánh giá cá nhân hóa · 2 phút</p>
-          <h2 class="text-lg font-bold mt-0.5">Kiểm tra nhanh gốc Nghe – Phát âm – Giao tiếp</h2>
+          <p class="text-[12px] font-bold text-[var(--primary)] uppercase tracking-wider">Test nhanh · 2 phút</p>
+          <h2 class="text-lg font-extrabold mt-0.5 leading-snug">Đánh giá Nghe – Phát âm – Giao tiếp</h2>
         </div>
-        <button id="btn-close-assessment" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] p-1 rounded-lg">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <button id="btn-close-assessment" type="button" class="btn-secondary w-10 h-10 rounded-full flex items-center justify-center shrink-0" aria-label="Đóng">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
       <div id="assessment-body"></div>
@@ -324,7 +443,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-4 right-4 z-50 max-w-sm surface-card px-4 py-2.5 text-xs font-medium shadow-lg fade-in"></div>
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-5 left-4 right-4 md:left-auto md:right-5 z-50 md:max-w-sm surface-card px-4 py-3 text-[14px] font-semibold shadow-xl fade-in text-center md:text-left"></div>
 
   <script>
     (function () {
@@ -3387,7 +3506,7 @@
               btn.classList.add('btn-primary');
               btn.classList.remove('btn-secondary');
             } else {
-              btn.textContent = '▶ Tự chạy (Hình + Âm)';
+              btn.textContent = '▶ Tự chạy';
               btn.classList.remove('btn-primary');
               btn.classList.add('btn-secondary');
             }
@@ -3753,72 +3872,72 @@
         const audioNeedsClick = !hasUserInteracted && PhonemeAudio.isBlocked();
 
         return `
-          <div class="soft-panel p-4 space-y-3.5" data-art-widget-root="${scopeKey}">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div class="space-y-0.5">
-                <h4 class="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">Minh họa hình ảnh: Đặt lưỡi · Di chuyển lưỡi · Luồng hơi</h4>
-                <p class="text-xs text-[var(--muted-foreground)]">Tự động mô phỏng chuyển động + phát âm khớp từng bước theo tốc độ <strong class="tabular-nums" data-speed-badge>${formatSpeed(state.settings.speed)}</strong> của từ <strong>${escapeHtml(entry.word)}</strong>.</p>
-              </div>
-              <button type="button" data-art-seq="${scopeKey}" data-art-word="${escapeHtml(entry.word)}" data-art-total="${steps.length}" class="${isPlayingThis ? 'btn-primary' : 'btn-secondary'} focus-ring px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">
-                ${isPlayingThis ? '⏸ Dừng' : '▶ Tự chạy (Hình + Âm)'}
+          <div class="soft-panel p-3.5 sm:p-4 space-y-3" data-art-widget-root="${scopeKey}">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-[15px] font-extrabold text-[var(--foreground)] leading-tight">Hình đặt lưỡi &amp; Luồng hơi</h4>
+              <button type="button" data-art-seq="${scopeKey}" data-art-word="${escapeHtml(entry.word)}" data-art-total="${steps.length}" class="${isPlayingThis ? 'btn-primary' : 'btn-secondary'} focus-ring min-h-[42px] px-3.5 rounded-xl text-[13px] font-bold shrink-0">
+                ${isPlayingThis ? '⏸ Dừng' : '▶ Tự chạy'}
               </button>
             </div>
 
-            <!-- Controls row -->
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${steps.map((st, idx) => `
-                  <button type="button" data-art-scope="${scopeKey}" data-art-idx="${idx}" class="art-step-btn ${idx === curIdx ? 'active' : ''} focus-ring px-3 py-1.5 rounded-lg text-xs">
-                    ${escapeHtml(st.label)}
-                  </button>
-                `).join('')}
-              </div>
-              <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)]">
-                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                  <input type="checkbox" data-art-autoplay ${state.settings.autoPlayArt !== false ? 'checked' : ''} class="accent-[var(--primary)]" />
-                  Tự chạy khi chọn từ
-                </label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                  <input type="checkbox" data-art-loop ${state.settings.loopArt ? 'checked' : ''} class="accent-[var(--primary)]" />
-                  Lặp lại
-                </label>
-              </div>
+            <!-- Scrollable step pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${steps.map((st, idx) => `
+                <button type="button" data-art-scope="${scopeKey}" data-art-idx="${idx}" class="art-step-btn ${idx === curIdx ? 'active' : ''} focus-ring min-h-[40px] px-3.5 rounded-xl text-[13px] font-semibold shrink-0 whitespace-nowrap">
+                  ${escapeHtml(st.label)}
+                </button>
+              `).join('')}
             </div>
 
             ${audioNeedsClick ? `
-              <div class="text-xs px-3 py-2 rounded-lg status-chip-warning flex flex-wrap items-center justify-between gap-2">
-                <span>Trình duyệt cần 1 lần bấm đầu tiên để bật âm thanh tự động theo từng bước.</span>
-                <button type="button" data-art-unlock="${scopeKey}" data-art-word="${escapeHtml(entry.word)}" data-art-total="${steps.length}" class="font-bold underline">🔊 Bật hình + âm thanh</button>
+              <div class="text-[13px] px-3 py-2.5 rounded-xl status-chip-warning flex flex-wrap items-center justify-between gap-2">
+                <span class="font-medium">Bấm 1 lần để bật âm thanh mô phỏng.</span>
+                <button type="button" data-art-unlock="${scopeKey}" data-art-word="${escapeHtml(entry.word)}" data-art-total="${steps.length}" class="btn-primary min-h-[40px] px-3 rounded-lg text-[13px] font-bold shrink-0">🔊 Bật âm</button>
               </div>
             ` : ''}
 
-            <!-- Diagram + 3 Clear Anatomical Steps -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+            <!-- Diagram + 3 Compact Phase Rows -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
               <div class="lg:col-span-7 space-y-2">
-                <div class="svg-frame p-2">
+                <div class="svg-frame p-1.5">
                   ${renderArticulationSvg(step.pose, step, scopeKey)}
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
-                  <div data-art-phase-pill="1" class="phase-pill px-2 py-1 rounded-md text-center truncate">1. Đặt lưỡi</div>
-                  <div data-art-phase-pill="2" class="phase-pill px-2 py-1 rounded-md text-center truncate">2. Di chuyển</div>
-                  <div data-art-phase-pill="3" class="phase-pill px-2 py-1 rounded-md text-center truncate">3. Luồng hơi &amp; Âm</div>
-                  <div data-art-phase-pill="4" class="phase-pill px-2 py-1 rounded-md text-center truncate">4. Đọc nguyên từ</div>
+                <div class="grid grid-cols-4 gap-1 text-[12px]">
+                  <div data-art-phase-pill="1" class="phase-pill px-1.5 py-1.5 rounded-lg text-center truncate">1. Lưỡi</div>
+                  <div data-art-phase-pill="2" class="phase-pill px-1.5 py-1.5 rounded-lg text-center truncate">2. Chuyển</div>
+                  <div data-art-phase-pill="3" class="phase-pill px-1.5 py-1.5 rounded-lg text-center truncate">3. Hơi</div>
+                  <div data-art-phase-pill="4" class="phase-pill px-1.5 py-1.5 rounded-lg text-center truncate">4. Đọc từ</div>
                 </div>
               </div>
-              <div class="lg:col-span-5 space-y-2 text-xs">
-                <div data-art-phase-card="1" class="svg-frame phase-card p-2.5 space-y-0.5">
-                  <div class="font-bold text-[var(--foreground)]">1. Vị trí đặt lưỡi &amp; môi</div>
-                  <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(step.tonguePos)}</p>
+              <div class="lg:col-span-5 space-y-2">
+                <div data-art-phase-card="1" class="phase-card bg-[var(--card)] p-3 rounded-xl flex items-start gap-2.5 text-[14px]">
+                  <span class="w-6 h-6 rounded-full status-chip-primary text-[12px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <div class="min-w-0 leading-snug"><strong class="text-[var(--foreground)]">Đặt lưỡi:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(step.tonguePos)}</span></div>
                 </div>
-                <div data-art-phase-card="2" class="svg-frame phase-card p-2.5 space-y-0.5">
-                  <div class="font-bold text-[var(--warning)]">2. Di chuyển lưỡi</div>
-                  <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(step.tongueMove)}</p>
+                <div data-art-phase-card="2" class="phase-card bg-[var(--card)] p-3 rounded-xl flex items-start gap-2.5 text-[14px]">
+                  <span class="w-6 h-6 rounded-full status-chip-warning text-[12px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <div class="min-w-0 leading-snug"><strong class="text-[var(--warning)]">Di chuyển:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(step.tongueMove)}</span></div>
                 </div>
-                <div data-art-phase-card="3" class="svg-frame phase-card p-2.5 space-y-0.5">
-                  <div class="font-bold text-[var(--chart-2)]">3. Luồng hơi &amp; Cổ họng</div>
-                  <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(step.airflow)}</p>
+                <div data-art-phase-card="3" class="phase-card bg-[var(--card)] p-3 rounded-xl flex items-start gap-2.5 text-[14px]">
+                  <span class="w-6 h-6 rounded-full status-chip-primary text-[12px] font-extrabold flex items-center justify-center shrink-0 mt-0.5" style="color: var(--chart-2);">3</span>
+                  <div class="min-w-0 leading-snug"><strong style="color: var(--chart-2);">Luồng hơi:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(step.airflow)}</span></div>
                 </div>
               </div>
+            </div>
+
+            <!-- Footer Toggles & Speed Chip -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border)] text-[13px]">
+              <div class="flex items-center gap-4 text-[var(--muted-foreground)] font-medium">
+                <label class="inline-flex items-center gap-2 min-h-[36px] cursor-pointer select-none">
+                  <input type="checkbox" data-art-autoplay ${state.settings.autoPlayArt !== false ? 'checked' : ''} class="w-4 h-4 accent-[var(--primary)]" />
+                  Tự chạy
+                </label>
+                <label class="inline-flex items-center gap-2 min-h-[36px] cursor-pointer select-none">
+                  <input type="checkbox" data-art-loop ${state.settings.loopArt ? 'checked' : ''} class="w-4 h-4 accent-[var(--primary)]" />
+                  Lặp lại
+                </label>
+              </div>
+              <button type="button" data-open-speed-sheet class="btn-secondary min-h-[36px] px-2.5 rounded-lg text-[12px] font-bold tabular-nums">🔊 <span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
             </div>
           </div>
         `;
@@ -3903,18 +4022,29 @@
         updateSpeedControlsUI();
       }
 
+      function openVoiceSheet() {
+        const panel = document.getElementById('voice-settings-panel');
+        if (panel) panel.classList.remove('hidden');
+      }
+
+      function closeVoiceSheet() {
+        const panel = document.getElementById('voice-settings-panel');
+        if (panel) panel.classList.add('hidden');
+      }
+
       function updateHeaderBadges() {
         updateSpeedControlsUI();
         const dueCount = getDueCards().length;
-        const badge = document.getElementById('nav-due-badge');
-        if (badge) {
+        ['nav-due-badge', 'mobile-due-badge'].forEach(id => {
+          const badge = document.getElementById(id);
+          if (!badge) return;
           if (dueCount > 0) {
             badge.textContent = String(dueCount);
             badge.classList.remove('hidden');
           } else {
             badge.classList.add('hidden');
           }
-        }
+        });
       }
 
       function switchTab(tabName) {
@@ -3924,7 +4054,12 @@
         document.querySelectorAll('[data-tab]').forEach(btn => {
           btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
         });
+        document.querySelectorAll('[data-mobile-tab]').forEach(btn => {
+          const mTab = btn.getAttribute('data-mobile-tab');
+          btn.classList.toggle('active', mTab === tabName || (mTab === 'vocab' && tabName === 'pronunciation'));
+        });
         renderMain();
+        try { window.scrollTo(0, 0); } catch (e) {}
       }
 
       function openWordInVocab(word) {
@@ -3956,170 +4091,172 @@
         const speakCompleted = Object.keys(state.speakingDone).length;
         const dailyStepsDone = [state.dailyDone.pron, state.dailyDone.listen, state.dailyDone.speak].filter(Boolean).length;
 
-        const weakAdviceMap = {
-          listening: { action: 'Bắt đầu với Giải Mã Nghe (mặc định 1.0x, tự chỉnh tốc độ bất kỳ lúc nào) hoặc mở "Từ Vựng & Khẩu Hình" để nhìn rõ cách đọc từng từ trước khi nghe nối âm.', tab: 'listening' },
-          pronunciation: { action: 'Ưu tiên xem hình minh họa đặt lưỡi, luồng hơi và cách đọc tiếng Việt kèm IPA cho 3 từ đầu tiên.', tab: 'vocab' },
-          speaking: { action: 'Luyện 1 tình huống họp công việc để có sẵn câu "chữa cháy" lịch sự khi nghe không kịp.', tab: 'speaking' }
-        };
-        const weak = weakAdviceMap[p.weakestAxis] || weakAdviceMap.listening;
+        const weakTab = (p.weakestAxis === 'pronunciation') ? 'vocab' : (p.weakestAxis === 'speaking' ? 'speaking' : 'listening');
+        const levelShort = (p.levelTitle || 'A0').split('·')[0].trim();
 
         return `
-          <section class="fade-in space-y-5">
-            <!-- Hero Personalization Summary -->
-            <div class="surface-card p-5 sm:p-6 space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div class="space-y-1.5 max-w-2xl">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold status-chip-primary">${escapeHtml(p.levelTitle)}</span>
-                    <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${p.xp} XP · Chuỗi ${p.streak} ngày</span>
-                  </div>
-                  <h2 class="text-lg sm:text-xl font-bold tracking-tight">Lộ trình lấy lại gốc Giao tiếp dành riêng cho bạn</h2>
-                  <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(p.levelSummary)}</p>
+          <section class="fade-in space-y-4">
+            <!-- Block 1: Compact Welcome Hero -->
+            <div class="surface-card p-5 space-y-4">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2 text-[12px]">
+                  <span class="px-2.5 py-1 rounded-full font-bold status-chip-primary">${escapeHtml(levelShort)}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-[var(--content)] text-[var(--foreground)] font-semibold tabular-nums">🔥 ${p.streak} ngày</span>
+                  <span class="px-2.5 py-1 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] font-semibold tabular-nums">⭐ ${p.xp} XP</span>
                 </div>
-                <div class="flex sm:flex-col gap-2 shrink-0">
-                  <button type="button" id="ov-start-test" class="btn-primary focus-ring px-3.5 py-2 rounded-xl text-xs font-semibold">
-                    ${p.tested ? 'Đánh giá lại năng lực' : 'Làm bài Test 2 phút'}
-                  </button>
-                  <button type="button" data-jump="${weak.tab}" class="btn-secondary focus-ring px-3.5 py-2 rounded-xl text-xs font-medium">
-                    Luyện điểm yếu nhất
-                  </button>
-                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight pt-1">Học 15 phút hôm nay</h2>
+                <p class="text-[14px] text-[var(--muted-foreground)]">Ưu tiên: <strong class="text-[var(--foreground)]">Công việc → Giáo dục → Đời sống</strong></p>
               </div>
-
-              <!-- Quick Word Lookup Bar -->
-              <div class="soft-panel p-3.5 space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs font-bold">Tra &amp; Giải mã nhanh 1 từ vựng (IPA + Đọc tiếng Việt + Hình lưỡi &amp; hơi)</span>
-                  <span class="text-xs text-[var(--muted-foreground)]">Mới! Có minh họa đặt lưỡi</span>
-                </div>
-                <form id="ov-quick-word-form" class="flex gap-2">
-                  <input id="ov-quick-word-input" type="text" placeholder="Nhập từ bất kỳ, ví dụ: banana, schedule, presentation, manager..." class="flex-1 min-w-0 px-3 py-2 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
-                  <button type="submit" class="btn-primary focus-ring px-4 py-2 rounded-lg text-xs font-semibold shrink-0">Giải mã từ</button>
-                </form>
-                <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span class="text-[var(--muted-foreground)]">Thử ngay:</span>
-                  ${['banana', 'schedule', 'report', 'presentation', 'think'].map(w => `
-                    <button type="button" data-quick-word="${w}" class="btn-secondary px-2.5 py-1 rounded-md text-xs font-medium">${w}</button>
-                  `).join('')}
-                </div>
-              </div>
-
-              <!-- 3 Skill Axes -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[var(--card-border)]">
-                ${renderSkillMeter('Phát âm & Khẩu hình', p.scores.pronunciation, `${pronMastered}/${totalPron} âm chuẩn`, 'var(--chart-1)', p.weakestAxis === 'pronunciation')}
-                ${renderSkillMeter('Nghe hiểu & Nối âm', p.scores.listening, `${listenCompleted}/${LISTENING_LESSONS.length} bài giải mã`, 'var(--chart-2)', p.weakestAxis === 'listening')}
-                ${renderSkillMeter('Giao tiếp Thực chiến', p.scores.speaking, `${speakCompleted}/${SPEAKING_SCENARIOS.length} tình huống`, 'var(--chart-3)', p.weakestAxis === 'speaking')}
+              <div class="flex items-center gap-2.5">
+                <button type="button" data-jump="${weakTab}" class="btn-primary focus-ring flex-1 min-h-[48px] px-4 rounded-2xl text-[15px] font-bold">
+                  ▶ Học ngay
+                </button>
+                <button type="button" id="ov-start-test" class="btn-secondary focus-ring min-h-[48px] px-4 rounded-2xl text-[14px] font-semibold shrink-0">
+                  ${p.tested ? 'Test lại' : 'Test 2p'}
+                </button>
               </div>
             </div>
 
-            <!-- Today's 15-Minute Personalized Plan -->
-            <div class="space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- Block 2: Instant Word Search -->
+            <div class="surface-card p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-[15px] font-bold">Tra từ &amp; Xem hình lưỡi</h3>
+                <span class="text-[12px] font-semibold text-[var(--primary)]">IPA · Việt · Hơi</span>
+              </div>
+              <form id="ov-quick-word-form" class="flex gap-2">
+                <input id="ov-quick-word-input" type="text" placeholder="Nhập từ: banana, schedule..." class="flex-1 min-w-0 min-h-[48px] px-3.5 rounded-xl text-base bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
+                <button type="submit" class="btn-primary focus-ring min-h-[48px] px-5 rounded-xl text-[15px] font-bold shrink-0">Tra</button>
+              </form>
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                ${['banana', 'schedule', 'report', 'think', 'presentation'].map(w => `
+                  <button type="button" data-quick-word="${w}" class="btn-secondary min-h-[38px] px-3.5 rounded-full text-[13px] font-semibold shrink-0">${w}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Block 3: 2x2 Feature Discovery Grid -->
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" data-jump="vocab" class="feature-tile focus-ring p-4 text-left space-y-2.5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center status-chip-primary">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                </div>
                 <div>
-                  <h3 class="text-base font-bold">Kế hoạch 15 phút hôm nay</h3>
-                  <p class="text-xs text-[var(--muted-foreground)]">Tối ưu cho người mất gốc: ít nhưng trúng điểm nghẽn, hiểu sâu từ rồi nghe nối âm.</p>
+                  <div class="text-[15px] font-extrabold leading-snug">Từ &amp; Khẩu hình</div>
+                  <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">${VOCAB_LIBRARY.length} từ + hình lưỡi</div>
                 </div>
-                <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${dailyStepsDone === 3 ? 'status-chip-success' : 'soft-panel'} tabular-nums">
-                  Hoàn thành ${dailyStepsDone}/3 chặng
-                </span>
+              </button>
+
+              <button type="button" data-jump="pronunciation" class="feature-tile focus-ring p-4 text-left space-y-2.5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center status-chip-warning">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
+                </div>
+                <div>
+                  <div class="text-[15px] font-extrabold leading-snug">Chỉnh phát âm</div>
+                  <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">${totalPron} âm hay sai</div>
+                </div>
+              </button>
+
+              <button type="button" data-jump="listening" class="feature-tile focus-ring p-4 text-left space-y-2.5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: color-mix(in srgb, var(--chart-2) 14%, transparent); color: var(--chart-2);">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                </div>
+                <div>
+                  <div class="text-[15px] font-extrabold leading-snug">Luyện nghe</div>
+                  <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">${LISTENING_LESSONS.length} bài nối âm</div>
+                </div>
+              </button>
+
+              <button type="button" data-jump="speaking" class="feature-tile focus-ring p-4 text-left space-y-2.5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center status-chip-success">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </div>
+                <div>
+                  <div class="text-[15px] font-extrabold leading-snug">Giao tiếp</div>
+                  <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">${SPEAKING_SCENARIOS.length} tình huống</div>
+                </div>
+              </button>
+            </div>
+
+            ${dueCount > 0 ? `
+              <button type="button" data-jump="review" class="feature-tile focus-ring w-full px-4 py-3.5 flex items-center justify-between gap-3">
+                <span class="text-[15px] font-bold">Ôn tập hôm nay</span>
+                <span class="status-chip-warning px-3 py-1 rounded-full text-[13px] font-bold tabular-nums">${dueCount} thẻ ›</span>
+              </button>
+            ` : ''}
+
+            <!-- Block 4: Today's 3-Step Checklist -->
+            <div class="surface-card overflow-hidden">
+              <div class="px-4 py-3.5 flex items-center justify-between border-b border-[var(--card-border)]">
+                <h3 class="text-[15px] font-bold">Bài hôm nay</h3>
+                <span class="text-[12px] font-bold px-2.5 py-0.5 rounded-full ${dailyStepsDone === 3 ? 'status-chip-success' : 'bg-[var(--content)] text-[var(--muted-foreground)]'} tabular-nums">${dailyStepsDone}/3 xong</span>
               </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                <div class="surface-card p-4 flex flex-col justify-between gap-4">
-                  <div class="space-y-2">
-                    <div class="flex items-center justify-between">
-                      <span class="text-xs font-semibold text-[var(--muted-foreground)]">Chặng 1 · 5 phút</span>
-                      ${state.dailyDone.pron ? '<span class="text-xs font-semibold status-chip-success px-2 py-0.5 rounded-full">Đã xong</span>' : '<span class="text-xs font-medium status-chip-warning px-2 py-0.5 rounded-full">Khẩu hình</span>'}
-                    </div>
-                    <h4 class="font-bold text-sm">Đọc chuẩn từng từ bằng hình lưỡi &amp; đọc Việt</h4>
-                    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Xem trực quan vị trí đặt lưỡi, luồng hơi và cách hiểu bản chất từ <strong>banana, work, schedule</strong>.</p>
+              <div class="divide-y divide-[var(--card-border)]">
+                <button type="button" data-jump="vocab" class="w-full px-4 min-h-[56px] flex items-center justify-between gap-3 text-left hover:bg-[var(--content)] transition-colors">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-7 h-7 rounded-full text-[13px] font-extrabold flex items-center justify-center shrink-0 ${state.dailyDone.pron ? 'status-chip-success' : 'status-chip-primary'}">${state.dailyDone.pron ? '✓' : '1'}</span>
+                    <span class="text-[15px] font-semibold truncate">Học khẩu hình 1 từ</span>
                   </div>
-                  <button type="button" data-jump="vocab" class="btn-secondary focus-ring w-full py-2 rounded-xl text-xs font-semibold">
-                    Mở Từ Vựng &amp; Khẩu Hình →
-                  </button>
-                </div>
-
-                <div class="surface-card p-4 flex flex-col justify-between gap-4">
-                  <div class="space-y-2">
-                    <div class="flex items-center justify-between">
-                      <span class="text-xs font-semibold text-[var(--muted-foreground)]">Chặng 2 · 5 phút</span>
-                      ${state.dailyDone.listen ? '<span class="text-xs font-semibold status-chip-success px-2 py-0.5 rounded-full">Đã xong</span>' : '<span class="text-xs font-medium status-chip-primary px-2 py-0.5 rounded-full">Trọng tâm</span>'}
-                    </div>
-                    <h4 class="font-bold text-sm">Giải mã 1 câu nối âm công việc</h4>
-                    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Nghe theo tốc độ bạn chọn (mặc định 1.0x) → Điền từ khóa → Mở X-quang nối âm kèm cách đọc tiếng Việt để bắt kịp tốc độ thật.</p>
+                  <span class="text-[13px] text-[var(--muted-foreground)] font-medium shrink-0">5p ›</span>
+                </button>
+                <button type="button" data-jump="listening" class="w-full px-4 min-h-[56px] flex items-center justify-between gap-3 text-left hover:bg-[var(--content)] transition-colors">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-7 h-7 rounded-full text-[13px] font-extrabold flex items-center justify-center shrink-0 ${state.dailyDone.listen ? 'status-chip-success' : 'status-chip-primary'}">${state.dailyDone.listen ? '✓' : '2'}</span>
+                    <span class="text-[15px] font-semibold truncate">Nghe 1 câu công việc</span>
                   </div>
-                  <button type="button" data-jump="listening" class="btn-secondary focus-ring w-full py-2 rounded-xl text-xs font-semibold">
-                    Vào Phòng Luyện Nghe →
-                  </button>
-                </div>
-
-                <div class="surface-card p-4 flex flex-col justify-between gap-4">
-                  <div class="space-y-2">
-                    <div class="flex items-center justify-between">
-                      <span class="text-xs font-semibold text-[var(--muted-foreground)]">Chặng 3 · 5 phút</span>
-                      ${state.dailyDone.speak ? '<span class="text-xs font-semibold status-chip-success px-2 py-0.5 rounded-full">Đã xong</span>' : '<span class="text-xs font-medium status-chip-primary px-2 py-0.5 rounded-full">Thực chiến</span>'}
-                    </div>
-                    <h4 class="font-bold text-sm">Phản xạ họp &amp; hỏi bài tự nhiên</h4>
-                    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Học bộ câu "chữa cháy" lịch sự có sẵn cách đọc kiểu tiếng Việt khi không nghe kịp.</p>
+                  <span class="text-[13px] text-[var(--muted-foreground)] font-medium shrink-0">5p ›</span>
+                </button>
+                <button type="button" data-jump="speaking" class="w-full px-4 min-h-[56px] flex items-center justify-between gap-3 text-left hover:bg-[var(--content)] transition-colors">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-7 h-7 rounded-full text-[13px] font-extrabold flex items-center justify-center shrink-0 ${state.dailyDone.speak ? 'status-chip-success' : 'status-chip-primary'}">${state.dailyDone.speak ? '✓' : '3'}</span>
+                    <span class="text-[15px] font-semibold truncate">Luyện 1 câu giao tiếp</span>
                   </div>
-                  <button type="button" data-jump="speaking" class="btn-secondary focus-ring w-full py-2 rounded-xl text-xs font-semibold">
-                    Vào Hội Thoại Thực Chiến →
-                  </button>
-                </div>
+                  <span class="text-[13px] text-[var(--muted-foreground)] font-medium shrink-0">5p ›</span>
+                </button>
               </div>
             </div>
 
-            <!-- Roadmap Priority Order -->
-            <div class="surface-card p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-sm font-bold">Thứ tự ưu tiên cá nhân hóa của bạn</h3>
-                ${dueCount > 0 ? `<button type="button" data-jump="review" class="text-xs font-semibold text-[var(--link)] hover:underline">Có ${dueCount} câu đến hạn ôn tập →</button>` : ''}
+            <!-- Compact Progress Bars (flat inside 1 card) -->
+            <div class="surface-card p-4 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-[15px] font-bold">Tiến độ của bạn</h3>
+                <span class="text-[12px] text-[var(--muted-foreground)] tabular-nums">${pronMastered}/${totalPron} âm · ${listenCompleted}/${LISTENING_LESSONS.length} nghe · ${speakCompleted}/${SPEAKING_SCENARIOS.length} nói</span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div class="soft-panel p-3.5 space-y-1">
-                  <div class="flex items-center justify-between">
-                    <span class="font-bold">1. Công việc</span>
-                    <span class="status-chip-primary px-2 py-0.5 rounded-full font-semibold">Đang tập trung</span>
-                  </div>
-                  <p class="text-[var(--muted-foreground)]">Họp online, xin nhắc lại, báo cáo tiến độ, xác nhận deadline, giới thiệu vai trò.</p>
-                </div>
-                <div class="soft-panel p-3.5 space-y-1">
-                  <div class="flex items-center justify-between">
-                    <span class="font-bold">2. Môi trường giáo dục</span>
-                    <span class="status-chip-primary px-2 py-0.5 rounded-full font-semibold">Song song</span>
-                  </div>
-                  <p class="text-[var(--muted-foreground)]">Hỏi giảng viên khi chưa hiểu, thảo luận nhóm, chia slide thuyết trình, hạn nộp bài.</p>
-                </div>
-                <div class="soft-panel p-3.5 space-y-1">
-                  <div class="flex items-center justify-between">
-                    <span class="font-bold">3. Đời sống hằng ngày</span>
-                    <span class="text-[var(--muted-foreground)] font-medium">Mở rộng sau</span>
-                  </div>
-                  <p class="text-[var(--muted-foreground)]">Gọi đồ ăn/uống, xã giao lịch sự và hội thoại ngoài công việc khi đã vững gốc.</p>
-                </div>
-              </div>
-              <div class="text-xs text-[var(--muted-foreground)] pt-1">
-                <strong>Gợi ý cá nhân ngay lúc này:</strong> ${escapeHtml(weak.action)}
+              <div class="space-y-3">
+                ${renderSkillMeter('Phát âm', p.scores.pronunciation, 'var(--chart-1)', p.weakestAxis === 'pronunciation')}
+                ${renderSkillMeter('Nghe hiểu', p.scores.listening, 'var(--chart-2)', p.weakestAxis === 'listening')}
+                ${renderSkillMeter('Giao tiếp', p.scores.speaking, 'var(--chart-3)', p.weakestAxis === 'speaking')}
               </div>
             </div>
           </section>
         `;
       }
 
-      function renderSkillMeter(title, pct, subtext, barColor, isWeakest) {
+      function renderSkillMeter(title, pct, barColor, isWeakest) {
         return `
-          <div class="soft-panel p-3.5 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold">${escapeHtml(title)}</span>
-              ${isWeakest ? '<span class="text-xs px-1.5 py-0.5 rounded status-chip-warning font-semibold">Cần ưu tiên</span>' : `<span class="text-xs font-bold tabular-nums">${pct}%</span>`}
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-[14px]">
+              <span class="font-semibold">${escapeHtml(title)}</span>
+              <div class="flex items-center gap-2">
+                ${isWeakest ? '<span class="text-[11px] px-2 py-0.5 rounded-full status-chip-warning font-bold">Ưu tiên</span>' : ''}
+                <span class="font-bold tabular-nums">${pct}%</span>
+              </div>
             </div>
-            <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--border);">
+            <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--content);">
               <div class="h-full rounded-full transition-all duration-300" style="width:${Math.max(6, pct)}%; background:${barColor};"></div>
             </div>
-            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-              <span>${escapeHtml(subtext)}</span>
-              <span class="tabular-nums font-medium">${pct}/100</span>
-            </div>
+          </div>
+        `;
+      }
+
+      function renderWordPronSwitcher(activeMode) {
+        return `
+          <div class="p-1 rounded-2xl bg-[var(--content)] border border-[var(--border)] grid grid-cols-2 gap-1">
+            <button type="button" data-jump="vocab" class="min-h-[42px] rounded-xl text-[14px] font-bold transition-all focus-ring ${activeMode === 'vocab' ? 'bg-[var(--card)] text-[var(--primary)] shadow-sm' : 'text-[var(--muted-foreground)]'}">
+              Tra từ &amp; Khẩu hình
+            </button>
+            <button type="button" data-jump="pronunciation" class="min-h-[42px] rounded-xl text-[14px] font-bold transition-all focus-ring ${activeMode === 'pronunciation' ? 'bg-[var(--card)] text-[var(--primary)] shadow-sm' : 'text-[var(--muted-foreground)]'}">
+              Sửa 14 âm gốc
+            </button>
           </div>
         `;
       }
@@ -4142,166 +4279,160 @@
           state.ui.vocabWord = entry.word;
         }
 
-        const quickChips = ['banana', 'schedule', 'report', 'presentation', 'assignment', 'think', 'catch'];
-
         return `
-          <section class="fade-in space-y-4">
-            <div>
-              <h2 class="text-lg font-bold tracking-tight">Từ Vựng &amp; Khẩu Hình Trực Quan</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Giải mã trọn vẹn 1 từ vựng: Nghe mẫu theo tốc độ bạn chọn → Phiên âm IPA → Cách đọc tiếng Việt → Hình minh họa tự chạy đặt lưỡi &amp; luồng hơi → Cách hiểu bản chất nghĩa.</p>
-            </div>
+          <section class="fade-in space-y-3.5">
+            ${renderWordPronSwitcher('vocab')}
 
-            <!-- Search / Analyze Any Word -->
-            <div class="surface-card p-4 space-y-3">
-              <form id="vocab-search-form" class="flex flex-col sm:flex-row gap-2">
-                <input id="vocab-search-input" type="text" value="${escapeHtml(activeQuery)}" placeholder="Gõ BẤT KỲ từ tiếng Anh nào để phân tích (VD: banana, manager, coffee, photograph...)" class="flex-1 min-w-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
-                <div class="flex gap-2 shrink-0">
-                  <button type="submit" class="btn-primary focus-ring px-4 py-2 rounded-xl text-xs font-semibold">Phân tích từ</button>
-                  ${activeQuery ? '<button type="button" id="vocab-clear-search" class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium">Xóa tìm</button>' : ''}
-                </div>
+            <!-- Compact Search & Filter Bar -->
+            <div class="surface-card p-3.5 space-y-2.5">
+              <form id="vocab-search-form" class="flex gap-2">
+                <input id="vocab-search-input" type="text" value="${escapeHtml(activeQuery)}" placeholder="Gõ từ bất kỳ: banana, manager..." class="flex-1 min-w-0 min-h-[46px] px-3.5 rounded-xl text-base bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
+                <button type="submit" class="btn-primary focus-ring min-h-[46px] px-4 rounded-xl text-[14px] font-bold shrink-0">Tra</button>
+                ${activeQuery ? '<button type="button" id="vocab-clear-search" class="btn-secondary min-h-[46px] px-3 rounded-xl text-[13px] font-semibold shrink-0">Xóa</button>' : ''}
               </form>
-              <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                <span class="text-[var(--muted-foreground)] font-medium">Gợi ý nhanh:</span>
-                ${quickChips.map(w => `
-                  <button type="button" data-quick-word="${w}" class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all ${!activeQuery && entry.word === w ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'btn-secondary'}">${w}</button>
-                `).join('')}
+
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  ${[
+                    { id: 'all', label: 'Tất cả' },
+                    { id: 'work', label: 'Công việc' },
+                    { id: 'education', label: 'Giáo dục' },
+                    { id: 'daily', label: 'Đời sống' }
+                  ].map(t => `
+                    <button type="button" data-vocab-track="${t.id}" class="pill-tab ${trackFilter === t.id ? 'active' : ''} focus-ring min-h-[38px] px-3 rounded-xl text-[13px] shrink-0 whitespace-nowrap">
+                      ${t.label}
+                    </button>
+                  `).join('')}
+                </div>
+                <button type="button" id="toggle-vocab-drawer" class="md:hidden btn-secondary min-h-[38px] px-3 rounded-xl text-[12px] font-bold shrink-0 whitespace-nowrap">
+                  Tất cả (${filtered.length}) ▾
+                </button>
               </div>
-              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-[var(--card-border)]">
-                ${[
-                  { id: 'all', label: 'Tất cả (' + VOCAB_LIBRARY.length + ')' },
-                  { id: 'work', label: '1. Công việc' },
-                  { id: 'education', label: '2. Giáo dục' },
-                  { id: 'daily', label: '3. Đời sống' }
-                ].map(t => `
-                  <button type="button" data-vocab-track="${t.id}" class="pill-tab ${trackFilter === t.id ? 'active' : ''} focus-ring px-3 py-1.5 rounded-lg text-xs shrink-0">
-                    ${t.label}
-                  </button>
-                `).join('')}
+
+              <!-- Mobile quick-switch horizontal word strip -->
+              <div class="md:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                ${filtered.map(item => {
+                  const active = !activeQuery && item.word === entry.word;
+                  return `
+                    <button type="button" data-vocab-word="${escapeHtml(item.word)}" class="min-h-[40px] px-3.5 rounded-xl text-[14px] font-bold border shrink-0 transition-all ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
+                      ${escapeHtml(item.word)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Expandable mobile drawer to browse full list with meanings -->
+              <div id="vocab-mobile-drawer" class="hidden md:hidden grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto pt-2 border-t border-[var(--card-border)]">
+                ${filtered.map(item => {
+                  const active = !activeQuery && item.word === entry.word;
+                  return `
+                    <button type="button" data-vocab-word="${escapeHtml(item.word)}" class="text-left p-3 rounded-xl border transition-all ${active ? 'bg-[var(--card)] border-[var(--primary)]' : 'bg-[var(--content)] border-transparent'}">
+                      <div class="font-bold text-[14px] truncate">${escapeHtml(item.word)}</div>
+                      <div class="text-[12px] font-semibold text-[var(--primary)] truncate">${escapeHtml(item.viSound)}</div>
+                      <div class="text-[12px] text-[var(--muted-foreground)] truncate">${escapeHtml(item.meaning.core)}</div>
+                    </button>
+                  `;
+                }).join('')}
               </div>
             </div>
 
-            <!-- 2-Column Workspace -->
+            <!-- 2-Column Workspace (Active Word FIRST on Mobile) -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-              <!-- Left Library List -->
-              <div class="md:col-span-4 space-y-2">
-                <div class="text-xs font-semibold text-[var(--muted-foreground)] px-1">Thư viện chuyên sâu (${filtered.length} từ)</div>
-                <div class="grid grid-cols-2 md:grid-cols-1 gap-2 md:max-h-[680px] md:overflow-y-auto md:pr-1">
+              <!-- Desktop Library Sidebar -->
+              <div class="hidden md:block md:col-span-4 space-y-2">
+                <div class="text-[13px] font-bold text-[var(--muted-foreground)] px-1">Thư viện (${filtered.length} từ)</div>
+                <div class="grid grid-cols-1 gap-2 max-h-[720px] overflow-y-auto pr-1">
                   ${filtered.map(item => {
                     const active = !activeQuery && item.word === entry.word;
                     return `
-                      <button type="button" data-vocab-word="${escapeHtml(item.word)}" class="text-left p-3 rounded-xl border transition-all focus-ring ${active ? 'bg-[var(--card)] border-[var(--primary)]' : 'bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]'}">
+                      <button type="button" data-vocab-word="${escapeHtml(item.word)}" class="text-left p-3 rounded-2xl border transition-all focus-ring ${active ? 'bg-[var(--card)] border-[var(--primary)] shadow-sm' : 'bg-[var(--content)] border-transparent hover:border-[var(--border)]'}">
                         <div class="flex items-center justify-between gap-1.5">
-                          <span class="font-bold text-sm truncate">${escapeHtml(item.word)}</span>
-                          <span class="text-xs text-[var(--muted-foreground)] shrink-0">${escapeHtml(item.level)}</span>
+                          <span class="font-bold text-[15px] truncate">${escapeHtml(item.word)}</span>
+                          <span class="text-[12px] text-[var(--muted-foreground)] shrink-0">${escapeHtml(item.level)}</span>
                         </div>
-                        <div class="text-xs font-mono text-[var(--muted-foreground)] truncate mt-0.5">${escapeHtml(item.ipa)}</div>
-                        <div class="text-xs font-semibold text-[var(--primary)] truncate mt-0.5">${escapeHtml(item.viSound)}</div>
-                        <div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">${escapeHtml(item.meaning.core)}</div>
+                        <div class="text-[13px] font-semibold text-[var(--primary)] truncate mt-0.5">${escapeHtml(item.viSound)}</div>
+                        <div class="text-[13px] text-[var(--muted-foreground)] truncate">${escapeHtml(item.meaning.core)}</div>
                       </button>
                     `;
                   }).join('')}
                 </div>
               </div>
 
-              <!-- Right 4-Part Deep Decoder Card -->
-              <div class="md:col-span-8 surface-card p-5 space-y-5">
-                <!-- PART 1: Listen & Read in 3 Layers (Word + IPA + Vietnamese Guide) -->
+              <!-- Active Deep Word Card -->
+              <div class="md:col-span-8 surface-card p-4 sm:p-6 space-y-5">
+                <!-- PART 1: Word Hero & Pronunciation Spotlight -->
                 <div class="space-y-3.5">
-                  <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div class="space-y-1">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-semibold status-chip-primary px-2 py-0.5 rounded-full">${(TRACK_META[entry.track] || TRACK_META.work).short}</span>
-                        <span class="text-xs text-[var(--muted-foreground)]">${escapeHtml(entry.meaning.pos)} · ${escapeHtml(entry.level)}</span>
-                      </div>
-                      <h3 class="text-3xl sm:text-4xl font-bold tracking-tight">${escapeHtml(entry.word)}</h3>
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-[12px] min-w-0">
+                      <span class="font-bold status-chip-primary px-2.5 py-0.5 rounded-full shrink-0">${(TRACK_META[entry.track] || TRACK_META.work).short}</span>
+                      <span class="text-[var(--muted-foreground)] truncate">${escapeHtml(entry.meaning.pos)}</span>
                     </div>
-                    <button type="button" id="vocab-save-srs" class="btn-secondary focus-ring px-3 py-1.5 rounded-lg text-xs font-semibold">+ Lưu vào Ôn Tập</button>
+                    <button type="button" id="vocab-save-srs" class="btn-secondary focus-ring min-h-[38px] px-3 rounded-xl text-[13px] font-bold shrink-0">+ Lưu</button>
                   </div>
 
-                  <!-- Audio strip synced to global speed -->
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" data-speak-text="${escapeHtml(entry.word)}" class="btn-primary focus-ring px-4 py-2 rounded-xl text-xs font-semibold">▶ Nghe từ (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
-                    <button type="button" id="vocab-mic-check" class="btn-secondary focus-ring px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
-                      Đọc thử từ này
-                    </button>
-                    <span class="text-xs text-[var(--muted-foreground)]">Chỉnh tốc độ ở thanh âm thanh phía trên.</span>
-                  </div>
-                  <div id="vocab-mic-feedback" class="hidden text-xs p-3 rounded-xl soft-panel"></div>
+                  <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-none">${escapeHtml(entry.word)}</h3>
 
-                  <!-- Dual Comparison: IPA vs Vietnamese Guide -->
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="soft-panel p-3.5 space-y-1">
-                      <div class="text-xs font-semibold text-[var(--muted-foreground)]">Phiên âm quốc tế (IPA)</div>
-                      <div class="text-lg sm:text-xl font-mono font-bold">${escapeHtml(entry.ipa)}</div>
-                      ${entry.syllables && entry.syllables.length > 1 ? `
-                        <div class="flex flex-wrap gap-1.5 pt-1">
-                          ${entry.syllables.map(s => `
-                            <span class="px-2 py-0.5 rounded-md text-xs ${s.stressed ? 'status-chip-primary font-bold' : 'svg-frame text-[var(--muted-foreground)]'}">
-                              ${escapeHtml(s.en)} → ${escapeHtml(s.vi)}
-                            </span>
-                          `).join('')}
-                        </div>
-                      ` : ''}
+                  <!-- Spotlight: Vietnamese Reading + IPA + Core Meaning -->
+                  <div class="soft-panel p-4 space-y-2">
+                    <div class="text-xl sm:text-2xl font-extrabold leading-snug">${formatViSoundHtml(entry.viSound)}</div>
+                    <div class="text-[15px] leading-snug">
+                      <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(entry.ipa)}</span>
+                      <span class="text-[var(--muted-foreground)] mx-1">·</span>
+                      <strong class="text-[var(--foreground)]">${escapeHtml(entry.meaning.core)}</strong>
                     </div>
-                    <div class="soft-panel p-3.5 space-y-1 border-[var(--primary)]">
-                      <div class="text-xs font-bold text-[var(--primary)]">Cách đọc mô phỏng tiếng Việt</div>
-                      <div class="text-lg sm:text-xl font-bold leading-snug">${formatViSoundHtml(entry.viSound)}</div>
-                      <p class="text-xs text-[var(--muted-foreground)] pt-0.5">Quy ước: <span class="vi-stress text-xs">IN HOA</span> = nhấn cao &amp; rõ · chữ thường = đọc lướt nhẹ · <span class="end-sound text-xs">(âm)</span> = bật/xì hơi nhỏ.</p>
-                    </div>
-                  </div>
-                  ${entry.viSoundNote ? `<div class="text-xs leading-relaxed p-3 rounded-xl status-chip-primary">${escapeHtml(entry.viSoundNote)}</div>` : ''}
-                </div>
-
-                <!-- PART 2: Interactive SVG Tongue, Movement & Airflow Diagram -->
-                ${renderArticulationWidget(entry, 'vocab')}
-
-                <!-- PART 3: Deep Meaning & How to Understand -->
-                <div class="pt-3 border-t border-[var(--card-border)] space-y-3.5">
-                  <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <h4 class="text-sm font-bold">Ngữ nghĩa &amp; Cách hiểu bản chất từ</h4>
-                    <span class="text-xs px-2 py-0.5 rounded-full soft-panel text-[var(--muted-foreground)]">${escapeHtml(entry.meaning.pos)}</span>
-                  </div>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                    <div class="sm:col-span-5 soft-panel p-3.5 space-y-1">
-                      <div class="text-xs font-semibold text-[var(--muted-foreground)]">Nghĩa cốt lõi</div>
-                      <div class="text-base font-bold leading-snug">${escapeHtml(entry.meaning.core)}</div>
-                    </div>
-                    <div class="sm:col-span-7 soft-panel p-3.5 space-y-1">
-                      <div class="text-xs font-bold text-[var(--success)]">Cách hiểu bản chất (Để nhớ lâu không học vẹt)</div>
-                      <p class="text-xs text-[var(--foreground)] leading-relaxed">${escapeHtml(entry.meaning.howToUnderstand)}</p>
-                    </div>
-                  </div>
-
-                  ${entry.meaning.collocations && entry.meaning.collocations.length ? `
-                    <div class="space-y-2">
-                      <div class="text-xs font-bold">Cụm từ thực chiến hay đi kèm (bấm để nghe theo tốc độ <span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</div>
-                      <div class="flex flex-wrap gap-2">
-                        ${entry.meaning.collocations.map(col => `
-                          <button type="button" data-speak-text="${escapeHtml(col.en)}" class="btn-secondary px-3 py-1.5 rounded-lg text-xs text-left">
-                            <strong class="text-[var(--foreground)]">${escapeHtml(col.en)}</strong>
-                            <span class="text-[var(--muted-foreground)]"> — ${escapeHtml(col.vi)}</span>
-                          </button>
+                    ${entry.syllables && entry.syllables.length > 1 ? `
+                      <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${entry.syllables.map(s => `
+                          <span class="px-2.5 py-1 rounded-lg text-[13px] ${s.stressed ? 'status-chip-primary font-bold' : 'bg-[var(--card)] text-[var(--muted-foreground)]'}">
+                            ${escapeHtml(s.en)} → ${escapeHtml(s.vi)}
+                          </span>
                         `).join('')}
                       </div>
+                    ` : ''}
+                    <div class="text-[12px] text-[var(--muted-foreground)] pt-0.5">
+                      <span class="vi-stress">IN HOA</span> nhấn rõ · <span class="end-sound">(âm)</span> bật hơi nhẹ
                     </div>
-                  ` : ''}
+                  </div>
+
+                  <!-- Big Touch Audio Row -->
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-speak-text="${escapeHtml(entry.word)}" class="btn-primary focus-ring flex-1 min-h-[48px] px-4 rounded-2xl text-[15px] font-bold">
+                      ▶ Nghe từ
+                    </button>
+                    <button type="button" data-open-speed-sheet class="btn-secondary focus-ring min-h-[48px] px-3.5 rounded-2xl text-[14px] font-bold tabular-nums shrink-0">
+                      <span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾
+                    </button>
+                    <button type="button" id="vocab-mic-check" class="btn-secondary focus-ring min-h-[48px] px-3.5 rounded-2xl text-[14px] font-bold flex items-center gap-1.5 shrink-0">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
+                      <span>Đọc thử</span>
+                    </button>
+                  </div>
+                  <div id="vocab-mic-feedback" class="hidden text-[14px] p-3.5 rounded-xl soft-panel"></div>
+                  ${entry.viSoundNote ? `<div class="text-[14px] leading-relaxed px-3.5 py-2.5 rounded-xl status-chip-primary">${escapeHtml(entry.viSoundNote)}</div>` : ''}
+                </div>
+
+                <!-- PART 2: Interactive Animated Tongue & Airflow Diagram -->
+                ${renderArticulationWidget(entry, 'vocab')}
+
+                <!-- PART 3: Concise Meaning & Example -->
+                <div class="pt-3 border-t border-[var(--card-border)] space-y-4">
+                  <div class="space-y-1">
+                    <h4 class="text-[15px] font-extrabold">Cách hiểu</h4>
+                    <p class="text-[15px] text-[var(--foreground)] leading-relaxed">${escapeHtml(entry.meaning.howToUnderstand)}</p>
+                  </div>
 
                   ${entry.meaning.example ? `
-                    <div class="soft-panel p-3.5 space-y-2.5">
-                      <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-bold">Ví dụ thực tế &amp; Bóc tách nghĩa từng cụm</span>
-                        <div class="flex items-center gap-1.5">
-                          <button type="button" data-speak-text="${escapeHtml(entry.meaning.example.en)}" class="btn-primary px-3 py-1 rounded-lg text-xs font-semibold">▶ Nghe câu (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
-                        </div>
+                    <div class="soft-panel p-4 space-y-2.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[13px] font-bold text-[var(--muted-foreground)] uppercase tracking-wide">Ví dụ</span>
+                        <button type="button" data-speak-text="${escapeHtml(entry.meaning.example.en)}" class="btn-primary min-h-[42px] px-3.5 rounded-xl text-[13px] font-bold shrink-0">▶ Nghe câu</button>
                       </div>
-                      <p class="text-sm font-semibold">"${escapeHtml(entry.meaning.example.en)}"</p>
-                      <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(entry.meaning.example.vi)}</p>
+                      <p class="text-base font-bold leading-snug">"${escapeHtml(entry.meaning.example.en)}"</p>
+                      <p class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(entry.meaning.example.vi)}</p>
                       ${entry.meaning.example.breakdown && entry.meaning.example.breakdown.length ? `
-                        <div class="flex flex-wrap gap-1.5 pt-1 border-t border-[var(--border)]">
+                        <div class="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--border)]">
                           ${entry.meaning.example.breakdown.map(b => `
-                            <span class="svg-frame px-2.5 py-1 text-xs">
+                            <span class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-[13px]">
                               <strong class="text-[var(--primary)]">${escapeHtml(b.chunk)}</strong> = ${escapeHtml(b.vi)}
                             </span>
                           `).join('')}
@@ -4310,9 +4441,23 @@
                     </div>
                   ` : ''}
 
+                  ${entry.meaning.collocations && entry.meaning.collocations.length ? `
+                    <div class="space-y-2">
+                      <div class="text-[14px] font-bold">Cụm hay dùng</div>
+                      <div class="flex flex-wrap gap-2">
+                        ${entry.meaning.collocations.map(col => `
+                          <button type="button" data-speak-text="${escapeHtml(col.en)}" class="btn-secondary min-h-[42px] px-3.5 rounded-xl text-[14px] text-left">
+                            <strong class="text-[var(--foreground)]">${escapeHtml(col.en)}</strong>
+                            <span class="text-[var(--muted-foreground)]"> — ${escapeHtml(col.vi)}</span>
+                          </button>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+
                   ${entry.meaning.confusable ? `
-                    <div class="text-xs p-3 rounded-xl status-chip-warning leading-relaxed">
-                      <strong>Lưu ý tránh nhầm:</strong> ${escapeHtml(entry.meaning.confusable)}
+                    <div class="text-[14px] p-3.5 rounded-xl status-chip-warning leading-relaxed">
+                      <strong>Tránh nhầm:</strong> ${escapeHtml(entry.meaning.confusable)}
                     </div>
                   ` : ''}
                 </div>
@@ -4320,10 +4465,10 @@
                 <!-- PART 4: Optional custom meaning input for unknown words -->
                 ${entry.isCustom && !entry.isHint ? `
                   <form id="vocab-custom-save-form" class="pt-3 border-t border-[var(--card-border)] space-y-2.5">
-                    <div class="text-xs font-bold">Lưu từ "${escapeHtml(entry.word)}" kèm nghĩa riêng của bạn vào Kho Ôn Tập</div>
+                    <div class="text-[14px] font-bold">Lưu nghĩa riêng cho "${escapeHtml(entry.word)}"</div>
                     <div class="flex flex-col sm:flex-row gap-2">
-                      <input id="vocab-custom-vi" type="text" required placeholder="Nhập nghĩa tiếng Việt bạn muốn nhớ..." class="flex-1 min-w-0 px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
-                      <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold shrink-0">Lưu &amp; Ôn mỗi ngày</button>
+                      <input id="vocab-custom-vi" type="text" required placeholder="Nhập nghĩa tiếng Việt..." class="flex-1 min-w-0 min-h-[46px] px-3.5 rounded-xl text-base bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
+                      <button type="submit" class="btn-primary min-h-[48px] px-5 rounded-xl text-[15px] font-bold shrink-0">Lưu ôn tập</button>
                     </div>
                   </form>
                 ` : ''}
@@ -4347,48 +4492,57 @@
         const vocabMatch = getVocabByWord(item.word) || analyzeCustomWord(item.word);
 
         return `
-          <section class="fade-in space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-              <div>
-                <h2 class="text-lg font-bold tracking-tight">Phòng Chỉnh Phát Âm Gốc</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Tập trung đúng 3 lỗi khiến giọng Việt nghe "phèn" — kèm cách đọc tiếng Việt và hình minh họa đặt lưỡi, luồng hơi trực quan.</p>
+          <section class="fade-in space-y-3.5">
+            ${renderWordPronSwitcher('pronunciation')}
+
+            <!-- Module Tabs + Mobile Word Strip -->
+            <div class="surface-card p-3.5 space-y-2.5">
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                ${PRONUNCIATION_MODULES.map(m => `
+                  <button type="button" data-pron-mod="${m.id}" class="pill-tab ${m.id === mod.id ? 'active' : ''} focus-ring min-h-[40px] px-3.5 rounded-xl text-[13px] shrink-0 whitespace-nowrap">
+                    ${escapeHtml(m.title)}
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Mobile horizontal word picker -->
+              <div class="md:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                ${mod.items.map(it => {
+                  const st = state.pronunciationProgress[it.id];
+                  const active = it.id === item.id;
+                  const mark = st === 'mastered' ? ' ✓' : '';
+                  return `
+                    <button type="button" data-pron-item="${it.id}" class="min-h-[40px] px-3.5 rounded-xl text-[14px] font-bold border shrink-0 whitespace-nowrap transition-all ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
+                      ${escapeHtml(it.word)}${mark}
+                    </button>
+                  `;
+                }).join('')}
               </div>
             </div>
 
-            <!-- Module Tabs -->
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-              ${PRONUNCIATION_MODULES.map(m => `
-                <button type="button" data-pron-mod="${m.id}" class="pill-tab ${m.id === mod.id ? 'active' : ''} focus-ring px-3 py-1.5 rounded-lg text-xs shrink-0">
-                  ${escapeHtml(m.title)}
-                </button>
-              `).join('')}
-            </div>
-
-            <p class="text-xs text-[var(--muted-foreground)] soft-panel px-3.5 py-2.5">${escapeHtml(mod.subtitle)}</p>
-
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-              <!-- Word List -->
-              <div class="md:col-span-4 space-y-2">
-                <div class="text-xs font-semibold text-[var(--muted-foreground)] px-1">Chọn từ để luyện (${mod.items.length})</div>
-                <div class="grid grid-cols-2 md:grid-cols-1 gap-2">
+              <!-- Desktop Word List -->
+              <div class="hidden md:block md:col-span-4 space-y-2">
+                <div class="text-[13px] font-bold text-[var(--muted-foreground)] px-1">Chọn từ (${mod.items.length})</div>
+                <div class="grid grid-cols-1 gap-2">
                   ${mod.items.map(it => {
                     const st = state.pronunciationProgress[it.id];
                     const active = it.id === item.id;
                     const vm = getVocabByWord(it.word);
                     const badge = st === 'mastered'
-                      ? '<span class="status-chip-success px-1.5 py-0.5 rounded text-xs font-semibold">Chuẩn</span>'
+                      ? '<span class="status-chip-success px-2 py-0.5 rounded-full text-[11px] font-bold">Chuẩn</span>'
                       : st === 'ok'
-                        ? '<span class="status-chip-primary px-1.5 py-0.5 rounded text-xs font-medium">Tạm ổn</span>'
+                        ? '<span class="status-chip-primary px-2 py-0.5 rounded-full text-[11px] font-bold">Tạm ổn</span>'
                         : st === 'hard'
-                          ? '<span class="status-chip-warning px-1.5 py-0.5 rounded text-xs font-medium">Còn ngượng</span>'
+                          ? '<span class="status-chip-warning px-2 py-0.5 rounded-full text-[11px] font-bold">Ngượng</span>'
                           : '';
                     return `
-                      <button type="button" data-pron-item="${it.id}" class="text-left p-3 rounded-xl border transition-all focus-ring ${active ? 'bg-[var(--card)] border-[var(--primary)]' : 'bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]'}">
+                      <button type="button" data-pron-item="${it.id}" class="text-left p-3 rounded-2xl border transition-all focus-ring ${active ? 'bg-[var(--card)] border-[var(--primary)] shadow-sm' : 'bg-[var(--content)] border-transparent hover:border-[var(--border)]'}">
                         <div class="flex items-center justify-between gap-2">
-                          <span class="font-bold text-sm">${escapeHtml(it.word)}</span>
+                          <span class="font-bold text-[15px]">${escapeHtml(it.word)}</span>
                           ${badge}
                         </div>
-                        <div class="text-xs text-[var(--muted-foreground)] mt-0.5 font-mono">${escapeHtml(it.ipa)}${vm ? ' · ' + escapeHtml(vm.viSound) : ''}</div>
+                        <div class="text-[13px] text-[var(--primary)] font-semibold mt-0.5">${vm ? escapeHtml(vm.viSound) : escapeHtml(it.ipa)}</div>
                       </button>
                     `;
                   }).join('')}
@@ -4396,24 +4550,26 @@
               </div>
 
               <!-- Active Pronunciation Coach Card -->
-              <div class="md:col-span-8 surface-card p-5 space-y-5">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="text-xs font-semibold status-chip-primary px-2 py-0.5 rounded-full">${TRACK_META[item.context].short}</span>
-                      <span class="text-xs text-[var(--muted-foreground)]">Nghĩa: ${escapeHtml(item.vi)}</span>
-                    </div>
-                    <div class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">${item.displayHtml}</div>
-                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
-                      <span class="text-sm font-mono text-[var(--muted-foreground)]">${escapeHtml(item.ipa)}</span>
-                      <span class="text-sm font-bold text-[var(--primary)]">Đọc kiểu Việt: ${formatViSoundHtml(vocabMatch.viSound)}</span>
-                    </div>
-                    <button type="button" id="pron-open-vocab-deep" class="text-xs font-semibold text-[var(--link)] hover:underline mt-1.5 inline-block">
-                      Xem giải nghĩa sâu &amp; cụm từ hay đi kèm →
-                    </button>
+              <div class="md:col-span-8 surface-card p-4 sm:p-6 space-y-5">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between gap-2 text-[12px]">
+                    <span class="font-bold status-chip-primary px-2.5 py-0.5 rounded-full">${TRACK_META[item.context].short}</span>
+                    <button type="button" id="pron-open-vocab-deep" class="font-bold text-[var(--link)] hover:underline">Xem nghĩa sâu →</button>
                   </div>
-                  <div class="flex flex-wrap gap-2">
-                    <button type="button" id="pron-play-word" class="btn-primary focus-ring px-3.5 py-2 rounded-xl text-xs font-semibold">▶ Nghe từ (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
+                  <div>
+                    <div class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-none">${item.displayHtml}</div>
+                    <div class="soft-panel p-3.5 mt-3 space-y-1">
+                      <div class="text-xl font-extrabold text-[var(--primary)]">${formatViSoundHtml(vocabMatch.viSound)}</div>
+                      <div class="text-[14px]">
+                        <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(item.ipa)}</span>
+                        <span class="text-[var(--muted-foreground)] mx-1">·</span>
+                        <strong class="text-[var(--foreground)]">${escapeHtml(item.vi)}</strong>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="pron-play-word" class="btn-primary focus-ring flex-1 min-h-[48px] px-4 rounded-2xl text-[15px] font-bold">▶ Nghe từ</button>
+                    <button type="button" data-open-speed-sheet class="btn-secondary focus-ring min-h-[48px] px-3.5 rounded-2xl text-[14px] font-bold tabular-nums shrink-0"><span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
                   </div>
                 </div>
 
@@ -4421,55 +4577,56 @@
                 ${renderArticulationWidget(vocabMatch, 'pron')}
 
                 <!-- Mouth Position & Vietnamese Mistake -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div class="soft-panel p-3.5 space-y-1">
-                    <div class="text-xs font-bold text-[var(--success)]">Tóm tắt đặt miệng chuẩn</div>
-                    <p class="text-xs text-[var(--foreground)] leading-relaxed">${escapeHtml(item.mouthTip)}</p>
+                    <div class="text-[13px] font-bold text-[var(--success)]">Đặt miệng</div>
+                    <p class="text-[14px] text-[var(--foreground)] leading-snug">${escapeHtml(item.mouthTip)}</p>
                   </div>
                   <div class="soft-panel p-3.5 space-y-1">
-                    <div class="text-xs font-bold text-[var(--warning)]">Lỗi người Việt hay mắc</div>
-                    <p class="text-xs text-[var(--foreground)] leading-relaxed">${escapeHtml(item.vnMistake)}</p>
+                    <div class="text-[13px] font-bold text-[var(--warning)]">Lỗi hay mắc</div>
+                    <p class="text-[14px] text-[var(--foreground)] leading-snug">${escapeHtml(item.vnMistake)}</p>
                   </div>
                 </div>
 
                 <!-- Minimal Pair Ear Training -->
-                <div class="soft-panel p-3.5 space-y-2">
-                  <div class="text-xs font-bold">Phân biệt cặp dễ nhầm (nghe theo tốc độ <span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" data-speak-text="${escapeHtml(item.minimalPair.a)}" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">
-                      ${escapeHtml(item.minimalPair.a)} <span class="font-mono text-[var(--muted-foreground)] font-normal">${escapeHtml(item.minimalPair.aIpa)}</span>
+                <div class="soft-panel p-3.5 space-y-2.5">
+                  <div class="text-[14px] font-bold">Phân biệt cặp dễ nhầm</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-speak-text="${escapeHtml(item.minimalPair.a)}" class="btn-secondary min-h-[50px] px-3 rounded-xl text-[15px] font-bold flex flex-col items-center justify-center">
+                      <span>${escapeHtml(item.minimalPair.a)}</span>
+                      <span class="font-mono text-[12px] text-[var(--muted-foreground)] font-normal">${escapeHtml(item.minimalPair.aIpa)}</span>
                     </button>
-                    <span class="text-xs text-[var(--muted-foreground)]">vs</span>
-                    <button type="button" data-speak-text="${escapeHtml(item.minimalPair.b)}" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">
-                      ${escapeHtml(item.minimalPair.b)} <span class="font-mono text-[var(--muted-foreground)] font-normal">${escapeHtml(item.minimalPair.bIpa)}</span>
+                    <button type="button" data-speak-text="${escapeHtml(item.minimalPair.b)}" class="btn-secondary min-h-[50px] px-3 rounded-xl text-[15px] font-bold flex flex-col items-center justify-center">
+                      <span>${escapeHtml(item.minimalPair.b)}</span>
+                      <span class="font-mono text-[12px] text-[var(--muted-foreground)] font-normal">${escapeHtml(item.minimalPair.bIpa)}</span>
                     </button>
                   </div>
-                  <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(item.minimalPair.note)}</p>
+                  <p class="text-[13px] text-[var(--muted-foreground)]">${escapeHtml(item.minimalPair.note)}</p>
                 </div>
 
-                <!-- Sentence Shadowing & Live Speech Check -->
-                <div class="pt-3 border-t border-[var(--card-border)] space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-xs font-bold">Ghép vào câu thực tế (Shadowing)</span>
-                    <button type="button" id="pron-save-srs" class="text-xs font-semibold text-[var(--link)] hover:underline">+ Lưu câu vào Ôn Tập</button>
+                <!-- Sentence Shadowing -->
+                <div class="pt-3 border-t border-[var(--card-border)] space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[14px] font-bold">Đọc cả câu</span>
+                    <button type="button" id="pron-save-srs" class="text-[13px] font-bold text-[var(--link)] hover:underline">+ Lưu câu</button>
                   </div>
-                  <div class="soft-panel p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <p class="text-sm font-medium">"${escapeHtml(item.sentence)}"</p>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <button type="button" id="pron-play-sent" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">▶ Nghe câu (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
-                      <button type="button" id="pron-mic-check" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">Đọc thử</button>
+                  <div class="soft-panel p-3.5 space-y-3">
+                    <p class="text-[15px] font-semibold leading-snug">"${escapeHtml(item.sentence)}"</p>
+                    <div class="flex items-center gap-2">
+                      <button type="button" id="pron-play-sent" class="btn-secondary flex-1 min-h-[44px] px-3 rounded-xl text-[14px] font-bold">▶ Nghe câu</button>
+                      <button type="button" id="pron-mic-check" class="btn-primary flex-1 min-h-[44px] px-3 rounded-xl text-[14px] font-bold">Đọc thử</button>
                     </div>
                   </div>
-                  <div id="pron-mic-feedback" class="hidden text-xs p-3 rounded-xl soft-panel"></div>
+                  <div id="pron-mic-feedback" class="hidden text-[14px] p-3.5 rounded-xl soft-panel"></div>
                 </div>
 
                 <!-- Self-rating buttons -->
-                <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs text-[var(--muted-foreground)]">Tự đánh giá âm này của bạn:</span>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" data-pron-rate="hard" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${status === 'hard' ? 'status-chip-warning border-[var(--warning)]' : 'btn-secondary'}">Còn ngượng</button>
-                    <button type="button" data-pron-rate="ok" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${status === 'ok' ? 'status-chip-primary border-[var(--primary)]' : 'btn-secondary'}">Tạm ổn</button>
-                    <button type="button" data-pron-rate="mastered" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${status === 'mastered' ? 'status-chip-success border-[var(--success)]' : 'btn-secondary'}">Đã bật chuẩn ✓</button>
+                <div class="pt-3 border-t border-[var(--card-border)] space-y-2">
+                  <div class="text-[13px] font-semibold text-[var(--muted-foreground)]">Bạn đọc từ này thế nào?</div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-pron-rate="hard" class="min-h-[46px] px-2 rounded-xl text-[13px] font-bold border ${status === 'hard' ? 'status-chip-warning border-[var(--warning)]' : 'btn-secondary'}">Ngượng</button>
+                    <button type="button" data-pron-rate="ok" class="min-h-[46px] px-2 rounded-xl text-[13px] font-bold border ${status === 'ok' ? 'status-chip-primary border-[var(--primary)]' : 'btn-secondary'}">Tạm ổn</button>
+                    <button type="button" data-pron-rate="mastered" class="min-h-[46px] px-2 rounded-xl text-[13px] font-bold border ${status === 'mastered' ? 'status-chip-success border-[var(--success)]' : 'btn-secondary'}">Chuẩn ✓</button>
                   </div>
                 </div>
               </div>
@@ -4503,12 +4660,12 @@
           if (!isBlank) return `<span>${escapeHtml(rawWord)}</span>`;
           const curIdx = blankIdx++;
           const filled = listenSession.selectedWords[curIdx];
-          let cls = 'border-[var(--primary)] bg-[var(--content)] text-[var(--primary)]';
+          let cls = 'border-[var(--primary)] bg-[var(--card)] text-[var(--primary)]';
           if (listenSession.checked) {
             const ok = filled && filled.toLowerCase() === clean.toLowerCase();
             cls = ok ? 'status-chip-success border-[var(--success)]' : 'status-chip-error border-[var(--error)]';
           }
-          return `<button type="button" data-clear-blank="${curIdx}" class="inline-block px-2.5 py-0.5 mx-0.5 rounded-lg border font-bold text-sm ${cls}">${filled ? escapeHtml(filled) : '______'}</button>${escapeHtml(punct)}`;
+          return `<button type="button" data-clear-blank="${curIdx}" class="inline-block min-h-[34px] px-3 py-0.5 mx-0.5 rounded-lg border font-bold text-[15px] ${cls}">${filled ? escapeHtml(filled) : '______'}</button>${escapeHtml(punct)}`;
         }).join(' ');
 
         const allFilled = listenSession.selectedWords.filter(Boolean).length >= lesson.wordsToBlank.length;
@@ -4518,116 +4675,133 @@
         }
 
         return `
-          <section class="fade-in space-y-4">
-            <div>
-              <h2 class="text-lg font-bold tracking-tight">Phòng Giải Mã Nghe (4 Bước Trị Mất Gốc)</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Nghe theo tốc độ bạn chọn (mặc định 1.0x) → Điền từ → Xem X-quang nối âm &amp; cách đọc kiểu tiếng Việt → Trả lời phản xạ.</p>
-            </div>
+          <section class="fade-in space-y-3.5">
+            <h2 class="text-xl font-extrabold tracking-tight">Luyện nghe nối âm</h2>
 
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-              ${[
-                { id: 'all', label: 'Tất cả (' + LISTENING_LESSONS.length + ')' },
-                { id: 'work', label: '1. Công việc' },
-                { id: 'education', label: '2. Giáo dục' },
-                { id: 'daily', label: '3. Đời sống' }
-              ].map(t => `
-                <button type="button" data-listen-track="${t.id}" class="pill-tab ${trackFilter === t.id ? 'active' : ''} focus-ring px-3 py-1.5 rounded-lg text-xs shrink-0">${t.label}</button>
-              `).join('')}
-            </div>
+            <!-- Track Pills + Mobile Horizontal Lesson Strip -->
+            <div class="surface-card p-3.5 space-y-2.5">
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                ${[
+                  { id: 'all', label: 'Tất cả (' + LISTENING_LESSONS.length + ')' },
+                  { id: 'work', label: 'Công việc' },
+                  { id: 'education', label: 'Giáo dục' },
+                  { id: 'daily', label: 'Đời sống' }
+                ].map(t => `
+                  <button type="button" data-listen-track="${t.id}" class="pill-tab ${trackFilter === t.id ? 'active' : ''} focus-ring min-h-[40px] px-3.5 rounded-xl text-[13px] shrink-0 whitespace-nowrap">${t.label}</button>
+                `).join('')}
+              </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-              <div class="md:col-span-4 space-y-2">
-                ${filtered.map(l => {
+              <div class="md:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                ${filtered.map((l, idx) => {
                   const active = l.id === lesson.id;
                   const done = !!state.listeningDone[l.id];
                   return `
-                    <button type="button" data-listen-item="${l.id}" class="w-full text-left p-3 rounded-xl border transition-all focus-ring ${active ? 'bg-[var(--card)] border-[var(--primary)]' : 'bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]'}">
+                    <button type="button" data-listen-item="${l.id}" class="min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold border shrink-0 whitespace-nowrap transition-all ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
+                      Bài ${idx + 1}${done ? ' ✓' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+              <!-- Desktop Sidebar -->
+              <div class="hidden md:block md:col-span-4 space-y-2">
+                ${filtered.map((l, idx) => {
+                  const active = l.id === lesson.id;
+                  const done = !!state.listeningDone[l.id];
+                  return `
+                    <button type="button" data-listen-item="${l.id}" class="w-full text-left p-3.5 rounded-2xl border transition-all focus-ring ${active ? 'bg-[var(--card)] border-[var(--primary)] shadow-sm' : 'bg-[var(--content)] border-transparent hover:border-[var(--border)]'}">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-[var(--muted-foreground)]">${TRACK_META[l.track].short} · ${escapeHtml(l.difficulty)}</span>
-                        ${done ? '<span class="status-chip-success px-1.5 py-0.5 rounded text-xs font-semibold">Xong</span>' : ''}
+                        <span class="text-[12px] font-semibold text-[var(--muted-foreground)]">Bài ${idx + 1} · ${TRACK_META[l.track].short}</span>
+                        ${done ? '<span class="status-chip-success px-2 py-0.5 rounded-full text-[11px] font-bold">Xong</span>' : ''}
                       </div>
-                      <div class="font-bold text-xs sm:text-sm mt-1 leading-snug">${escapeHtml(l.title)}</div>
+                      <div class="font-bold text-[14px] mt-1 leading-snug">${escapeHtml(l.title)}</div>
                     </button>
                   `;
                 }).join('')}
               </div>
 
-              <div class="md:col-span-8 surface-card p-5 space-y-5">
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <span class="text-xs font-semibold status-chip-primary px-2 py-0.5 rounded-full">${TRACK_META[lesson.track].label}</span>
-                    <h3 class="text-base font-bold mt-1.5">${escapeHtml(lesson.title)}</h3>
+              <!-- Active Lesson Card -->
+              <div class="md:col-span-8 surface-card p-4 sm:p-6 space-y-5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="space-y-1">
+                    <span class="text-[12px] font-bold status-chip-primary px-2.5 py-0.5 rounded-full">${TRACK_META[lesson.track].label}</span>
+                    <h3 class="text-[17px] font-extrabold leading-snug pt-0.5">${escapeHtml(lesson.title)}</h3>
                   </div>
-                  <button type="button" id="lis-save-srs" class="text-xs font-semibold text-[var(--link)] hover:underline">+ Lưu câu vào Ôn Tập</button>
+                  <button type="button" id="lis-save-srs" class="btn-secondary min-h-[38px] px-3 rounded-xl text-[13px] font-bold shrink-0">+ Lưu</button>
                 </div>
 
-                <div class="soft-panel p-4 space-y-2.5">
-                  <div class="text-xs font-bold">Bước 1 · Nghe câu (theo tốc độ bạn chủ động chọn)</div>
-                  <div class="flex flex-wrap items-center gap-2.5">
-                    <button type="button" id="lis-play-btn" class="btn-primary focus-ring px-4 py-2 rounded-xl text-xs font-semibold">▶ Nghe câu (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
-                    <span class="text-xs text-[var(--muted-foreground)]">Chủ động điều chỉnh tốc độ (0.4x – 1.5x) ở thanh âm thanh phía trên.</span>
+                <!-- Step 1: Listen -->
+                <div class="space-y-2">
+                  <div class="text-[14px] font-bold">1. Nghe câu</div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="lis-play-btn" class="btn-primary focus-ring flex-1 min-h-[48px] px-4 rounded-2xl text-[15px] font-bold">▶ Nghe câu</button>
+                    <button type="button" data-open-speed-sheet class="btn-secondary focus-ring min-h-[48px] px-3.5 rounded-2xl text-[14px] font-bold tabular-nums shrink-0"><span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
                   </div>
                 </div>
 
+                <!-- Step 2: Cloze -->
                 <div class="space-y-3">
-                  <div class="text-xs font-bold">Bước 2 · Chọn từ khóa bạn nghe được để điền vào chỗ trống</div>
-                  <div class="soft-panel p-4 text-sm sm:text-base leading-loose font-medium">${clozeHtml}</div>
+                  <div class="text-[14px] font-bold">2. Chọn từ nghe được</div>
+                  <div class="soft-panel p-4 text-base leading-loose font-semibold">${clozeHtml}</div>
                   <div class="flex flex-wrap items-center gap-2">
                     ${lesson.wordBank.map(w => {
                       const used = listenSession.selectedWords.includes(w);
-                      return `<button type="button" data-pick-word="${escapeHtml(w)}" ${used ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${used ? 'opacity-40 bg-[var(--content)] border-[var(--border)] cursor-not-allowed' : 'btn-secondary hover:border-[var(--primary)]'}">${escapeHtml(w)}</button>`;
+                      return `<button type="button" data-pick-word="${escapeHtml(w)}" ${used ? 'disabled' : ''} class="min-h-[44px] px-4 rounded-xl text-[15px] font-bold border transition-all ${used ? 'opacity-35 bg-[var(--content)] border-transparent cursor-not-allowed' : 'btn-secondary hover:border-[var(--primary)]'}">${escapeHtml(w)}</button>`;
                     }).join('')}
                   </div>
                   <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <button type="button" id="lis-check-cloze" ${allFilled ? '' : 'disabled'} class="btn-primary focus-ring px-3.5 py-2 rounded-xl text-xs font-semibold ${allFilled ? '' : 'opacity-50 cursor-not-allowed'}">Kiểm tra đáp án</button>
-                    <button type="button" id="lis-reset-cloze" class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium">Chọn lại</button>
-                    <button type="button" id="lis-toggle-xray" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold">
-                      ${listenSession.showXray ? 'Ẩn X-quang nối âm' : 'Mở Bước 3: Giải mã nối âm'}
+                    <button type="button" id="lis-check-cloze" ${allFilled ? '' : 'disabled'} class="btn-primary focus-ring flex-1 min-h-[46px] px-4 rounded-xl text-[14px] font-bold ${allFilled ? '' : 'opacity-45 cursor-not-allowed'}">Kiểm tra</button>
+                    <button type="button" id="lis-reset-cloze" class="btn-secondary min-h-[46px] px-3.5 rounded-xl text-[14px] font-semibold">Làm lại</button>
+                    <button type="button" id="lis-toggle-xray" class="btn-secondary min-h-[46px] px-3.5 rounded-xl text-[14px] font-bold">
+                      ${listenSession.showXray ? 'Ẩn nối âm' : 'Xem nối âm'}
                     </button>
                   </div>
                   ${listenSession.checked ? `
-                    <div class="p-3 rounded-xl text-xs font-medium ${clozeCorrect ? 'status-chip-success' : 'status-chip-warning'}">
+                    <div class="p-3.5 rounded-xl text-[14px] font-semibold ${clozeCorrect ? 'status-chip-success' : 'status-chip-warning'}">
                       ${clozeCorrect
-                        ? 'Chính xác! Hãy mở X-quang nối âm bên dưới để đọc đuổi theo nhịp điệu tự nhiên.'
-                        : `Gần đúng rồi! Đáp án chuẩn là: "${escapeHtml(lesson.wordsToBlank.join(' / '))}".`}
+                        ? 'Chính xác! Xem giải mã nối âm bên dưới.'
+                        : `Đáp án chuẩn: "${escapeHtml(lesson.wordsToBlank.join(' / '))}"`}
                     </div>
                   ` : ''}
                 </div>
 
+                <!-- Step 3: X-ray -->
                 ${listenSession.showXray ? `
-                  <div class="soft-panel p-4 space-y-2.5 fade-in border-[var(--primary)]">
-                    <div class="text-xs font-bold text-[var(--primary)]">Bước 3 · X-quang Nối Âm (Vì sao nghe không ra?)</div>
-                    <div class="text-xs text-[var(--muted-foreground)]">Viết chuẩn: <strong class="text-[var(--foreground)]">${escapeHtml(lesson.fullText)}</strong></div>
-                    <div class="text-sm leading-relaxed">Tai thực tế nghe thấy: ${lesson.linkedDisplay}</div>
-                    ${lesson.viSound ? `<div class="text-sm font-semibold text-[var(--primary)]">Đọc nhanh kiểu Việt: ${formatViSoundHtml(lesson.viSound)}</div>` : ''}
-                    <p class="text-xs text-[var(--foreground)] leading-relaxed">${escapeHtml(lesson.whyHard)}</p>
-                    <div class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">
-                      Nghĩa tiếng Việt: <strong class="text-[var(--foreground)]">${escapeHtml(lesson.viMeaning)}</strong>
+                  <div class="soft-panel p-4 space-y-2.5 fade-in border border-[var(--primary)]">
+                    <div class="text-[14px] font-extrabold text-[var(--primary)]">3. Giải mã nối âm</div>
+                    <div class="text-[15px] leading-relaxed">${lesson.linkedDisplay}</div>
+                    ${lesson.viSound ? `<div class="text-[15px] font-bold text-[var(--primary)]">Đọc nhanh: ${formatViSoundHtml(lesson.viSound)}</div>` : ''}
+                    <p class="text-[14px] text-[var(--foreground)] leading-snug">${escapeHtml(lesson.whyHard)}</p>
+                    <div class="text-[14px] text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">
+                      Nghĩa: <strong class="text-[var(--foreground)]">${escapeHtml(lesson.viMeaning)}</strong>
                     </div>
                   </div>
                 ` : ''}
 
+                <!-- Step 4: Quiz -->
                 <div class="pt-3 border-t border-[var(--card-border)] space-y-3">
-                  <div class="text-xs font-bold">Bước 4 · Hiểu ý &amp; Câu đáp lại tự nhiên</div>
-                  <p class="text-xs sm:text-sm font-medium">${escapeHtml(lesson.question)}</p>
+                  <div class="text-[14px] font-bold">4. Câu này nói ý gì?</div>
+                  <p class="text-[15px] font-semibold leading-snug">${escapeHtml(lesson.question)}</p>
                   <div class="space-y-2">
                     ${lesson.options.map((opt, idx) => {
                       let cls = 'btn-secondary text-left';
                       if (listenSession.quizChoice !== null) {
-                        if (idx === lesson.correctOption) cls = 'status-chip-success border border-[var(--success)] text-left';
+                        if (idx === lesson.correctOption) cls = 'status-chip-success border border-[var(--success)] text-left font-bold';
                         else if (idx === listenSession.quizChoice) cls = 'status-chip-error border border-[var(--error)] text-left';
                       }
-                      return `<button type="button" data-lis-quiz="${idx}" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-medium ${cls}">${escapeHtml(opt)}</button>`;
+                      return `<button type="button" data-lis-quiz="${idx}" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl text-[14px] font-medium ${cls}">${escapeHtml(opt)}</button>`;
                     }).join('')}
                   </div>
                   ${listenSession.quizChoice !== null ? `
-                    <div class="soft-panel p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 fade-in">
-                      <div class="text-xs space-y-0.5">
-                        <div class="font-bold text-[var(--success)]">Câu đáp lại mẫu để bạn dùng ngay:</div>
-                        <div class="text-sm font-semibold">"${escapeHtml(lesson.suggestedReply.en)}"</div>
-                        <div class="text-[var(--muted-foreground)]">${escapeHtml(lesson.suggestedReply.vi)}</div>
+                    <div class="soft-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
+                      <div class="space-y-0.5">
+                        <div class="text-[12px] font-bold text-[var(--success)] uppercase tracking-wide">Gợi ý đáp lại</div>
+                        <div class="text-[15px] font-bold">"${escapeHtml(lesson.suggestedReply.en)}"</div>
+                        <div class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(lesson.suggestedReply.vi)}</div>
                       </div>
-                      <button type="button" data-speak-text="${escapeHtml(lesson.suggestedReply.en)}" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">Nghe câu đáp (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
+                      <button type="button" data-speak-text="${escapeHtml(lesson.suggestedReply.en)}" class="btn-primary min-h-[44px] px-4 rounded-xl text-[14px] font-bold shrink-0">▶ Nghe</button>
                     </div>
                   ` : ''}
                 </div>
@@ -4660,97 +4834,108 @@
         const showVi = state.ui.showViInSpeaking !== false;
 
         return `
-          <section class="fade-in space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-              <div>
-                <h2 class="text-lg font-bold tracking-tight">Giao Tiếp Thực Chiến (Nhập Vai 2 Chiều)</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Thứ tự ưu tiên: Công việc → Giáo dục → Đời sống. Kèm cách đọc tiếng Việt giúp bạn nói trơn tru ngay từ buổi đầu.</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
-                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                  <input type="checkbox" id="toggle-show-vi" ${showVi ? 'checked' : ''} class="accent-[var(--primary)]" />
-                  Hiện cách đọc tiếng Việt
-                </label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                  <input type="checkbox" id="toggle-hide-hints" ${state.ui.hideEnHints ? 'checked' : ''} class="accent-[var(--primary)]" />
-                  Ẩn chữ đối phương
-                </label>
-              </div>
-            </div>
+          <section class="fade-in space-y-3.5">
+            <h2 class="text-xl font-extrabold tracking-tight">Giao tiếp thực chiến</h2>
 
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-              ${['work', 'education', 'daily'].map(t => `
-                <button type="button" data-speak-track="${t}" class="pill-tab ${track === t ? 'active' : ''} focus-ring px-3 py-1.5 rounded-lg text-xs shrink-0">
-                  ${TRACK_META[t].priority}: ${TRACK_META[t].label}
-                </button>
-              `).join('')}
+            <!-- Track Tabs + Mobile Scenario Strip -->
+            <div class="surface-card p-3.5 space-y-2.5">
+              <div class="grid grid-cols-3 gap-1.5">
+                ${['work', 'education', 'daily'].map(t => `
+                  <button type="button" data-speak-track="${t}" class="pill-tab ${track === t ? 'active' : ''} focus-ring min-h-[40px] px-2 rounded-xl text-[13px] truncate">
+                    ${TRACK_META[t].label}
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="md:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                ${trackScenarios.map((s, idx) => {
+                  const active = s.id === sc.id;
+                  const done = !!state.speakingDone[s.id];
+                  return `
+                    <button type="button" data-speak-scenario="${s.id}" class="min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold border shrink-0 whitespace-nowrap transition-all ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
+                      Tình huống ${idx + 1}${done ? ' ✓' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-              <div class="md:col-span-4 space-y-2">
+              <!-- Desktop Sidebar -->
+              <div class="hidden md:block md:col-span-4 space-y-2">
                 ${trackScenarios.map(s => {
                   const active = s.id === sc.id;
                   const done = !!state.speakingDone[s.id];
                   return `
-                    <button type="button" data-speak-scenario="${s.id}" class="w-full text-left p-3.5 rounded-xl border transition-all focus-ring ${active ? 'bg-[var(--card)] border-[var(--primary)]' : 'bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]'}">
+                    <button type="button" data-speak-scenario="${s.id}" class="w-full text-left p-3.5 rounded-2xl border transition-all focus-ring ${active ? 'bg-[var(--card)] border-[var(--primary)] shadow-sm' : 'bg-[var(--content)] border-transparent hover:border-[var(--border)]'}">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs text-[var(--muted-foreground)]">${s.turns.length} lượt thoại</span>
-                        ${done ? '<span class="status-chip-success px-1.5 py-0.5 rounded text-xs font-semibold">Đã luyện</span>' : ''}
+                        <span class="text-[12px] text-[var(--muted-foreground)]">${s.turns.length} lượt thoại</span>
+                        ${done ? '<span class="status-chip-success px-2 py-0.5 rounded-full text-[11px] font-bold">Xong</span>' : ''}
                       </div>
-                      <div class="font-bold text-sm mt-1 leading-snug">${escapeHtml(s.title)}</div>
+                      <div class="font-bold text-[14px] mt-1 leading-snug">${escapeHtml(s.title)}</div>
                     </button>
                   `;
                 }).join('')}
               </div>
 
-              <div class="md:col-span-8 surface-card p-5 space-y-5">
-                <div>
-                  <span class="text-xs font-semibold text-[var(--muted-foreground)]">Lượt ${roleplaySession.stepIndex + 1} / ${sc.turns.length}</span>
-                  <h3 class="text-base font-bold mt-0.5">${escapeHtml(sc.title)}</h3>
-                  <p class="text-xs text-[var(--muted-foreground)] mt-1">${escapeHtml(sc.subtitle)}</p>
+              <!-- Active Chat Roleplay Card -->
+              <div class="md:col-span-8 surface-card p-4 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[12px] font-bold text-[var(--primary)]">Lượt ${roleplaySession.stepIndex + 1}/${sc.turns.length}</span>
+                    <h3 class="text-[17px] font-extrabold leading-snug">${escapeHtml(sc.title)}</h3>
+                  </div>
                 </div>
 
-                <div class="soft-panel p-4 space-y-2.5">
+                <div class="flex flex-wrap items-center gap-4 text-[13px] text-[var(--muted-foreground)] font-medium">
+                  <label class="inline-flex items-center gap-2 min-h-[34px] cursor-pointer select-none">
+                    <input type="checkbox" id="toggle-show-vi" ${showVi ? 'checked' : ''} class="w-4 h-4 accent-[var(--primary)]" />
+                    Đọc kiểu Việt
+                  </label>
+                  <label class="inline-flex items-center gap-2 min-h-[34px] cursor-pointer select-none">
+                    <input type="checkbox" id="toggle-hide-hints" ${state.ui.hideEnHints ? 'checked' : ''} class="w-4 h-4 accent-[var(--primary)]" />
+                    Ẩn chữ đối phương
+                  </label>
+                </div>
+
+                <!-- Partner Chat Bubble -->
+                <div class="soft-panel p-4 rounded-2xl rounded-tl-md space-y-2.5">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-[var(--primary)]">${escapeHtml(turn.partnerName)} nói:</span>
+                    <span class="text-[13px] font-extrabold text-[var(--primary)]">${escapeHtml(turn.partnerName)}</span>
                     <div class="flex items-center gap-1.5">
-                      <button type="button" data-speak-text="${escapeHtml(turn.partnerEn)}" class="btn-primary px-3 py-1 rounded-lg text-xs font-semibold">▶ Nghe đối phương (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
+                      <button type="button" data-speak-text="${escapeHtml(turn.partnerEn)}" class="btn-primary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
+                      <button type="button" data-open-speed-sheet class="btn-secondary min-h-[40px] px-2.5 rounded-xl text-[12px] font-bold tabular-nums"><span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
                     </div>
                   </div>
                   ${state.ui.hideEnHints
-                    ? '<p class="text-xs italic text-[var(--muted-foreground)]">Đang ẩn chữ tiếng Anh để bạn luyện phản xạ nghe. Bấm nút nghe bên trên (chỉnh tốc độ ở thanh âm thanh phía trên) hoặc tắt chế độ ẩn.</p>'
-                    : `<p class="text-sm sm:text-base font-semibold">"${escapeHtml(turn.partnerEn)}"</p>`
+                    ? '<p class="text-[14px] italic text-[var(--muted-foreground)]">Đang ẩn chữ để luyện nghe. Bấm ▶ Nghe bên trên.</p>'
+                    : `<p class="text-base font-bold leading-snug">"${escapeHtml(turn.partnerEn)}"</p>`
                   }
-                  <p class="text-xs text-[var(--muted-foreground)]">Dịch nghĩa: ${escapeHtml(turn.partnerVi)}</p>
+                  <p class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(turn.partnerVi)}</p>
                 </div>
 
+                <!-- Your Reply Choices -->
                 <div class="space-y-2.5">
-                  <div class="text-xs font-bold">${escapeHtml(turn.promptVi)}</div>
+                  <div class="text-[14px] font-bold">${escapeHtml(turn.promptVi)}</div>
                   <div class="space-y-2.5">
                     ${turn.choices.map((c, idx) => {
                       const selected = pickedIdx === idx;
                       return `
-                        <div class="p-3.5 rounded-xl border transition-all ${selected ? 'bg-[var(--content)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]'}">
-                          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <button type="button" data-choose-reply="${idx}" class="text-left flex-1 focus-ring">
-                              <div class="font-bold text-sm">${escapeHtml(c.en)}</div>
-                              <div class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${escapeHtml(c.ipa)}</div>
-                              ${showVi && c.viSound ? `<div class="text-xs font-semibold text-[var(--primary)] mt-1">Đọc kiểu Việt: ${formatViSoundHtml(c.viSound)}</div>` : ''}
-                              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(c.vi)}</div>
-                            </button>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                              <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-semibold">Nghe mẫu (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
-                              <button type="button" data-save-choice="${idx}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium">+ Lưu</button>
-                            </div>
+                        <div class="p-4 rounded-2xl border transition-all ${selected ? 'bg-[var(--content)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]'}">
+                          <button type="button" data-choose-reply="${idx}" class="w-full text-left focus-ring space-y-1">
+                            <div class="font-bold text-[15px] leading-snug">${escapeHtml(c.en)}</div>
+                            ${showVi && c.viSound ? `<div class="text-[14px] font-bold text-[var(--primary)]">${formatViSoundHtml(c.viSound)}</div>` : ''}
+                            <div class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(c.vi)}</div>
+                          </button>
+                          <div class="flex items-center gap-2 mt-3">
+                            <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary min-h-[42px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
+                            <button type="button" data-save-choice="${idx}" class="btn-secondary min-h-[42px] px-3.5 rounded-xl text-[13px] font-semibold">+ Lưu</button>
                           </div>
                           ${selected ? `
-                            <div class="mt-3 pt-2.5 border-t border-[var(--border)] space-y-2 fade-in">
-                              <div class="text-xs text-[var(--foreground)]"><strong class="text-[var(--success)]">Mẹo nói tự nhiên:</strong> ${escapeHtml(c.tip)}</div>
-                              <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" id="rp-mic-practice" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">Đọc to câu này (Chấm phát âm)</button>
-                                <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium">Đọc đuổi (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
-                              </div>
-                              <div id="rp-mic-feedback" class="hidden text-xs p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"></div>
+                            <div class="mt-3 pt-3 border-t border-[var(--border)] space-y-2.5 fade-in">
+                              <div class="text-[14px] text-[var(--foreground)]"><strong class="text-[var(--success)]">Mẹo:</strong> ${escapeHtml(c.tip)}</div>
+                              <button type="button" id="rp-mic-practice" class="btn-primary w-full min-h-[46px] px-4 rounded-xl text-[14px] font-bold">Đọc to câu này</button>
+                              <div id="rp-mic-feedback" class="hidden text-[14px] p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]"></div>
                             </div>
                           ` : ''}
                         </div>
@@ -4759,11 +4944,11 @@
                   </div>
                 </div>
 
-                <div class="pt-3 border-t border-[var(--card-border)] flex items-center justify-between">
-                  <button type="button" id="rp-prev-turn" ${roleplaySession.stepIndex === 0 ? 'disabled' : ''} class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium ${roleplaySession.stepIndex === 0 ? 'opacity-40 cursor-not-allowed' : ''}">← Lượt trước</button>
+                <div class="pt-3 border-t border-[var(--card-border)] flex items-center gap-2.5">
+                  <button type="button" id="rp-prev-turn" ${roleplaySession.stepIndex === 0 ? 'disabled' : ''} class="btn-secondary min-h-[48px] px-4 rounded-xl text-[14px] font-semibold ${roleplaySession.stepIndex === 0 ? 'opacity-40 cursor-not-allowed' : ''}">← Trước</button>
                   ${roleplaySession.stepIndex < sc.turns.length - 1
-                    ? `<button type="button" id="rp-next-turn" ${pickedChoice ? '' : 'disabled'} class="btn-primary px-4 py-1.5 rounded-lg text-xs font-semibold ${pickedChoice ? '' : 'opacity-50 cursor-not-allowed'}">Lượt tiếp theo →</button>`
-                    : `<button type="button" id="rp-finish" ${pickedChoice ? '' : 'disabled'} class="btn-primary px-4 py-1.5 rounded-lg text-xs font-semibold ${pickedChoice ? '' : 'opacity-50 cursor-not-allowed'}">Hoàn thành tình huống ✓</button>`
+                    ? `<button type="button" id="rp-next-turn" ${pickedChoice ? '' : 'disabled'} class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold ${pickedChoice ? '' : 'opacity-45 cursor-not-allowed'}">Tiếp theo →</button>`
+                    : `<button type="button" id="rp-finish" ${pickedChoice ? '' : 'disabled'} class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold ${pickedChoice ? '' : 'opacity-45 cursor-not-allowed'}">Hoàn thành ✓</button>`
                   }
                 </div>
               </div>
@@ -4784,136 +4969,134 @@
         const currentCard = dueCards[0] || null;
 
         return `
-          <section class="fade-in space-y-5">
-            <div>
-              <h2 class="text-lg font-bold tracking-tight">Kho Ôn Tập Thông Minh (SRS) &amp; Từ/Câu Của Bạn</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Nhắc ôn lặp lại ngắt quãng kèm IPA và cách đọc tiếng Việt. Tự thêm bất kỳ từ/câu nào bạn cần dùng ngay.</p>
+          <section class="fade-in space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xl font-extrabold tracking-tight">Ôn tập &amp; Kho từ</h2>
+              <span class="text-[13px] font-bold px-3 py-1 rounded-full ${dueCards.length ? 'status-chip-warning' : 'status-chip-success'} tabular-nums">
+                ${dueCards.length} cần ôn
+              </span>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <!-- Flashcard -->
               <div class="lg:col-span-7 surface-card p-5 space-y-4">
-                <div class="flex items-center justify-between">
-                  <h3 class="text-sm font-bold">Thẻ ôn phản xạ hôm nay</h3>
-                  <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${dueCards.length ? 'status-chip-warning' : 'status-chip-success'} tabular-nums">
-                    ${dueCards.length} mục cần ôn
-                  </span>
-                </div>
-
                 ${currentCard ? `
-                  <div class="soft-panel p-5 space-y-4 min-h-[220px] flex flex-col justify-between">
-                    <div class="space-y-2">
-                      <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold status-chip-primary px-2 py-0.5 rounded-full">${(TRACK_META[currentCard.category] || TRACK_META.work).short}</span>
-                        <span class="text-xs text-[var(--muted-foreground)]">Mức nhớ: Hộp ${currentCard.box}/4</span>
+                  <div class="space-y-4 min-h-[200px] flex flex-col justify-between">
+                    <div class="space-y-2.5">
+                      <div class="flex items-center justify-between text-[12px]">
+                        <span class="font-bold status-chip-primary px-2.5 py-0.5 rounded-full">${(TRACK_META[currentCard.category] || TRACK_META.work).short}</span>
+                        <span class="text-[var(--muted-foreground)] font-semibold">Hộp ${currentCard.box}/4</span>
                       </div>
-                      <div class="text-xs text-[var(--muted-foreground)] pt-1">Hãy thử đọc thành tiếng tiếng Anh cho ý sau:</div>
-                      <div class="text-base sm:text-lg font-bold leading-snug">${escapeHtml(currentCard.vi)}</div>
+                      <div class="text-[13px] text-[var(--muted-foreground)]">Nói tiếng Anh cho ý sau:</div>
+                      <div class="text-xl font-extrabold leading-snug">${escapeHtml(currentCard.vi)}</div>
                     </div>
 
                     ${srsCardFlipped ? `
-                      <div class="pt-3 border-t border-[var(--border)] space-y-2 fade-in">
-                        <div class="text-base font-bold text-[var(--primary)]">${escapeHtml(currentCard.en)}</div>
-                        ${currentCard.ipa ? `<div class="text-xs font-mono text-[var(--muted-foreground)]">${escapeHtml(currentCard.ipa)}</div>` : ''}
-                        ${currentCard.viSound ? `<div class="text-sm font-semibold">Đọc kiểu Việt: ${formatViSoundHtml(currentCard.viSound)}</div>` : ''}
-                        <div class="text-xs text-[var(--foreground)]">${escapeHtml(currentCard.tip)}</div>
-                        <div class="flex flex-wrap gap-2 pt-1">
-                          <button type="button" data-speak-text="${escapeHtml(currentCard.en)}" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">▶ Nghe đáp án (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
+                      <div class="soft-panel p-4 space-y-2 fade-in">
+                        <div class="text-lg font-extrabold text-[var(--primary)]">${escapeHtml(currentCard.en)}</div>
+                        ${currentCard.viSound ? `<div class="text-[16px] font-bold">${formatViSoundHtml(currentCard.viSound)}</div>` : ''}
+                        ${currentCard.ipa ? `<div class="text-[13px] font-mono text-[var(--muted-foreground)]">${escapeHtml(currentCard.ipa)}</div>` : ''}
+                        <div class="text-[14px] text-[var(--foreground)]">${escapeHtml(currentCard.tip)}</div>
+                        <div class="flex items-center gap-2 pt-1.5">
+                          <button type="button" data-speak-text="${escapeHtml(currentCard.en)}" class="btn-primary flex-1 min-h-[46px] px-4 rounded-xl text-[15px] font-bold">▶ Nghe đáp án</button>
+                          <button type="button" data-open-speed-sheet class="btn-secondary min-h-[46px] px-3 rounded-xl text-[13px] font-bold tabular-nums shrink-0"><span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
                         </div>
                       </div>
                     ` : `
-                      <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" id="srs-flip-btn" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Lật xem đáp án &amp; Nghe</button>
-                        <button type="button" data-speak-text="${escapeHtml(currentCard.en)}" class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium">Nghe gợi ý (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
+                      <div class="flex items-center gap-2">
+                        <button type="button" id="srs-flip-btn" class="btn-primary flex-1 min-h-[48px] px-4 rounded-2xl text-[15px] font-bold">Lật đáp án</button>
+                        <button type="button" data-speak-text="${escapeHtml(currentCard.en)}" class="btn-secondary min-h-[48px] px-4 rounded-2xl text-[14px] font-bold shrink-0">▶ Nghe</button>
                       </div>
                     `}
                   </div>
 
                   ${srsCardFlipped ? `
-                    <div class="grid grid-cols-3 gap-2">
-                      <button type="button" data-srs-rate="again" class="px-3 py-2 rounded-xl text-xs font-semibold status-chip-error border border-[var(--error)]">Quên · Ôn lại ngay</button>
-                      <button type="button" data-srs-rate="good" class="px-3 py-2 rounded-xl text-xs font-semibold status-chip-warning border border-[var(--warning)]">Nhớ lờ mờ · 1 ngày</button>
-                      <button type="button" data-srs-rate="easy" class="px-3 py-2 rounded-xl text-xs font-semibold status-chip-success border border-[var(--success)]">Thuộc chắc · 3 ngày</button>
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                      <button type="button" data-srs-rate="again" class="min-h-[48px] px-2 rounded-xl text-[14px] font-bold status-chip-error border border-[var(--error)]">Quên</button>
+                      <button type="button" data-srs-rate="good" class="min-h-[48px] px-2 rounded-xl text-[14px] font-bold status-chip-warning border border-[var(--warning)]">Lờ mờ</button>
+                      <button type="button" data-srs-rate="easy" class="min-h-[48px] px-2 rounded-xl text-[14px] font-bold status-chip-success border border-[var(--success)]">Thuộc</button>
                     </div>
                   ` : ''}
                 ` : `
-                  <div class="soft-panel p-6 text-center space-y-2">
-                    <div class="text-sm font-bold text-[var(--success)]">Bạn đã hoàn thành hết thẻ cần ôn hôm nay!</div>
-                    <p class="text-xs text-[var(--muted-foreground)]">Hãy thêm từ/câu mới ở khung bên cạnh hoặc ôn lại toàn bộ kho bên dưới.</p>
-                    <button type="button" id="srs-review-all-now" class="btn-secondary px-3.5 py-1.5 rounded-lg text-xs font-semibold mt-1">Đưa tất cả thẻ vào ôn lại ngay</button>
+                  <div class="py-6 text-center space-y-3">
+                    <div class="text-base font-extrabold text-[var(--success)]">Đã ôn xong hết hôm nay!</div>
+                    <p class="text-[14px] text-[var(--muted-foreground)]">Thêm từ mới bên dưới hoặc ôn lại toàn bộ kho.</p>
+                    <button type="button" id="srs-review-all-now" class="btn-secondary min-h-[46px] px-5 rounded-xl text-[14px] font-bold">Ôn lại tất cả</button>
                   </div>
                 `}
               </div>
 
-              <div class="lg:col-span-5 surface-card p-5 space-y-3">
-                <div>
-                  <h3 class="text-sm font-bold">Tự thêm từ hoặc câu của riêng bạn</h3>
-                  <p class="text-xs text-[var(--muted-foreground)]">Ghi lại cách đọc kiểu tiếng Việt bạn dễ nhớ nhất để luyện đọc mỗi ngày.</p>
+              <!-- Collapsible Add Phrase Card -->
+              <div class="lg:col-span-5 surface-card p-4 sm:p-5 space-y-3">
+                <button type="button" id="toggle-add-phrase" class="lg:hidden btn-secondary w-full min-h-[48px] px-4 rounded-xl text-[15px] font-bold flex items-center justify-between">
+                  <span>+ Tự thêm từ / câu mới</span>
+                  <span aria-hidden="true">▾</span>
+                </button>
+                <div id="add-phrase-body" class="hidden lg:block space-y-3">
+                  <h3 class="hidden lg:block text-[15px] font-extrabold">Tự thêm từ / câu mới</h3>
+                  <form id="custom-phrase-form" class="space-y-3">
+                    <div class="space-y-1">
+                      <label for="inp-en" class="text-[13px] font-bold block">Tiếng Anh *</label>
+                      <input id="inp-en" type="text" required placeholder="VD: banana" class="w-full min-h-[46px] px-3.5 rounded-xl text-base bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
+                    </div>
+                    <div class="space-y-1">
+                      <label for="inp-visound" class="text-[13px] font-bold block">Đọc kiểu Việt (tùy chọn)</label>
+                      <input id="inp-visound" type="text" placeholder="VD: bờ - NÉ - nờ" class="w-full min-h-[46px] px-3.5 rounded-xl text-base bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
+                    </div>
+                    <div class="space-y-1">
+                      <label for="inp-vi" class="text-[13px] font-bold block">Nghĩa tiếng Việt *</label>
+                      <input id="inp-vi" type="text" required placeholder="VD: quả chuối" class="w-full min-h-[46px] px-3.5 rounded-xl text-base bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div class="space-y-1">
+                        <label for="inp-cat" class="text-[13px] font-bold block">Chủ đề</label>
+                        <select id="inp-cat" class="w-full min-h-[46px] px-3 rounded-xl text-base bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring">
+                          <option value="work">Công việc</option>
+                          <option value="education">Giáo dục</option>
+                          <option value="daily">Đời sống</option>
+                        </select>
+                      </div>
+                      <div class="space-y-1">
+                        <label for="inp-tip" class="text-[13px] font-bold block">Mẹo ngắn</label>
+                        <input id="inp-tip" type="text" placeholder="Mở hàm rộng" class="w-full min-h-[46px] px-3 rounded-xl text-base bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
+                      </div>
+                    </div>
+                    <button type="submit" class="btn-primary w-full min-h-[48px] rounded-xl text-[15px] font-bold">+ Lưu vào kho</button>
+                  </form>
                 </div>
-                <form id="custom-phrase-form" class="space-y-3">
-                  <div class="space-y-1">
-                    <label for="inp-en" class="text-xs font-semibold block">Từ / Câu tiếng Anh *</label>
-                    <input id="inp-en" type="text" required placeholder="VD: banana hoặc Let me share my update." class="w-full px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
-                  </div>
-                  <div class="space-y-1">
-                    <label for="inp-visound" class="text-xs font-semibold block">Cách đọc kiểu tiếng Việt (tùy chọn)</label>
-                    <input id="inp-visound" type="text" placeholder="VD: bờ - NÉ - nờ" class="w-full px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
-                  </div>
-                  <div class="space-y-1">
-                    <label for="inp-vi" class="text-xs font-semibold block">Nghĩa tiếng Việt *</label>
-                    <input id="inp-vi" type="text" required placeholder="VD: quả chuối / Để tôi chia sẻ cập nhật." class="w-full px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
-                  </div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <div class="space-y-1">
-                      <label for="inp-cat" class="text-xs font-semibold block">Chủ đề</label>
-                      <select id="inp-cat" class="w-full px-2.5 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring">
-                        <option value="work">1. Công việc</option>
-                        <option value="education">2. Giáo dục</option>
-                        <option value="daily">3. Đời sống</option>
-                      </select>
-                    </div>
-                    <div class="space-y-1">
-                      <label for="inp-tip" class="text-xs font-semibold block">Ghi chú khẩu hình</label>
-                      <input id="inp-tip" type="text" placeholder="VD: Mở hàm rộng" class="w-full px-2.5 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
-                    </div>
-                  </div>
-                  <button type="submit" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">+ Thêm vào Kho Luyện Tập</button>
-                </form>
               </div>
             </div>
 
-            <div class="surface-card p-5 space-y-3">
+            <!-- Saved Deck List -->
+            <div class="surface-card p-4 sm:p-5 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-sm font-bold">Danh sách trong kho (${state.srsDeck.length})</h3>
-                  <button type="button" data-srs-filter="due" class="pill-tab ${filter === 'due' ? 'active' : ''} px-2.5 py-1 rounded-md text-xs">Đến hạn (${dueCards.length})</button>
-                  <button type="button" data-srs-filter="all" class="pill-tab ${filter === 'all' ? 'active' : ''} px-2.5 py-1 rounded-md text-xs">Tất cả (${state.srsDeck.length})</button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-srs-filter="due" class="pill-tab ${filter === 'due' ? 'active' : ''} min-h-[40px] px-3.5 rounded-xl text-[13px]">Đến hạn (${dueCards.length})</button>
+                  <button type="button" data-srs-filter="all" class="pill-tab ${filter === 'all' ? 'active' : ''} min-h-[40px] px-3.5 rounded-xl text-[13px]">Tất cả (${state.srsDeck.length})</button>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button type="button" id="btn-export-data" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium">Sao lưu (JSON)</button>
-                  <button type="button" id="btn-reset-data" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] px-2 py-1">Đặt lại</button>
+                  <button type="button" id="btn-export-data" class="btn-secondary min-h-[40px] px-3 rounded-xl text-[13px] font-semibold">Sao lưu</button>
+                  <button type="button" id="btn-reset-data" class="min-h-[40px] px-2.5 text-[13px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--error)]">Đặt lại</button>
                 </div>
               </div>
 
               ${list.length ? `
-                <div class="divide-y divide-[var(--border)]">
+                <div class="divide-y divide-[var(--card-border)]">
                   ${list.map(c => `
-                    <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="py-3 flex items-center justify-between gap-3">
                       <div class="space-y-0.5 min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                          <span class="font-semibold text-sm">${escapeHtml(c.en)}</span>
-                          <span class="text-xs px-1.5 py-0.5 rounded soft-panel text-[var(--muted-foreground)]">${(TRACK_META[c.category] || TRACK_META.work).short}</span>
-                        </div>
-                        ${c.viSound ? `<div class="text-xs font-semibold text-[var(--primary)]">${formatViSoundHtml(c.viSound)}</div>` : ''}
-                        <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(c.vi)}</div>
+                        <div class="font-bold text-[15px] leading-snug break-words">${escapeHtml(c.en)}</div>
+                        ${c.viSound ? `<div class="text-[13px] font-bold text-[var(--primary)]">${formatViSoundHtml(c.viSound)}</div>` : ''}
+                        <div class="text-[13px] text-[var(--muted-foreground)]">${escapeHtml(c.vi)}</div>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium">Nghe (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
-                        <button type="button" data-delete-srs="${c.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] px-2 py-1">Xóa</button>
+                        <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary min-w-[44px] min-h-[44px] rounded-xl text-[14px] font-bold flex items-center justify-center" aria-label="Nghe">▶</button>
+                        <button type="button" data-delete-srs="${c.id}" class="min-h-[44px] px-2.5 text-[13px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--error)]">Xóa</button>
                       </div>
                     </div>
                   `).join('')}
                 </div>
-              ` : '<p class="text-xs text-[var(--muted-foreground)] py-3">Không có mục nào trong bộ lọc này.</p>'}
+              ` : '<p class="text-[14px] text-[var(--muted-foreground)] py-4 text-center">Chưa có mục nào.</p>'}
             </div>
           </section>
         `;
@@ -5006,29 +5189,29 @@
 
         body.innerHTML = `
           <div class="space-y-4 fade-in">
-            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <div class="flex items-center justify-between text-[13px] font-semibold text-[var(--muted-foreground)]">
               <span>Câu ${testState.idx + 1} / ${total} · ${axisName}</span>
               <span class="tabular-nums">${Math.round(((testState.idx + 1) / total) * 100)}%</span>
             </div>
-            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--border);">
+            <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--content);">
               <div class="h-full rounded-full" style="width:${((testState.idx + 1) / total) * 100}%; background: var(--primary);"></div>
             </div>
-            <p class="text-sm font-semibold leading-relaxed">${escapeHtml(q.prompt)}</p>
+            <p class="text-[15px] font-bold leading-relaxed">${escapeHtml(q.prompt)}</p>
             ${q.type === 'audio' ? `
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="test-play-btn" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold">▶ Nghe câu (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
-                <span class="text-xs text-[var(--muted-foreground)]">Chỉnh tốc độ ở thanh âm thanh phía trên.</span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="test-play-btn" class="btn-primary flex-1 min-h-[48px] px-4 rounded-2xl text-[15px] font-bold">▶ Nghe câu</button>
+                <button type="button" data-open-speed-sheet class="btn-secondary min-h-[48px] px-3.5 rounded-2xl text-[14px] font-bold tabular-nums shrink-0"><span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
               </div>
             ` : ''}
-            <div class="space-y-2">
+            <div class="space-y-2.5">
               ${q.options.map((opt, idx) => `
-                <button type="button" data-test-opt="${idx}" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-medium border transition-all ${picked === idx ? 'bg-[var(--content)] border-[var(--primary)] font-semibold' : 'btn-secondary'}">${escapeHtml(opt)}</button>
+                <button type="button" data-test-opt="${idx}" class="w-full min-h-[48px] text-left px-4 py-3 rounded-xl text-[14px] font-medium border transition-all ${picked === idx ? 'bg-[var(--content)] border-[var(--primary)] font-bold' : 'btn-secondary'}">${escapeHtml(opt)}</button>
               `).join('')}
             </div>
-            <div class="flex items-center justify-between pt-2">
-              <button type="button" id="test-prev" ${testState.idx === 0 ? 'disabled' : ''} class="btn-secondary px-3 py-1.5 rounded-lg text-xs ${testState.idx === 0 ? 'opacity-40' : ''}">← Quay lại</button>
-              <button type="button" id="test-next" ${typeof picked === 'number' ? '' : 'disabled'} class="btn-primary px-4 py-1.5 rounded-lg text-xs font-semibold ${typeof picked === 'number' ? '' : 'opacity-50 cursor-not-allowed'}">
-                ${testState.idx === total - 1 ? 'Xem kết quả cá nhân hóa' : 'Câu tiếp theo →'}
+            <div class="flex items-center gap-2.5 pt-2">
+              <button type="button" id="test-prev" ${testState.idx === 0 ? 'disabled' : ''} class="btn-secondary min-h-[48px] px-4 rounded-xl text-[14px] font-semibold ${testState.idx === 0 ? 'opacity-40' : ''}">← Trước</button>
+              <button type="button" id="test-next" ${typeof picked === 'number' ? '' : 'disabled'} class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold ${typeof picked === 'number' ? '' : 'opacity-45 cursor-not-allowed'}">
+                ${testState.idx === total - 1 ? 'Xem kết quả' : 'Tiếp theo →'}
               </button>
             </div>
           </div>
@@ -5122,6 +5305,20 @@
         root.querySelectorAll('[data-jump]').forEach(btn => {
           btn.onclick = () => switchTab(btn.getAttribute('data-jump'));
         });
+        const vocabDrawerBtn = root.querySelector('#toggle-vocab-drawer');
+        if (vocabDrawerBtn) {
+          vocabDrawerBtn.onclick = () => {
+            const drawer = root.querySelector('#vocab-mobile-drawer');
+            if (drawer) drawer.classList.toggle('hidden');
+          };
+        }
+        const addPhraseBtn = root.querySelector('#toggle-add-phrase');
+        if (addPhraseBtn) {
+          addPhraseBtn.onclick = () => {
+            const bodyEl = root.querySelector('#add-phrase-body');
+            if (bodyEl) bodyEl.classList.toggle('hidden');
+          };
+        }
         root.querySelectorAll('[data-quick-word]').forEach(btn => {
           btn.onclick = () => openWordInVocab(btn.getAttribute('data-quick-word'));
         });
@@ -5529,15 +5726,33 @@
       document.querySelectorAll('[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
       });
+      document.querySelectorAll('[data-mobile-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-mobile-tab')));
+      });
       document.getElementById('btn-open-test').addEventListener('click', openAssessmentModal);
       document.getElementById('btn-close-assessment').addEventListener('click', closeAssessmentModal);
       document.getElementById('assessment-modal').addEventListener('click', (e) => {
         if (e.target.id === 'assessment-modal') closeAssessmentModal();
       });
 
-      const voicePanel = document.getElementById('voice-settings-panel');
-      document.getElementById('btn-voice-settings').addEventListener('click', () => voicePanel.classList.toggle('hidden'));
-      document.getElementById('btn-close-voice-settings').addEventListener('click', () => voicePanel.classList.add('hidden'));
+      document.getElementById('btn-voice-settings').addEventListener('click', () => {
+        const panel = document.getElementById('voice-settings-panel');
+        if (panel && panel.classList.contains('hidden')) openVoiceSheet();
+        else closeVoiceSheet();
+      });
+      document.getElementById('btn-close-voice-settings').addEventListener('click', closeVoiceSheet);
+      document.getElementById('voice-sheet-backdrop').addEventListener('click', closeVoiceSheet);
+      document.addEventListener('click', (e) => {
+        if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-open-speed-sheet]')) {
+          openVoiceSheet();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeVoiceSheet();
+          closeAssessmentModal();
+        }
+      });
       document.getElementById('global-speed-slider').addEventListener('input', (e) => {
         setGlobalSpeed(parseFloat(e.target.value));
       });
