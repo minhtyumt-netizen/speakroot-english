@@ -1,4 +1,4 @@
-# SpeakRoot — Tự Học Tiếng Anh Giao Tiếp Cá Nhân Hóa
+# TeaEnglish — Tự Học Tiếng Anh Giao Tiếp Cá Nhân Hóa
 
 Ứng dụng web tự học tiếng Anh giao tiếp dành cho người mất gốc, ưu tiên theo lộ trình thực tế: **Công việc → Giáo dục → Đời sống**.
 

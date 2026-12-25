@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SpeakRoot — Tự học Tiếng Anh Giao Tiếp Cá Nhân Hóa</title>
+  <title>TeaEnglish — Tự học Tiếng Anh Giao Tiếp Cá Nhân Hóa</title>
   <meta name="description" content="Ứng dụng tự học tiếng Anh giao tiếp cá nhân hóa cho người mất gốc: cách đọc tiếng Việt kèm IPA, hình minh họa đặt lưỡi & luồng hơi, giải nghĩa gốc từ và luyện nghe nối âm." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -309,10 +309,10 @@
     <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 font-extrabold text-[15px] tracking-tight">
-          SR
+          TE
         </div>
         <div class="min-w-0">
-          <h1 class="text-base font-extrabold tracking-tight truncate leading-none">SpeakRoot</h1>
+          <h1 class="text-base font-extrabold tracking-tight truncate leading-none">TeaEnglish</h1>
           <p class="hidden lg:block text-xs text-[var(--muted-foreground)] mt-0.5 truncate">Công việc · Giáo dục · Đời sống</p>
         </div>
       </div>
@@ -7136,7 +7136,7 @@
               const url = URL.createObjectURL(blob);
               const a = document.createElement('a');
               a.href = url;
-              a.download = 'speakroot-tien-do-tieng-anh.json';
+              a.download = 'teaenglish-tien-do-tieng-anh.json';
               a.click();
               URL.revokeObjectURL(url);
               showToast('Đã tải tệp sao lưu tiến độ học!', 'success');
@@ -7210,7 +7210,7 @@
       document.getElementById('btn-test-voice').addEventListener('click', (e) => {
         hasUserInteracted = true;
         PhonemeAudio.unlock();
-        VoiceEngine.speak('Banana. Schedule. Presentation. Welcome to SpeakRoot!', { rate: state.settings.speed, buttonEl: e.currentTarget });
+        VoiceEngine.speak('Banana. Schedule. Presentation. Welcome to TeaEnglish!', { rate: state.settings.speed, buttonEl: e.currentTarget });
       });
 
       // Boot
