@@ -195,6 +195,30 @@
       outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
+    .phase-pill {
+      background: var(--content);
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+      transition: all 0.16s ease;
+    }
+    .phase-pill.active {
+      background: color-mix(in srgb, var(--primary) 16%, transparent);
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+    .phase-card {
+      border: 1px solid var(--border);
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .phase-card.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 8%, var(--card));
+    }
+    .speed-slider {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen">
@@ -212,9 +236,9 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-voice-settings" type="button" class="btn-secondary focus-ring px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5" title="Cài đặt tốc độ và giọng đọc">
+        <button id="btn-voice-settings" type="button" class="btn-secondary focus-ring px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5" title="Ẩn/hiện thanh tốc độ và giọng đọc">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-          <span id="header-speed-label" class="tabular-nums">0.75x · US</span>
+          <span id="header-speed-label" class="tabular-nums">1.0x · US</span>
         </button>
         <button id="btn-open-test" type="button" class="btn-primary focus-ring px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
@@ -248,30 +272,32 @@
     </nav>
   </header>
 
-  <!-- Quick Audio Settings Bar (collapsible) -->
-  <div id="voice-settings-panel" class="hidden border-b border-[var(--border)] bg-[var(--content)]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div class="flex flex-wrap items-center gap-3">
-        <div class="flex items-center gap-2">
-          <span class="text-[var(--muted-foreground)] font-medium">Tốc độ nghe mặc định:</span>
-          <div class="flex items-center gap-1" id="speed-selector">
-            <button type="button" data-speed="0.55" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">0.55x</button>
-            <button type="button" data-speed="0.75" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">0.75x</button>
-            <button type="button" data-speed="0.9" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">0.9x</button>
-            <button type="button" data-speed="1.0" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">1.0x</button>
-          </div>
+  <!-- Global Audio Speed & Accent Bar (visible by default, applies to ALL audio) -->
+  <div id="voice-settings-panel" class="border-b border-[var(--border)] bg-[var(--content)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)] font-semibold whitespace-nowrap">Tốc độ chung:</span>
+          <button type="button" id="speed-dec-btn" class="btn-secondary focus-ring w-6 h-6 rounded-md font-bold flex items-center justify-center" aria-label="Giảm tốc độ">−</button>
+          <input id="global-speed-slider" type="range" min="0.4" max="1.5" step="0.05" value="1.0" class="speed-slider w-20 sm:w-28" aria-label="Thanh điều chỉnh tốc độ âm thanh" />
+          <button type="button" id="speed-inc-btn" class="btn-secondary focus-ring w-6 h-6 rounded-md font-bold flex items-center justify-center" aria-label="Tăng tốc độ">+</button>
+          <span id="global-speed-readout" class="font-bold text-[var(--primary)] tabular-nums min-w-[38px] text-center">1.0x</span>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-[var(--muted-foreground)] font-medium">Giọng đọc:</span>
-          <div class="flex items-center gap-1" id="accent-selector">
-            <button type="button" data-accent="en-US" class="accent-opt btn-secondary px-2 py-1 rounded-md">Mỹ (US)</button>
-            <button type="button" data-accent="en-GB" class="accent-opt btn-secondary px-2 py-1 rounded-md">Anh (UK)</button>
-          </div>
+        <div class="flex items-center gap-1" id="speed-selector">
+          <button type="button" data-speed="0.5" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">0.5x</button>
+          <button type="button" data-speed="0.75" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">0.75x</button>
+          <button type="button" data-speed="1.0" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">1.0x</button>
+          <button type="button" data-speed="1.25" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">1.25x</button>
+          <button type="button" data-speed="1.5" class="speed-opt btn-secondary px-2 py-1 rounded-md tabular-nums">1.5x</button>
+        </div>
+        <div class="flex items-center gap-1" id="accent-selector">
+          <button type="button" data-accent="en-US" class="accent-opt btn-secondary px-2 py-1 rounded-md">US</button>
+          <button type="button" data-accent="en-GB" class="accent-opt btn-secondary px-2 py-1 rounded-md">UK</button>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" id="btn-test-voice" class="btn-secondary px-2.5 py-1 rounded-md font-medium">Nghe thử giọng</button>
-        <button type="button" id="btn-close-voice-settings" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-1.5 py-1">Đóng</button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="btn-test-voice" class="btn-secondary px-2.5 py-1 rounded-md font-medium whitespace-nowrap">Nghe thử (<span data-speed-badge>1.0x</span>)</button>
+        <button type="button" id="btn-close-voice-settings" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-1.5 py-1">Ẩn</button>
       </div>
     </div>
   </div>
@@ -312,7 +338,10 @@
       const DEFAULT_STATE = {
         activeTab: 'overview',
         settings: {
-          speed: 0.75,
+          speed: 1.0,
+          userAdjustedSpeed: false,
+          autoPlayArt: true,
+          loopArt: false,
           accent: 'en-US',
           priorityOrder: ['work', 'education', 'daily']
         },
@@ -320,7 +349,7 @@
           tested: false,
           levelCode: 'A0',
           levelTitle: 'A0 · Xây lại gốc vững chắc',
-          levelSummary: 'Ưu tiên gỡ 2 nút thắt lớn nhất: nắm vị trí đặt lưỡi, luồng hơi & cách đọc tiếng Việt kèm IPA (hết giọng Việt hóa), đồng thời luyện nghe chậm 0.75x và hiểu bản chất từ vựng trong công việc và học tập.',
+          levelSummary: 'Ưu tiên gỡ 2 nút thắt lớn nhất: xem chuyển động đặt lưỡi, luồng hơi kèm âm thanh khớp bước và cách đọc tiếng Việt song song IPA, đồng thời luyện nghe nối âm ở tốc độ bạn chủ động chọn (mặc định 1.0x).',
           scores: {
             pronunciation: 28,
             listening: 25,
@@ -408,6 +437,19 @@
         return JSON.parse(JSON.stringify(obj));
       }
 
+      function clampSpeed(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return 1.0;
+        const clamped = Math.max(0.4, Math.min(1.5, n));
+        return Math.round(clamped * 20) / 20;
+      }
+
+      function formatSpeed(val) {
+        const s = clampSpeed(val);
+        const txt = s.toFixed(2).replace(/0$/, '');
+        return txt.endsWith('.') ? txt + '0x' : txt + 'x';
+      }
+
       function loadState() {
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -417,6 +459,15 @@
           merged.settings = Object.assign(deepClone(DEFAULT_STATE.settings), parsed.settings || {});
           merged.profile = Object.assign(deepClone(DEFAULT_STATE.profile), parsed.profile || {});
           merged.ui = Object.assign(deepClone(DEFAULT_STATE.ui), parsed.ui || {});
+          // Keep default speed strictly at 1.0x until user explicitly adjusts it
+          if (!(parsed.settings && parsed.settings.userAdjustedSpeed === true)) {
+            merged.settings.speed = 1.0;
+            merged.settings.userAdjustedSpeed = false;
+          } else {
+            merged.settings.speed = clampSpeed(merged.settings.speed);
+          }
+          if (typeof merged.settings.autoPlayArt !== 'boolean') merged.settings.autoPlayArt = true;
+          if (typeof merged.settings.loopArt !== 'boolean') merged.settings.loopArt = false;
           if (typeof merged.ui.vocabArtStep !== 'number') merged.ui.vocabArtStep = 0;
           if (typeof merged.ui.pronArtStep !== 'number') merged.ui.pronArtStep = 0;
           if (typeof merged.ui.showViInSpeaking !== 'boolean') merged.ui.showViInSpeaking = true;
@@ -441,22 +492,44 @@
       }
 
       // ============================================================
-      // 2. ARTICULATION SVG ENGINE (14 POSES: TONGUE, AIRFLOW, LIPS)
+      // 2. ARTICULATION SVG ENGINE (14 POSES WITH MORPH KEYFRAMES)
       // ============================================================
+      const REST_TONGUE = [118, 176, 136, 148, 168, 144, 200, 144, 222, 162, 222, 190, 118, 190];
+
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function lerpArray(a, b, t) {
+        const out = new Array(a.length);
+        for (let i = 0; i < a.length; i++) out[i] = lerp(a[i], b[i], t);
+        return out;
+      }
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+      function pointsToTonguePath(p) {
+        return `M ${p[0].toFixed(1)},${p[1].toFixed(1)} Q ${p[2].toFixed(1)},${p[3].toFixed(1)} ${p[4].toFixed(1)},${p[5].toFixed(1)} Q ${p[6].toFixed(1)},${p[7].toFixed(1)} ${p[8].toFixed(1)},${p[9].toFixed(1)} L ${p[10].toFixed(1)},${p[11].toFixed(1)} L ${p[12].toFixed(1)},${p[13].toFixed(1)} Z`;
+      }
+      function buildHeadPaths(lipShiftX, upperLipY, lowerLipY, dropJaw) {
+        const upper = `M 122,18 L 106,30 Q 94,44 74,64 Q 68,72 82,76 Q 92,78 96,90 L ${(88 + lipShiftX).toFixed(1)},${upperLipY.toFixed(1)} Q ${(76 + lipShiftX).toFixed(1)},${(upperLipY + 5).toFixed(1)} ${(90 + lipShiftX).toFixed(1)},${(upperLipY + 10).toFixed(1)}`;
+        const lower = `M ${(92 + lipShiftX).toFixed(1)},${(lowerLipY - 3).toFixed(1)} Q ${(76 + lipShiftX).toFixed(1)},${(lowerLipY + 4).toFixed(1)} ${(88 + lipShiftX).toFixed(1)},${(lowerLipY + 14).toFixed(1)} Q 96,${(168 + dropJaw * 0.5).toFixed(1)} 102,${(180 + dropJaw * 0.4).toFixed(1)} Q 134,196 178,200 L 182,228`;
+        return { upper, lower };
+      }
+
       const ARTICULATION_POSES = {
         bilabial_stop: {
           title: 'Mím 2 môi rồi bật hơi',
           lipLabel: 'Mím rồi bật',
           lipShape: 'pressed',
           voiced: false,
-          tonguePath: 'M 118,176 Q 134,148 168,144 Q 204,142 222,162 L 222,190 L 118,190 Z',
+          targetTongue: [118,176, 134,148, 168,144, 204,142, 222,162, 222,190, 118,190],
+          releaseTongue: [118,178, 136,154, 170,150, 204,148, 222,166, 222,190, 118,190],
+          jawDropStart: 0, jawDropEnd: 6, lipShiftStart: 0, lipShiftEnd: 0,
+          lipsClosedOnTarget: true, velumOpenOnTarget: false,
           tipMove: { d: 'M 86,112 L 86,128', head: '86,133 81,125 91,125' },
           airPath: 'M 226,184 Q 222,124 176,116 Q 124,116 80,120',
           airExit: { d: 'M 76,120 L 28,120', head: '21,120 31,115 31,125' },
+          burstOrigin: { x: 76, y: 120 },
           contact: { x: 86, y: 120 },
-          nasalOpen: false,
-          mouthOpen: false,
-          lipsClosed: true,
+          nasalOpen: false, mouthOpen: false, lipsClosed: true,
           defaultTip: 'Lưỡi thả lỏng nằm thấp; hai môi mím khép kín chặn hơi rồi bật nhẹ ra ngoài.',
           defaultMove: 'Hai môi mở bật nhanh theo luồng hơi, không chêm thêm tiếng "ơ/ờ".',
           defaultAir: 'Hơi dồn nhẹ sau 2 môi rồi bật ra 1 nhịp gọn qua miệng.'
@@ -466,14 +539,16 @@
           lipLabel: 'Hơi hé tự nhiên',
           lipShape: 'relaxed',
           voiced: false,
-          tonguePath: 'M 115,176 Q 112,122 121,98 Q 140,126 178,136 Q 210,144 222,164 L 222,190 L 118,190 Z',
+          targetTongue: [116,176, 110,122, 121,98, 152,130, 222,164, 222,190, 118,190],
+          releaseTongue: [118,176, 116,140, 132,138, 174,140, 222,164, 222,190, 118,190],
+          jawDropStart: 0, jawDropEnd: 4, lipShiftStart: 0, lipShiftEnd: 0,
+          lipsClosedOnTarget: false, velumOpenOnTarget: false,
           tipMove: { d: 'M 122,108 L 112,134', head: '109,140 107,130 116,134' },
           airPath: 'M 226,184 Q 214,120 170,112 Q 128,110 86,120',
           airExit: { d: 'M 80,120 L 28,120', head: '21,120 31,115 31,125' },
+          burstOrigin: { x: 80, y: 120 },
           contact: { x: 120, y: 98 },
-          nasalOpen: false,
-          mouthOpen: false,
-          lipsClosed: false,
+          nasalOpen: false, mouthOpen: false, lipsClosed: false,
           defaultTip: 'Đầu lưỡi chạm sát phần lợi gồ ngay sau răng cửa trên (chưa chạm kẽ răng).',
           defaultMove: 'Gạt bật nhanh đầu lưỡi xuống dưới để giải phóng hơi.',
           defaultAir: 'Hơi bị chặn 0.1s ở lợi trên rồi bật ra 1 tiếng "t/d" gọn.'
@@ -483,14 +558,16 @@
           lipLabel: 'Mở hé nhẹ',
           lipShape: 'relaxed',
           voiced: false,
-          tonguePath: 'M 118,176 Q 134,156 164,132 Q 192,94 206,96 Q 220,108 224,162 L 224,190 L 118,190 Z',
+          targetTongue: [118,176, 146,150, 198,94, 218,108, 224,162, 224,190, 118,190],
+          releaseTongue: [118,176, 142,154, 188,136, 214,142, 224,164, 224,190, 118,190],
+          jawDropStart: 0, jawDropEnd: 4, lipShiftStart: 0, lipShiftEnd: 0,
+          lipsClosedOnTarget: false, velumOpenOnTarget: false,
           tipMove: { d: 'M 196,108 L 196,136', head: '196,142 191,134 201,134' },
           airPath: 'M 228,184 Q 222,132 184,118 Q 130,116 84,120',
           airExit: { d: 'M 78,120 L 28,120', head: '21,120 31,115 31,125' },
+          burstOrigin: { x: 78, y: 120 },
           contact: { x: 202, y: 94 },
-          nasalOpen: false,
-          mouthOpen: false,
-          lipsClosed: false,
+          nasalOpen: false, mouthOpen: false, lipsClosed: false,
           defaultTip: 'Đầu lưỡi nằm thấp sau răng dưới; phần gốc lưỡi phía sau nâng lên chạm vòm mềm.',
           defaultMove: 'Hạ nhanh gốc lưỡi xuống để đẩy hơi bật gọn ra ngoài.',
           defaultAir: 'Chặn hơi thoáng qua ở cuống họng rồi bật ra 1 luồng hơi nhỏ gọn (không thêm "ờ").'
@@ -500,14 +577,16 @@
           lipLabel: 'Lưỡi giữa răng',
           lipShape: 'interdental',
           voiced: false,
-          tonguePath: 'M 118,176 Q 108,136 90,124 Q 104,116 142,126 Q 186,132 222,162 L 222,190 L 118,190 Z',
+          targetTongue: [118,176, 102,132, 90,122, 124,118, 222,162, 222,190, 118,190],
+          releaseTongue: [118,176, 116,136, 116,128, 152,132, 222,162, 222,190, 118,190],
+          jawDropStart: 0, jawDropEnd: 2, lipShiftStart: 0, lipShiftEnd: 0,
+          lipsClosedOnTarget: false, velumOpenOnTarget: false,
           tipMove: { d: 'M 94,125 L 122,134', head: '128,136 119,138 121,129' },
           airPath: 'M 226,184 Q 214,116 160,114 Q 112,114 82,120',
           airExit: { d: 'M 76,120 L 24,120', head: '17,120 27,115 27,125' },
+          burstOrigin: { x: 76, y: 120 },
           contact: { x: 98, y: 120 },
-          nasalOpen: false,
-          mouthOpen: false,
-          lipsClosed: false,
+          nasalOpen: false, mouthOpen: false, lipsClosed: false,
           defaultTip: 'Đầu lưỡi thè nhẹ ra giữa 2 hàm răng khoảng 2mm (răng trên chạm nhẹ lưng lưỡi).',
           defaultMove: 'Giữ lưỡi nhẹ giữa 2 răng khi thổi hơi, sau đó rút lưỡi vào trong để nối nguyên âm.',
           defaultAir: 'Luồng gió mảnh liên tục rít nhẹ qua khe giữa răng trên và đầu lưỡi.'
@@ -517,14 +596,16 @@
           lipLabel: 'Khép xì gió',
           lipShape: 'smile',
           voiced: false,
-          tonguePath: 'M 118,176 Q 116,126 122,107 Q 146,124 180,134 Q 212,144 222,164 L 222,190 L 118,190 Z',
+          targetTongue: [118,176, 115,126, 122,107, 158,128, 222,164, 222,190, 118,190],
+          releaseTongue: [118,176, 115,128, 123,110, 160,130, 222,164, 222,190, 118,190],
+          jawDropStart: 0, jawDropEnd: 0, lipShiftStart: 0, lipShiftEnd: 0,
+          lipsClosedOnTarget: false, velumOpenOnTarget: false,
           tipMove: { d: 'M 122,116 L 114,116', head: '108,116 116,112 116,120' },
           airPath: 'M 226,184 Q 212,114 166,104 Q 124,104 82,119',
           airExit: { d: 'M 76,119 L 22,119', head: '15,119 25,114 25,124' },
+          burstOrigin: { x: 76, y: 119 },
           contact: { x: 118, y: 105 },
-          nasalOpen: false,
-          mouthOpen: false,
-          lipsClosed: false,
+          nasalOpen: false, mouthOpen: false, lipsClosed: false,
           defaultTip: 'Hai hàm răng gần khép; đầu lưỡi nâng sát lợi trên (để chừa khe hẹp 1mm, KHÔNG bịt kín).',
           defaultMove: 'Giữ yên đầu lưỡi sát lợi trên để đẩy gió ổn định như tiếng rắn xì.',
           defaultAir: 'Tia gió mảnh, sắc, thổi thẳng qua khe giữa răng cửa trên và dưới.'
@@ -534,15 +615,16 @@
           lipLabel: 'Chu tròn môi',
           lipShape: 'round',
           voiced: false,
-          tonguePath: 'M 118,176 Q 120,132 138,108 Q 160,104 186,124 Q 214,142 222,164 L 222,190 L 118,190 Z',
+          targetTongue: [118,176, 120,126, 142,104, 182,126, 222,164, 222,190, 118,190],
+          releaseTongue: [118,176, 124,132, 146,113, 184,132, 222,164, 222,190, 118,190],
+          jawDropStart: 0, jawDropEnd: 2, lipShiftStart: -11, lipShiftEnd: -9,
+          lipsClosedOnTarget: false, velumOpenOnTarget: false,
           tipMove: { d: 'M 136,118 L 136,103', head: '136,97 131,105 141,105' },
           airPath: 'M 226,184 Q 212,116 174,100 Q 124,102 74,120',
           airExit: { d: 'M 70,120 L 22,120', head: '15,120 25,115 25,125' },
+          burstOrigin: { x: 70, y: 120 },
           contact: { x: 142, y: 101 },
-          nasalOpen: false,
-          mouthOpen: false,
-          lipsClosed: false,
-          lipRound: true,
+          nasalOpen: false, mouthOpen: false, lipsClosed: false, lipRound: true,
           defaultTip: 'Chu tròn 2 môi ra trước như lúc ra hiệu im lặng; mặt trước lưỡi nâng gần sau lợi trên.',
           defaultMove: 'Với /ʃ/ giữ nguyên thổi dài; với /tʃ/ & /dʒ/ chạm nhẹ lợi trên rồi bật nhanh.',
           defaultAir: 'Luồng hơi dày, ấm và rộng hơn âm /s/.'
@@ -552,15 +634,16 @@
           lipLabel: 'Cong cuộn lên',
           lipShape: 'round',
           voiced: true,
-          tonguePath: 'M 118,176 Q 126,144 146,120 Q 158,108 164,122 Q 190,136 222,162 L 222,190 L 118,190 Z',
+          targetTongue: [118,176, 128,136, 148,110, 182,130, 222,162, 222,190, 118,190],
+          releaseTongue: [118,176, 138,138, 164,112, 192,134, 222,162, 222,190, 118,190],
+          jawDropStart: 0, jawDropEnd: 2, lipShiftStart: -9, lipShiftEnd: -6,
+          lipsClosedOnTarget: false, velumOpenOnTarget: false,
           tipMove: { d: 'M 130,130 Q 146,114 160,118', head: '165,121 156,122 159,113' },
           airPath: 'M 226,184 Q 210,116 170,98 Q 126,98 76,120',
           airExit: { d: 'M 70,120 L 24,120', head: '17,120 27,115 27,125' },
+          burstOrigin: { x: 70, y: 120 },
           contact: null,
-          nasalOpen: false,
-          mouthOpen: false,
-          lipsClosed: false,
-          lipRound: true,
+          nasalOpen: false, mouthOpen: false, lipsClosed: false, lipRound: true,
           defaultTip: 'Đầu lưỡi cong nhẹ cuộn ngược vào trong khoang miệng — TUYỆT ĐỐI không chạm vòm miệng.',
           defaultMove: 'Giữ lưỡi cuộn lơ lửng rồi lướt thẳng vào nguyên âm tiếp theo.',
           defaultAir: 'Hơi rung êm từ cổ họng đi qua khoang miệng phía trên mặt lưỡi.'
@@ -570,14 +653,16 @@
           lipLabel: 'Hơi hé tự nhiên',
           lipShape: 'relaxed',
           voiced: true,
-          tonguePath: 'M 118,176 Q 114,124 120,98 Q 134,128 168,144 Q 204,152 222,166 L 222,190 L 118,190 Z',
+          targetTongue: [118,176, 114,124, 120,98, 156,140, 222,166, 222,190, 118,190],
+          releaseTongue: [118,176, 116,136, 124,112, 164,146, 222,166, 222,190, 118,190],
+          jawDropStart: 0, jawDropEnd: 3, lipShiftStart: 0, lipShiftEnd: 0,
+          lipsClosedOnTarget: false, velumOpenOnTarget: false,
           tipMove: { d: 'M 122,126 L 122,106', head: '122,100 117,108 127,108' },
           airPath: 'M 226,184 Q 214,122 174,116 Q 138,120 82,126',
           airExit: { d: 'M 76,126 L 26,126', head: '19,126 29,121 29,131' },
+          burstOrigin: { x: 76, y: 126 },
           contact: { x: 120, y: 98 },
-          nasalOpen: false,
-          mouthOpen: false,
-          lipsClosed: false,
+          nasalOpen: false, mouthOpen: false, lipsClosed: false,
           defaultTip: 'Đầu lưỡi áp chặt vào mặt sau răng trên/lợi trên; hai bên thành lưỡi hạ xuống thoáng.',
           defaultMove: 'Chạm rõ đầu lưỡi lên lợi trên; nếu ở cuối từ thì giữ nguyên đầu lưỡi trên lợi 0.2s.',
           defaultAir: 'Luồng hơi rung thoát êm qua hai bên rìa lưỡi ra ngoài.'
@@ -587,14 +672,16 @@
           lipLabel: 'Hơi qua mũi',
           lipShape: 'relaxed',
           voiced: true,
-          tonguePath: 'M 118,176 Q 112,124 122,99 Q 146,126 178,136 Q 212,144 222,164 L 222,190 L 118,190 Z',
+          targetTongue: [118,176, 112,124, 121,99, 156,130, 222,164, 222,190, 118,190],
+          releaseTongue: [118,176, 112,126, 122,102, 158,134, 222,164, 222,190, 118,190],
+          jawDropStart: 0, jawDropEnd: 0, lipShiftStart: 0, lipShiftEnd: 0,
+          lipsClosedOnTarget: false, velumOpenOnTarget: true,
           tipMove: { d: 'M 124,126 L 124,108', head: '124,102 119,110 129,110' },
           airPath: 'M 228,184 Q 240,126 232,82 Q 204,58 148,58 Q 108,60 88,70',
           airExit: { d: 'M 78,70 L 32,76', head: '25,77 34,71 35,81' },
+          burstOrigin: { x: 76, y: 71 },
           contact: { x: 121, y: 99 },
-          nasalOpen: true,
-          mouthOpen: false,
-          lipsClosed: false,
+          nasalOpen: true, mouthOpen: false, lipsClosed: false,
           defaultTip: 'Đầu lưỡi chặn kín ở lợi trên (với /n/), môi mím (với /m/), hoặc gốc lưỡi chạm vòm mềm (với /ŋ/).',
           defaultMove: 'Vòm mềm phía sau hạ mở lối thông lên khoang mũi trong khi đường miệng đóng.',
           defaultAir: 'Toàn bộ hơi RUNG đi vòng lên khoang mũi và thoát nhẹ qua mũi (đặt tay lên mũi thấy rung!).'
@@ -604,14 +691,16 @@
           lipLabel: 'Răng chạm môi',
           lipShape: 'labiodental',
           voiced: false,
-          tonguePath: 'M 118,176 Q 138,148 172,142 Q 206,142 222,162 L 222,190 L 118,190 Z',
+          targetTongue: [118,176, 136,148, 170,142, 204,142, 222,162, 222,190, 118,190],
+          releaseTongue: [118,176, 136,152, 170,146, 204,146, 222,164, 222,190, 118,190],
+          jawDropStart: 0, jawDropEnd: 2, lipShiftStart: 4, lipShiftEnd: 2,
+          lipsClosedOnTarget: false, velumOpenOnTarget: false,
           tipMove: { d: 'M 90,144 L 96,124', head: '98,118 91,125 101,128' },
           airPath: 'M 226,184 Q 214,126 172,120 Q 124,118 82,120',
           airExit: { d: 'M 76,120 L 24,120', head: '17,120 27,115 27,125' },
+          burstOrigin: { x: 76, y: 120 },
           contact: { x: 98, y: 121 },
-          nasalOpen: false,
-          mouthOpen: false,
-          lipsClosed: false,
+          nasalOpen: false, mouthOpen: false, lipsClosed: false,
           defaultTip: 'Lưỡi nghỉ thấp thoải mái; cạnh răng cửa trên đặt nhẹ lên mép trong môi dưới.',
           defaultMove: 'Môi dưới khẽ kéo vào chạm răng trên, giữ nhẹ suốt lúc đẩy hơi qua khe.',
           defaultAir: 'Hơi xì qua khe răng trên – môi dưới (/f/ chỉ gió, /v/ rung nhẹ cổ họng).'
@@ -621,14 +710,16 @@
           lipLabel: 'Mỉm nhẹ dài',
           lipShape: 'smile',
           voiced: true,
-          tonguePath: 'M 118,176 Q 124,118 150,104 Q 178,108 202,138 Q 218,154 222,168 L 222,190 L 118,190 Z',
+          targetTongue: [118,176, 124,118, 150,104, 190,126, 222,168, 222,190, 118,190],
+          releaseTongue: [118,176, 122,112, 148,99, 188,120, 222,166, 222,190, 118,190],
+          jawDropStart: 0, jawDropEnd: 0, lipShiftStart: 0, lipShiftEnd: 0,
+          lipsClosedOnTarget: false, velumOpenOnTarget: false,
           tipMove: { d: 'M 150,126 L 150,108', head: '150,102 145,110 155,110' },
           airPath: 'M 226,184 Q 212,110 166,94 Q 122,98 80,118',
           airExit: { d: 'M 74,118 L 24,118', head: '17,118 27,113 27,123' },
+          burstOrigin: { x: 74, y: 118 },
           contact: null,
-          nasalOpen: false,
-          mouthOpen: false,
-          lipsClosed: false,
+          nasalOpen: false, mouthOpen: false, lipsClosed: false,
           defaultTip: 'Phần trước của lưỡi nâng cao gần vòm miệng cứng (không chạm); đầu lưỡi gần răng dưới.',
           defaultMove: 'Khóe miệng kéo ngang nhẹ như đang mỉm cười, giữ hơi dài gấp đôi âm "i" ngắn.',
           defaultAir: 'Hơi rung êm từ thanh quản thoát rộng qua khe trên mặt lưỡi.'
@@ -638,14 +729,16 @@
           lipLabel: 'Mở rộng (e-a)',
           lipShape: 'open',
           voiced: true,
-          tonguePath: 'M 118,184 Q 138,162 168,160 Q 198,162 222,172 L 222,194 L 118,194 Z',
+          targetTongue: [118,184, 138,162, 168,160, 198,162, 222,172, 222,194, 118,194],
+          releaseTongue: [118,188, 140,170, 170,168, 200,170, 222,178, 222,194, 118,194],
+          jawDropStart: 2, jawDropEnd: 13, lipShiftStart: 0, lipShiftEnd: 0,
+          lipsClosedOnTarget: false, velumOpenOnTarget: false,
           tipMove: { d: 'M 154,142 L 154,166', head: '154,172 149,164 159,164' },
           airPath: 'M 226,184 Q 212,126 168,118 Q 116,120 76,130',
           airExit: { d: 'M 70,130 L 22,130', head: '15,130 25,125 25,135' },
+          burstOrigin: { x: 70, y: 130 },
           contact: null,
-          nasalOpen: false,
-          mouthOpen: true,
-          lipsClosed: false,
+          nasalOpen: false, mouthOpen: true, lipsClosed: false,
           defaultTip: 'Hạ cằm xuống mở rộng miệng (nhét vừa gần 2 ngón tay); lưỡi nằm thấp phía trước.',
           defaultMove: 'Đẩy nhẹ khóe miệng sang hai bên giống chữ "e" rồi mở hàm như chữ "a".',
           defaultAir: 'Luồng hơi mở, vang, rung rõ dây thanh quản.'
@@ -655,14 +748,16 @@
           lipLabel: 'Thả lỏng giữa',
           lipShape: 'relaxed',
           voiced: true,
-          tonguePath: 'M 118,176 Q 136,146 168,140 Q 198,142 222,162 L 222,190 L 118,190 Z',
+          targetTongue: [118,176, 136,146, 168,140, 198,142, 222,162, 222,190, 118,190],
+          releaseTongue: [118,176, 136,142, 168,136, 198,140, 222,162, 222,190, 118,190],
+          jawDropStart: 0, jawDropEnd: 2, lipShiftStart: 0, lipShiftEnd: 0,
+          lipsClosedOnTarget: false, velumOpenOnTarget: false,
           tipMove: { d: 'M 168,146 L 168,135', head: '168,129 163,137 173,137' },
           airPath: 'M 226,184 Q 212,124 170,118 Q 124,118 82,122',
           airExit: { d: 'M 76,122 L 32,122', head: '25,122 35,117 35,127' },
+          burstOrigin: { x: 76, y: 122 },
           contact: null,
-          nasalOpen: false,
-          mouthOpen: false,
-          lipsClosed: false,
+          nasalOpen: false, mouthOpen: false, lipsClosed: false,
           defaultTip: 'Môi, hàm và lưỡi thả lỏng hoàn toàn ở vị trí nghỉ giữa khoang miệng.',
           defaultMove: 'Gần như KHÔNG cần gồng cơ miệng — chỉ mở khẽ 0.1 giây rồi lướt qua âm mạnh.',
           defaultAir: 'Hơi nhỏ, thấp giọng và rất ngắn (như tiếng "ờ" cực nhẹ).'
@@ -672,15 +767,16 @@
           lipLabel: 'Chu tròn môi',
           lipShape: 'round',
           voiced: true,
-          tonguePath: 'M 120,176 Q 144,152 178,124 Q 204,112 222,158 L 222,190 L 120,190 Z',
+          targetTongue: [120,176, 146,148, 184,118, 208,122, 222,158, 222,190, 120,190],
+          releaseTongue: [120,176, 144,142, 182,110, 206,118, 222,158, 222,190, 120,190],
+          jawDropStart: 0, jawDropEnd: 2, lipShiftStart: -11, lipShiftEnd: -6,
+          lipsClosedOnTarget: false, velumOpenOnTarget: false,
           tipMove: { d: 'M 186,142 L 186,120', head: '186,114 181,122 191,122' },
           airPath: 'M 226,184 Q 214,118 176,104 Q 124,108 72,120',
           airExit: { d: 'M 68,120 L 22,120', head: '15,120 25,115 25,125' },
+          burstOrigin: { x: 68, y: 120 },
           contact: null,
-          nasalOpen: false,
-          mouthOpen: false,
-          lipsClosed: false,
-          lipRound: true,
+          nasalOpen: false, mouthOpen: false, lipsClosed: false, lipRound: true,
           defaultTip: 'Môi chu tròn nhỏ ra phía trước; phần sau của lưỡi nâng lên gần vòm mềm.',
           defaultMove: 'Với /w/ bung môi nhanh vào nguyên âm; với /uː, ɔː/ giữ môi tròn ổn định.',
           defaultAir: 'Hơi rung êm từ cổ họng thoát gọn qua vòng tròn nhỏ giữa hai môi.'
@@ -688,7 +784,6 @@
       };
 
       function renderLipShapeSvg(shape) {
-        // Rendered inside box x=268, y=10, w=122, h=82 (center cx=329, cy=48)
         if (shape === 'round') {
           return `
             <ellipse cx="329" cy="48" rx="18" ry="15" fill="var(--chart-3)" fill-opacity="0.22" stroke="var(--foreground)" stroke-width="2" />
@@ -735,22 +830,25 @@
         `;
       }
 
-      function renderArticulationSvg(poseKey, stepData) {
+      function renderArticulationSvg(poseKey, stepData, widgetId) {
         const pose = ARTICULATION_POSES[poseKey] || ARTICULATION_POSES.schwa_relaxed;
         const isVoiced = (stepData && typeof stepData.voiced === 'boolean') ? stepData.voiced : pose.voiced;
         const soundLabel = (stepData && stepData.sound) ? stepData.sound : '';
-        const dropJaw = pose.mouthOpen ? 10 : 0;
+        const dropJaw = pose.mouthOpen ? (pose.jawDropEnd || 10) : (pose.jawDropStart || 0);
         const velumEnd = pose.nasalOpen ? '218,120' : '226,96';
-        const lipShiftX = pose.lipRound ? -10 : 0;
+        const lipShiftX = typeof pose.lipShiftStart === 'number' ? pose.lipShiftStart : (pose.lipRound ? -10 : 0);
         const upperLipY = pose.lipsClosed ? 117 : 107;
         const lowerLipY = pose.lipsClosed ? 123 : (134 + dropJaw);
-        const ariaText = `Minh họa vị trí đặt lưỡi, di chuyển lưỡi và luồng hơi cho âm ${soundLabel}: ${pose.title}`;
+        const headPaths = buildHeadPaths(lipShiftX, upperLipY, lowerLipY, dropJaw);
+        const burst = pose.burstOrigin || { x: 76, y: 120 };
+        const ariaText = `Minh họa chuyển động đặt lưỡi, di chuyển lưỡi và luồng hơi cho âm ${soundLabel}: ${pose.title}`;
+        const svgIdAttr = widgetId ? ` data-art-svg="${escapeHtml(widgetId)}"` : '';
 
         return `
-          <svg viewBox="0 0 400 245" class="w-full h-auto block" role="img" aria-label="${escapeHtml(ariaText)}">
+          <svg viewBox="0 0 400 245" class="w-full h-auto block" role="img" aria-label="${escapeHtml(ariaText)}"${svgIdAttr}>
             <!-- Outer head / face cross-section silhouette (facing left) -->
-            <path d="M 122,18 L 106,30 Q 94,44 74,64 Q 68,72 82,76 Q 92,78 96,90 L ${88 + lipShiftX},${upperLipY} Q ${76 + lipShiftX},${upperLipY + 5} ${90 + lipShiftX},${upperLipY + 10}" fill="none" stroke="var(--foreground)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M ${92 + lipShiftX},${lowerLipY - 3} Q ${76 + lipShiftX},${lowerLipY + 4} ${88 + lipShiftX},${lowerLipY + 14} Q 96,${168 + dropJaw * 0.5} 102,${180 + dropJaw * 0.4} Q 134,196 178,200 L 182,228" fill="none" stroke="var(--foreground)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path data-art-el="upper-lip" d="${headPaths.upper}" fill="none" stroke="var(--foreground)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path data-art-el="lower-lip" d="${headPaths.lower}" fill="none" stroke="var(--foreground)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
             <!-- Back skull & throat wall -->
             <path d="M 122,18 Q 204,12 248,68 L 248,228" fill="none" stroke="var(--muted-foreground)" stroke-width="1.8" stroke-dasharray="4 3" />
 
@@ -759,29 +857,44 @@
             <path d="M 100,104 Q 136,80 198,84 L 244,86 L 244,200 L 180,198 L 116,188 L 100,${144 + dropJaw} Z" fill="var(--content)" fill-opacity="0.6" />
 
             <!-- Hard palate & Alveolar ridge & Soft palate (velum) -->
-            <path d="M 105,103 Q 112,92 126,90 Q 160,82 198,86 Q 214,88 ${velumEnd}" fill="none" stroke="var(--foreground)" stroke-width="2.6" stroke-linecap="round" />
+            <path data-art-el="velum" d="M 105,103 Q 112,92 126,90 Q 160,82 198,86 Q 214,88 ${velumEnd}" fill="none" stroke="var(--foreground)" stroke-width="2.6" stroke-linecap="round" />
 
             <!-- Upper & lower teeth -->
             <rect x="98" y="102" width="9" height="15" rx="2" fill="var(--card)" stroke="var(--foreground)" stroke-width="1.4" />
-            <rect x="99" y="${129 + dropJaw}" width="9" height="15" rx="2" fill="var(--card)" stroke="var(--foreground)" stroke-width="1.4" />
+            <rect data-art-el="lower-teeth" x="99" y="${129 + dropJaw}" width="9" height="15" rx="2" fill="var(--card)" stroke="var(--foreground)" stroke-width="1.4" />
 
-            <!-- Tongue body -->
-            <path d="${pose.tonguePath}" fill="var(--chart-3)" fill-opacity="0.28" stroke="var(--chart-3)" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- Morphable Tongue body -->
+            <path data-art-el="tongue" d="${pointsToTonguePath(pose.targetTongue)}" fill="var(--chart-3)" fill-opacity="0.3" stroke="var(--chart-3)" stroke-width="2.3" stroke-linejoin="round" />
 
-            <!-- Contact highlight dot (where tongue/lips touch) -->
+            <!-- Contact highlight dot & animated pulse -->
             ${pose.contact ? `
-              <circle cx="${pose.contact.x}" cy="${pose.contact.y}" r="5.5" fill="var(--primary)" fill-opacity="0.25" stroke="var(--primary)" stroke-width="2" />
+              <circle data-art-el="contact-pulse" cx="${pose.contact.x}" cy="${pose.contact.y}" r="5.5" fill="none" stroke="var(--primary)" stroke-width="2" opacity="0.25" />
+              <circle cx="${pose.contact.x}" cy="${pose.contact.y}" r="5.2" fill="var(--primary)" fill-opacity="0.25" stroke="var(--primary)" stroke-width="1.8" />
               <circle cx="${pose.contact.x}" cy="${pose.contact.y}" r="2.2" fill="var(--primary)" />
             ` : ''}
 
-            <!-- Airflow path (blue dashed + solid exit arrow) -->
-            <path d="${pose.airPath}" fill="none" stroke="var(--chart-2)" stroke-width="2.4" stroke-dasharray="6 4" stroke-linecap="round" />
-            <path d="${pose.airExit.d}" fill="none" stroke="var(--chart-2)" stroke-width="2.6" stroke-linecap="round" />
-            <polygon points="${pose.airExit.head}" fill="var(--chart-2)" />
+            <!-- Airflow path (animated glow + 3 moving particles + exit burst) -->
+            <path data-art-el="air-path" d="${pose.airPath}" fill="none" stroke="var(--chart-2)" stroke-width="2.4" stroke-dasharray="6 4" stroke-linecap="round" opacity="0.65" />
+            <g data-art-el="air-exit" opacity="0.8">
+              <path d="${pose.airExit.d}" fill="none" stroke="var(--chart-2)" stroke-width="2.6" stroke-linecap="round" />
+              <polygon points="${pose.airExit.head}" fill="var(--chart-2)" />
+            </g>
+            <circle data-art-el="air-dot" cx="0" cy="0" r="3.4" fill="var(--chart-2)" opacity="0" />
+            <circle data-art-el="air-dot" cx="0" cy="0" r="3.1" fill="var(--chart-2)" opacity="0" />
+            <circle data-art-el="air-dot" cx="0" cy="0" r="2.8" fill="var(--chart-2)" opacity="0" />
+            <circle data-art-el="burst-ring" cx="${burst.x}" cy="${burst.y}" r="5" fill="none" stroke="var(--chart-2)" stroke-width="2" opacity="0" />
 
             <!-- Tongue movement direction arrow -->
-            <path d="${pose.tipMove.d}" fill="none" stroke="var(--warning)" stroke-width="2.5" stroke-linecap="round" />
-            <polygon points="${pose.tipMove.head}" fill="var(--warning)" />
+            <g data-art-el="move-arrow" opacity="0.78">
+              <path d="${pose.tipMove.d}" fill="none" stroke="var(--warning)" stroke-width="2.6" stroke-linecap="round" />
+              <polygon points="${pose.tipMove.head}" fill="var(--warning)" />
+            </g>
+
+            <!-- Throat vocal cord vibration waves -->
+            <g data-art-el="throat-wave" opacity="0">
+              <path d="M 206,204 Q 214,209 206,214 Q 214,219 206,224" fill="none" stroke="var(--success)" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M 218,202 Q 227,209 218,216 Q 227,223 218,226" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round" />
+            </g>
 
             <!-- Clear anatomy labels (all font-size >= 12) -->
             <text x="166" y="34" font-size="12" font-weight="600" text-anchor="middle" fill="var(--muted-foreground)">Khoang mũi</text>
@@ -794,7 +907,7 @@
             <!-- Right Panel: Front-view Lip Shape Inset -->
             <rect x="268" y="10" width="122" height="82" rx="10" fill="var(--content)" stroke="var(--border)" stroke-width="1.3" />
             <text x="329" y="26" font-size="12" font-weight="700" text-anchor="middle" fill="var(--foreground)">Dáng môi</text>
-            ${renderLipShapeSvg(pose.lipShape)}
+            <g data-art-el="lip-inset">${renderLipShapeSvg(pose.lipShape)}</g>
             <text x="329" y="83" font-size="12" font-weight="600" text-anchor="middle" fill="var(--muted-foreground)">${escapeHtml(pose.lipLabel)}</text>
 
             <!-- Right Panel: Legend -->
@@ -2625,7 +2738,7 @@
             level: 'Từ tra nhanh',
             ipa: hint.ipa,
             viSound: hint.viSound,
-            viSoundNote: 'Quy ước: phần IN HOA đọc cao & rõ hơn, phần chữ thường lướt nhẹ, chữ trong ngoặc ( ) bật/xì hơi nhỏ ở cuối từ. Hãy bấm "Nghe siêu chậm 0.55x" để đối chiếu tai!',
+            viSoundNote: 'Quy ước: phần IN HOA đọc cao & rõ hơn, phần chữ thường lướt nhẹ, chữ trong ngoặc ( ) bật/xì hơi nhỏ ở cuối từ. Hãy bấm "Nghe mẫu" (có thể chỉnh tốc độ ở thanh âm thanh phía trên) để đối chiếu tai!',
             syllables: [{ en: firstToken, vi: hint.viSound, stressed: true }],
             artSteps: poses.slice(0, 3).map((pk, i) => buildStepFromPose(pk, i)),
             meaning: {
@@ -2699,7 +2812,7 @@
         if (w.includes('th')) autoTips.push('Có cụm "th": nhớ thè nhẹ đầu lưỡi giữa 2 răng.');
         if (w.includes('ph')) autoTips.push('Có cụm "ph": đọc giống /f/ (răng trên chạm môi dưới).');
         if (/(k|t|d|s|p|ck|ce)$/.test(w)) autoTips.push('Chú ý bật/xì rõ âm cuối trong ngoặc ( ).');
-        if (!autoTips.length) autoTips.push('Bấm nghe chậm 0.55x rồi đọc đuổi theo 3 lần để bắt đúng trọng âm.');
+        if (!autoTips.length) autoTips.push('Bấm nghe mẫu (có thể giảm tốc độ ở thanh âm thanh phía trên) rồi đọc đuổi theo 3 lần để bắt đúng trọng âm.');
 
         return {
           word: w,
@@ -2707,7 +2820,7 @@
           level: 'Tự phân tích',
           ipa: '(Xem nghe mẫu)',
           viSound: viSound,
-          viSoundNote: `Gợi ý tách âm tự động — hãy bấm "Nghe siêu chậm 0.55x" để đối chiếu tai thật. ${autoTips.join(' ')}`,
+          viSoundNote: `Gợi ý tách âm tự động — hãy bấm "Nghe mẫu" (tự chỉnh tốc độ nếu cần) để đối chiếu tai thật. ${autoTips.join(' ')}`,
           syllables: [{ en: w, vi: viSound, stressed: true }],
           artSteps: detectedPoses.map((pk, i) => buildStepFromPose(pk, i)),
           meaning: {
@@ -2986,8 +3099,16 @@
       ];
 
       // ============================================================
-      // 6. VOICE ENGINE + ARTICULATION SEQUENCE TIMER
+      // 6. VOICE ENGINE + PHONEME AUDIO SYNTH + 60FPS ARTICULATION PLAYER
       // ============================================================
+      let hasUserInteracted = false;
+      function markUserInteracted() {
+        hasUserInteracted = true;
+        PhonemeAudio.unlock();
+      }
+      document.addEventListener('pointerdown', markUserInteracted, { once: true, passive: true });
+      document.addEventListener('keydown', markUserInteracted, { once: true, passive: true });
+
       const VoiceEngine = {
         voices: [],
         init() {
@@ -3012,17 +3133,21 @@
           }
         },
         speak(text, opts = {}) {
+          if (!opts.fromArticulation && typeof ArticulationPlayer !== 'undefined' && ArticulationPlayer.active) {
+            ArticulationPlayer.stop(false);
+          }
           if (!('speechSynthesis' in window)) {
             showToast('Trình duyệt hiện tại chưa hỗ trợ phát âm thanh tự động (Web Speech API).', 'warning');
+            if (typeof opts.onEnd === 'function') opts.onEnd();
             return;
           }
           try {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(text);
             const accent = opts.accent || state.settings.accent || 'en-US';
-            const rate = typeof opts.rate === 'number' ? opts.rate : (state.settings.speed || 0.75);
+            const rate = clampSpeed(typeof opts.rate === 'number' ? opts.rate : state.settings.speed);
             utter.lang = accent;
-            utter.rate = Math.max(0.5, Math.min(1.4, rate));
+            utter.rate = rate;
             utter.pitch = 1.0;
             const v = this.pickVoice(accent);
             if (v) utter.voice = v;
@@ -3034,10 +3159,14 @@
               btn.setAttribute('data-speaking', 'true');
               btn.innerHTML = '<span class="inline-flex items-center gap-0.5 mr-1"><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span></span> Đang đọc...';
             }
+            let finished = false;
             const restore = () => {
+              if (finished) return;
+              finished = true;
               if (btn && btn.getAttribute('data-speaking') === 'true') {
                 btn.removeAttribute('data-speaking');
                 btn.innerHTML = originalHtml;
+                btn.querySelectorAll('[data-speed-badge]').forEach(el => { el.textContent = formatSpeed(state.settings.speed); });
               }
               if (typeof opts.onEnd === 'function') opts.onEnd();
             };
@@ -3046,45 +3175,460 @@
             window.speechSynthesis.speak(utter);
           } catch (e) {
             showToast('Không thể phát âm lúc này. Hãy thử bấm lại.', 'warning');
+            if (typeof opts.onEnd === 'function') opts.onEnd();
           }
         }
       };
       VoiceEngine.init();
 
-      let artSequenceTimer = null;
-      function stopArtSequence() {
-        if (artSequenceTimer) {
-          clearInterval(artSequenceTimer);
-          artSequenceTimer = null;
-        }
-      }
-
-      function playArtSequence(totalSteps, scopeKey, wordToRead) {
-        stopArtSequence();
-        if (totalSteps <= 0) return;
-        let idx = 0;
-        if (scopeKey === 'vocab') state.ui.vocabArtStep = 0;
-        else state.ui.pronArtStep = 0;
-        renderMain();
-
-        artSequenceTimer = setInterval(() => {
-          idx++;
-          if (idx >= totalSteps) {
-            stopArtSequence();
-            VoiceEngine.speak(wordToRead, { rate: 0.65 });
-            return;
+      const PhonemeAudio = {
+        ctx: null,
+        noiseBuffer: null,
+        activeStops: [],
+        ensureCtx() {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!this.ctx) {
+            try { this.ctx = new AC(); } catch (e) { return null; }
           }
-          if (scopeKey === 'vocab') state.ui.vocabArtStep = idx;
-          else state.ui.pronArtStep = idx;
-          renderMain();
-        }, 1400);
+          if (!this.noiseBuffer && this.ctx) {
+            const sr = this.ctx.sampleRate;
+            const buf = this.ctx.createBuffer(1, sr, sr);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < sr; i++) data[i] = Math.random() * 2 - 1;
+            this.noiseBuffer = buf;
+          }
+          return this.ctx;
+        },
+        unlock() {
+          const ctx = this.ensureCtx();
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+        },
+        isBlocked() {
+          const ctx = this.ensureCtx();
+          return !ctx || ctx.state === 'suspended';
+        },
+        stop() {
+          while (this.activeStops.length) {
+            const fn = this.activeStops.pop();
+            try { fn(); } catch (e) {}
+          }
+        },
+        playToneFormants(ctx, now, dur, f1, f2, gainPeak, opts = {}) {
+          const master = ctx.createGain();
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.linearRampToValueAtTime(gainPeak, now + 0.04);
+          master.gain.setValueAtTime(gainPeak * 0.9, now + Math.max(0.06, dur - 0.08));
+          master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          master.connect(ctx.destination);
+
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(opts.pitchStart || 140, now);
+          if (opts.pitchEnd) osc.frequency.exponentialRampToValueAtTime(opts.pitchEnd, now + dur);
+
+          const bp1 = ctx.createBiquadFilter();
+          bp1.type = 'bandpass';
+          bp1.frequency.setValueAtTime(f1, now);
+          bp1.Q.setValueAtTime(5.5, now);
+          if (opts.f1End) bp1.frequency.exponentialRampToValueAtTime(opts.f1End, now + dur);
+
+          const bp2 = ctx.createBiquadFilter();
+          bp2.type = 'bandpass';
+          bp2.frequency.setValueAtTime(f2, now);
+          bp2.Q.setValueAtTime(6.0, now);
+          if (opts.f2End) bp2.frequency.exponentialRampToValueAtTime(opts.f2End, now + dur);
+
+          const g1 = ctx.createGain(); g1.gain.value = 0.72;
+          const g2 = ctx.createGain(); g2.gain.value = 0.34;
+          osc.connect(bp1); bp1.connect(g1); g1.connect(master);
+          osc.connect(bp2); bp2.connect(g2); g2.connect(master);
+          osc.start(now);
+          osc.stop(now + dur + 0.03);
+          this.activeStops.push(() => { osc.stop(); master.disconnect(); });
+        },
+        playNoise(ctx, now, startOffset, dur, freq, q, gainPeak, voiced) {
+          if (!this.noiseBuffer) return;
+          const t0 = now + startOffset;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          src.loop = true;
+
+          const flt = ctx.createBiquadFilter();
+          flt.type = 'bandpass';
+          flt.frequency.setValueAtTime(freq, t0);
+          flt.Q.setValueAtTime(q, t0);
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(gainPeak, t0 + Math.min(0.035, dur * 0.25));
+          g.gain.setValueAtTime(gainPeak * 0.85, t0 + Math.max(0.04, dur - 0.06));
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+          src.connect(flt); flt.connect(g); g.connect(ctx.destination);
+          src.start(t0);
+          src.stop(t0 + dur + 0.03);
+          this.activeStops.push(() => { src.stop(); g.disconnect(); });
+
+          if (voiced) {
+            const osc = ctx.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(132, t0);
+            const vg = ctx.createGain();
+            vg.gain.setValueAtTime(0.0001, t0);
+            vg.gain.linearRampToValueAtTime(gainPeak * 0.6, t0 + 0.03);
+            vg.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(vg); vg.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.03);
+            this.activeStops.push(() => { osc.stop(); vg.disconnect(); });
+          }
+        },
+        playPose(poseKey, voiced, speed) {
+          const ctx = this.ensureCtx();
+          if (!ctx) return false;
+          if (ctx.state === 'suspended') {
+            if (!hasUserInteracted) return false;
+            ctx.resume().then(() => {
+              if (ctx.state === 'running') this._schedulePose(ctx, poseKey, voiced, speed);
+            }).catch(() => {});
+            return true;
+          }
+          return this._schedulePose(ctx, poseKey, voiced, speed);
+        },
+        _schedulePose(ctx, poseKey, voiced, speed) {
+          this.stop();
+          const s = clampSpeed(speed || state.settings.speed || 1.0);
+          const scale = 1 / s;
+          const now = ctx.currentTime + 0.01;
+          const shortDur = Math.max(0.11, Math.min(0.32, 0.16 * scale));
+          const fricDur = Math.max(0.24, Math.min(0.85, 0.44 * scale));
+          const vowelDur = Math.max(0.26, Math.min(0.9, 0.48 * scale));
+
+          try {
+            if (poseKey === 'alveolar_fric') {
+              this.playNoise(ctx, now, 0, fricDur, 5800, 2.2, 0.14, voiced);
+            } else if (poseKey === 'postalveolar_fric') {
+              this.playNoise(ctx, now, 0, fricDur, 2400, 1.8, 0.16, voiced);
+            } else if (poseKey === 'interdental_fric') {
+              this.playNoise(ctx, now, 0, fricDur, 3800, 1.3, 0.11, voiced);
+            } else if (poseKey === 'labiodental_f') {
+              this.playNoise(ctx, now, 0, fricDur, 3000, 1.6, 0.11, voiced);
+            } else if (poseKey === 'velar_stop') {
+              this.playNoise(ctx, now, 0.06, shortDur, 1500, 2.4, 0.2, voiced);
+            } else if (poseKey === 'alveolar_stop') {
+              this.playNoise(ctx, now, 0.05, shortDur, 3800, 2.2, 0.19, voiced);
+            } else if (poseKey === 'bilabial_stop') {
+              this.playNoise(ctx, now, 0.05, shortDur, 750, 1.9, 0.22, voiced);
+            } else if (poseKey === 'nasal_n') {
+              const osc1 = ctx.createOscillator();
+              osc1.type = 'triangle';
+              osc1.frequency.setValueAtTime(175, now);
+              const lpf = ctx.createBiquadFilter();
+              lpf.type = 'lowpass';
+              lpf.frequency.setValueAtTime(480, now);
+              const g = ctx.createGain();
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(0.18, now + 0.04);
+              g.gain.setValueAtTime(0.15, now + Math.max(0.06, vowelDur - 0.08));
+              g.gain.exponentialRampToValueAtTime(0.0001, now + vowelDur);
+              osc1.connect(lpf); lpf.connect(g); g.connect(ctx.destination);
+              osc1.start(now);
+              osc1.stop(now + vowelDur + 0.03);
+              this.activeStops.push(() => { osc1.stop(); g.disconnect(); });
+            } else if (poseKey === 'high_front_i') {
+              this.playToneFormants(ctx, now, vowelDur, 300, 2250, 0.19, { pitchStart: 155, pitchEnd: 148 });
+            } else if (poseKey === 'open_front_ae') {
+              this.playToneFormants(ctx, now, vowelDur, 680, 1720, 0.2, { pitchStart: 162, pitchEnd: 138 });
+            } else if (poseKey === 'round_w_u') {
+              this.playToneFormants(ctx, now, vowelDur, 320, 760, 0.19, { pitchStart: 132, pitchEnd: 146, f1End: 420, f2End: 1020 });
+            } else if (poseKey === 'retroflex_r') {
+              this.playToneFormants(ctx, now, vowelDur, 430, 1320, 0.18, { pitchStart: 144, pitchEnd: 136, f1End: 520, f2End: 1620 });
+            } else if (poseKey === 'alveolar_l') {
+              this.playToneFormants(ctx, now, vowelDur, 380, 1080, 0.17, { pitchStart: 146, pitchEnd: 140 });
+            } else {
+              this.playToneFormants(ctx, now, Math.max(0.22, vowelDur * 0.72), 510, 1460, 0.14, { pitchStart: 132, pitchEnd: 120 });
+            }
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+      };
+
+      const ArticulationPlayer = {
+        runId: 0,
+        rafId: null,
+        timeoutId: null,
+        active: false,
+        scopeKey: null,
+        entry: null,
+        stepIdx: 0,
+        isSpeakingWord: false,
+        lastKey: null,
+        autoPlayPending: false,
+        stop(stopSpeech = false) {
+          this.runId++;
+          if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+          if (this.timeoutId) { clearTimeout(this.timeoutId); this.timeoutId = null; }
+          PhonemeAudio.stop();
+          if (stopSpeech) VoiceEngine.stop();
+          this.active = false;
+          this.isSpeakingWord = false;
+          this.updatePlayBtnUI();
+        },
+        updatePlayBtnUI() {
+          document.querySelectorAll('[data-art-seq]').forEach(btn => {
+            const sc = btn.getAttribute('data-art-seq');
+            if (this.active && this.scopeKey === sc) {
+              btn.textContent = '⏸ Dừng';
+              btn.classList.add('btn-primary');
+              btn.classList.remove('btn-secondary');
+            } else {
+              btn.textContent = '▶ Tự chạy (Hình + Âm)';
+              btn.classList.remove('btn-primary');
+              btn.classList.add('btn-secondary');
+            }
+          });
+        },
+        setPhaseUI(scopeKey, phaseNum) {
+          const root = document.querySelector(`[data-art-widget-root="${scopeKey}"]`);
+          if (!root) return;
+          root.querySelectorAll('[data-art-phase-pill]').forEach(el => {
+            el.classList.toggle('active', Number(el.getAttribute('data-art-phase-pill')) === phaseNum);
+          });
+          root.querySelectorAll('[data-art-phase-card]').forEach(el => {
+            el.classList.toggle('active', Number(el.getAttribute('data-art-phase-card')) === phaseNum);
+          });
+        },
+        applySvgFrame(svg, pose, voiced, progress, phaseNum) {
+          if (!svg || !pose) return;
+          const tongueEl = svg.querySelector('[data-art-el="tongue"]');
+          const upperLipEl = svg.querySelector('[data-art-el="upper-lip"]');
+          const lowerLipEl = svg.querySelector('[data-art-el="lower-lip"]');
+          const lowerTeethEl = svg.querySelector('[data-art-el="lower-teeth"]');
+          const velumEl = svg.querySelector('[data-art-el="velum"]');
+          const contactPulse = svg.querySelector('[data-art-el="contact-pulse"]');
+          const moveArrow = svg.querySelector('[data-art-el="move-arrow"]');
+          const airPath = svg.querySelector('[data-art-el="air-path"]');
+          const airExit = svg.querySelector('[data-art-el="air-exit"]');
+          const airDots = svg.querySelectorAll('[data-art-el="air-dot"]');
+          const burstRing = svg.querySelector('[data-art-el="burst-ring"]');
+          const throatWave = svg.querySelector('[data-art-el="throat-wave"]');
+
+          let tonguePts = pose.targetTongue;
+          let jawDrop = pose.jawDropStart || 0;
+          let lipShift = typeof pose.lipShiftStart === 'number' ? pose.lipShiftStart : 0;
+          let lipClosedAmt = pose.lipsClosedOnTarget ? 1 : 0;
+          let velumOpenAmt = pose.velumOpenOnTarget ? 1 : 0;
+
+          if (phaseNum === 1) {
+            const p = easeInOutCubic(Math.min(1, progress / 0.35));
+            tonguePts = lerpArray(REST_TONGUE, pose.targetTongue, p);
+            jawDrop = lerp(0, pose.jawDropStart || 0, p);
+            lipShift = lerp(0, lipShift, p);
+            lipClosedAmt = pose.lipsClosedOnTarget ? p : 0;
+            velumOpenAmt = pose.velumOpenOnTarget ? p : 0;
+          } else if (phaseNum === 2) {
+            const p = easeInOutCubic(Math.min(1, (progress - 0.35) / 0.30));
+            tonguePts = lerpArray(pose.targetTongue, pose.releaseTongue, p);
+            jawDrop = lerp(pose.jawDropStart || 0, pose.jawDropEnd || 0, p);
+            lipShift = lerp(pose.lipShiftStart || 0, pose.lipShiftEnd || 0, p);
+            lipClosedAmt = pose.lipsClosedOnTarget ? (1 - p) : 0;
+            velumOpenAmt = pose.velumOpenOnTarget ? 1 : 0;
+          } else {
+            tonguePts = pose.releaseTongue;
+            jawDrop = pose.jawDropEnd || 0;
+            lipShift = typeof pose.lipShiftEnd === 'number' ? pose.lipShiftEnd : 0;
+            lipClosedAmt = 0;
+            velumOpenAmt = pose.velumOpenOnTarget ? 1 : 0;
+          }
+
+          if (tongueEl) tongueEl.setAttribute('d', pointsToTonguePath(tonguePts));
+          const upperLipY = lerp(107, 117, lipClosedAmt);
+          const lowerLipY = lerp(134 + jawDrop, 123, lipClosedAmt);
+          const hp = buildHeadPaths(lipShift, upperLipY, lowerLipY, jawDrop);
+          if (upperLipEl) upperLipEl.setAttribute('d', hp.upper);
+          if (lowerLipEl) lowerLipEl.setAttribute('d', hp.lower);
+          if (lowerTeethEl) lowerTeethEl.setAttribute('y', (129 + jawDrop).toFixed(1));
+          if (velumEl) {
+            const vx = lerp(226, 218, velumOpenAmt).toFixed(1);
+            const vy = lerp(96, 120, velumOpenAmt).toFixed(1);
+            velumEl.setAttribute('d', `M 105,103 Q 112,92 126,90 Q 160,82 198,86 Q 214,88 ${vx},${vy}`);
+          }
+
+          if (contactPulse) {
+            const p1 = phaseNum === 1 ? (progress / 0.35) : 0;
+            contactPulse.setAttribute('r', (5.5 + p1 * 9).toFixed(1));
+            contactPulse.setAttribute('opacity', phaseNum === 1 ? (0.85 * (1 - p1 * 0.6)).toFixed(2) : '0.18');
+          }
+          if (moveArrow) {
+            moveArrow.setAttribute('opacity', phaseNum === 2 ? '1' : '0.42');
+          }
+          if (airPath) {
+            airPath.setAttribute('opacity', phaseNum === 3 ? '1' : '0.35');
+            if (phaseNum === 3) {
+              airPath.setAttribute('stroke-dashoffset', (-(progress * 90)).toFixed(1));
+            }
+          }
+          if (airExit) {
+            airExit.setAttribute('opacity', phaseNum === 3 ? '1' : '0.45');
+          }
+          if (airDots.length && airPath && typeof airPath.getTotalLength === 'function') {
+            const len = airPath.getTotalLength();
+            const p3 = phaseNum === 3 ? Math.max(0, Math.min(1, (progress - 0.62) / 0.38)) : -1;
+            airDots.forEach((dot, idx) => {
+              if (p3 < 0) {
+                dot.setAttribute('opacity', '0');
+                return;
+              }
+              const offset = ((p3 * 1.15) - idx * 0.28);
+              if (offset < 0 || offset > 1) {
+                dot.setAttribute('opacity', '0');
+                return;
+              }
+              const pt = airPath.getPointAtLength(len * offset);
+              dot.setAttribute('cx', pt.x.toFixed(1));
+              dot.setAttribute('cy', pt.y.toFixed(1));
+              dot.setAttribute('opacity', '0.95');
+            });
+          }
+          if (burstRing) {
+            if (phaseNum === 3) {
+              const b = Math.max(0, Math.min(1, (progress - 0.72) / 0.28));
+              burstRing.setAttribute('r', (5 + b * 18).toFixed(1));
+              burstRing.setAttribute('opacity', (0.85 * (1 - b)).toFixed(2));
+            } else {
+              burstRing.setAttribute('opacity', '0');
+            }
+          }
+          if (throatWave) {
+            if (voiced && (phaseNum === 2 || phaseNum === 3)) {
+              const wave = 0.45 + 0.55 * Math.abs(Math.sin(progress * 26));
+              throatWave.setAttribute('opacity', wave.toFixed(2));
+            } else {
+              throatWave.setAttribute('opacity', '0');
+            }
+          }
+        },
+        syncWidgetDom(scopeKey, entry, stepIdx) {
+          const root = document.querySelector(`[data-art-widget-root="${scopeKey}"]`);
+          if (!root) return false;
+          root.outerHTML = renderArticulationWidget(entry, scopeKey);
+          const fresh = document.querySelector(`[data-art-widget-root="${scopeKey}"]`);
+          if (fresh) bindArtWidgetEvents(fresh, entry, scopeKey);
+          return !!fresh;
+        },
+        play(entry, scopeKey, options = {}) {
+          const steps = (entry && entry.artSteps && entry.artSteps.length)
+            ? entry.artSteps
+            : [buildStepFromPose('schwa_relaxed', 0)];
+          const startIdx = typeof options.startIdx === 'number' ? Math.max(0, Math.min(steps.length - 1, options.startIdx)) : 0;
+          const singleStep = !!options.singleStep;
+          const silentOk = !!options.silentOk;
+
+          this.stop(true);
+          const myRun = this.runId;
+          this.active = true;
+          this.scopeKey = scopeKey;
+          this.entry = entry;
+          this.stepIdx = startIdx;
+          if (scopeKey === 'vocab') state.ui.vocabArtStep = startIdx;
+          else state.ui.pronArtStep = startIdx;
+
+          if (!silentOk) {
+            hasUserInteracted = true;
+            PhonemeAudio.unlock();
+          }
+
+          const runStep = (idx) => {
+            if (this.runId !== myRun) return;
+            this.stepIdx = idx;
+            this.isSpeakingWord = false;
+            if (scopeKey === 'vocab') state.ui.vocabArtStep = idx;
+            else state.ui.pronArtStep = idx;
+            this.syncWidgetDom(scopeKey, entry, idx);
+            this.updatePlayBtnUI();
+
+            const step = steps[idx];
+            const pose = ARTICULATION_POSES[step.pose] || ARTICULATION_POSES.schwa_relaxed;
+            const isVoiced = typeof step.voiced === 'boolean' ? step.voiced : pose.voiced;
+            const svg = document.querySelector(`[data-art-svg="${scopeKey}"]`);
+            const speed = clampSpeed(state.settings.speed);
+            const durMs = Math.max(950, Math.min(3600, Math.round(1550 / speed)));
+            const startAt = performance.now();
+            let audioFired = false;
+
+            const tick = (now) => {
+              if (this.runId !== myRun) return;
+              const progress = Math.min(1, (now - startAt) / durMs);
+              const phaseNum = progress < 0.35 ? 1 : (progress < 0.65 ? 2 : 3);
+              this.setPhaseUI(scopeKey, phaseNum);
+              this.applySvgFrame(svg, pose, isVoiced, progress, phaseNum);
+
+              if (phaseNum >= 2 && !audioFired) {
+                audioFired = true;
+                if (hasUserInteracted || !silentOk) {
+                  PhonemeAudio.playPose(step.pose, isVoiced, speed);
+                }
+              }
+
+              if (progress < 1) {
+                this.rafId = requestAnimationFrame(tick);
+              } else {
+                this.rafId = null;
+                if (singleStep) {
+                  this.active = false;
+                  this.updatePlayBtnUI();
+                  return;
+                }
+                if (idx + 1 < steps.length) {
+                  this.timeoutId = setTimeout(() => runStep(idx + 1), 160);
+                } else {
+                  this.isSpeakingWord = true;
+                  this.setPhaseUI(scopeKey, 4);
+                  if (hasUserInteracted || !silentOk) {
+                    VoiceEngine.speak(entry.word, {
+                      rate: clampSpeed(state.settings.speed),
+                      fromArticulation: true,
+                      onEnd: () => {
+                        if (this.runId !== myRun) return;
+                        this.isSpeakingWord = false;
+                        if (state.settings.loopArt) {
+                          this.timeoutId = setTimeout(() => {
+                            if (this.runId === myRun) runStep(0);
+                          }, 900);
+                        } else {
+                          this.active = false;
+                          this.updatePlayBtnUI();
+                        }
+                      }
+                    });
+                  } else {
+                    this.active = false;
+                    this.updatePlayBtnUI();
+                  }
+                }
+              }
+            };
+            this.rafId = requestAnimationFrame(tick);
+          };
+
+          runStep(startIdx);
+        }
+      };
+
+      function stopArtSequence() {
+        ArticulationPlayer.stop(false);
       }
 
       let activeRecognition = null;
       function startPronunciationCheck(targetText, onResult, onStatus) {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) {
-          onStatus('unsupported', 'Trình duyệt/khung xem hiện tại chưa hỗ trợ nhận diện giọng nói tự động. Bạn hãy bấm "Nghe siêu chậm 0.55x", đọc to theo 3 lần (Shadowing) và nhìn hình khẩu hình bên trên nhé!');
+          onStatus('unsupported', `Trình duyệt/khung xem hiện tại chưa hỗ trợ nhận diện giọng nói tự động. Bạn hãy bấm nghe mẫu (${formatSpeed(state.settings.speed)}), đọc to theo 3 lần (Shadowing) và nhìn hình khẩu hình bên trên nhé!`);
           return;
         }
         try {
@@ -3101,7 +3645,7 @@
           };
           rec.onerror = (event) => {
             const reason = event.error === 'not-allowed'
-              ? 'Khung xem hiện tại chưa cấp quyền Micro. Bạn vẫn có thể nghe mẫu chậm 0.55x và đọc đuổi (Shadowing) rất hiệu quả!'
+              ? 'Khung xem hiện tại chưa cấp quyền Micro. Bạn vẫn có thể nghe mẫu và đọc đuổi (Shadowing) rất hiệu quả!'
               : 'Chưa thu được giọng nói rõ ràng. Hãy thử bấm lại hoặc dùng chế độ nghe mẫu & tự đọc theo.';
             onStatus('error', reason);
           };
@@ -3184,7 +3728,7 @@
           viSound: item.viSound || '',
           vi: item.vi || '',
           category: item.category || 'work',
-          tip: item.tip || 'Nghe chậm 0.75x rồi đọc to rõ âm cuối 3 lần.',
+          tip: item.tip || 'Nghe theo tốc độ bạn chọn rồi đọc to rõ âm cuối 3 lần.',
           box: 1,
           nextDue: Date.now()
         });
@@ -3205,43 +3749,72 @@
         let curIdx = scopeKey === 'vocab' ? (state.ui.vocabArtStep || 0) : (state.ui.pronArtStep || 0);
         if (curIdx >= steps.length) curIdx = 0;
         const step = steps[curIdx];
+        const isPlayingThis = ArticulationPlayer.active && ArticulationPlayer.scopeKey === scopeKey;
+        const audioNeedsClick = !hasUserInteracted && PhonemeAudio.isBlocked();
 
         return `
-          <div class="soft-panel p-4 space-y-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
+          <div class="soft-panel p-4 space-y-3.5" data-art-widget-root="${scopeKey}">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-0.5">
                 <h4 class="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">Minh họa hình ảnh: Đặt lưỡi · Di chuyển lưỡi · Luồng hơi</h4>
-                <p class="text-xs text-[var(--muted-foreground)]">Bấm từng bước âm hoặc chạy tự động để xem đúng khẩu hình từng phần của từ <strong>${escapeHtml(entry.word)}</strong>.</p>
+                <p class="text-xs text-[var(--muted-foreground)]">Tự động mô phỏng chuyển động + phát âm khớp từng bước theo tốc độ <strong class="tabular-nums" data-speed-badge>${formatSpeed(state.settings.speed)}</strong> của từ <strong>${escapeHtml(entry.word)}</strong>.</p>
               </div>
-              <button type="button" data-art-seq="${scopeKey}" data-art-word="${escapeHtml(entry.word)}" data-art-total="${steps.length}" class="btn-secondary focus-ring px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">
-                ${artSequenceTimer ? '■ Đang chạy...' : '▶ Chạy từng bước'}
+              <button type="button" data-art-seq="${scopeKey}" data-art-word="${escapeHtml(entry.word)}" data-art-total="${steps.length}" class="${isPlayingThis ? 'btn-primary' : 'btn-secondary'} focus-ring px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">
+                ${isPlayingThis ? '⏸ Dừng' : '▶ Tự chạy (Hình + Âm)'}
               </button>
             </div>
 
-            <!-- Step buttons -->
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${steps.map((st, idx) => `
-                <button type="button" data-art-scope="${scopeKey}" data-art-idx="${idx}" class="art-step-btn ${idx === curIdx ? 'active' : ''} focus-ring px-3 py-1.5 rounded-lg text-xs">
-                  ${escapeHtml(st.label)}
-                </button>
-              `).join('')}
+            <!-- Controls row -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${steps.map((st, idx) => `
+                  <button type="button" data-art-scope="${scopeKey}" data-art-idx="${idx}" class="art-step-btn ${idx === curIdx ? 'active' : ''} focus-ring px-3 py-1.5 rounded-lg text-xs">
+                    ${escapeHtml(st.label)}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)]">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                  <input type="checkbox" data-art-autoplay ${state.settings.autoPlayArt !== false ? 'checked' : ''} class="accent-[var(--primary)]" />
+                  Tự chạy khi chọn từ
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                  <input type="checkbox" data-art-loop ${state.settings.loopArt ? 'checked' : ''} class="accent-[var(--primary)]" />
+                  Lặp lại
+                </label>
+              </div>
             </div>
+
+            ${audioNeedsClick ? `
+              <div class="text-xs px-3 py-2 rounded-lg status-chip-warning flex flex-wrap items-center justify-between gap-2">
+                <span>Trình duyệt cần 1 lần bấm đầu tiên để bật âm thanh tự động theo từng bước.</span>
+                <button type="button" data-art-unlock="${scopeKey}" data-art-word="${escapeHtml(entry.word)}" data-art-total="${steps.length}" class="font-bold underline">🔊 Bật hình + âm thanh</button>
+              </div>
+            ` : ''}
 
             <!-- Diagram + 3 Clear Anatomical Steps -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-              <div class="lg:col-span-7 svg-frame p-2">
-                ${renderArticulationSvg(step.pose, step)}
+              <div class="lg:col-span-7 space-y-2">
+                <div class="svg-frame p-2">
+                  ${renderArticulationSvg(step.pose, step, scopeKey)}
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+                  <div data-art-phase-pill="1" class="phase-pill px-2 py-1 rounded-md text-center truncate">1. Đặt lưỡi</div>
+                  <div data-art-phase-pill="2" class="phase-pill px-2 py-1 rounded-md text-center truncate">2. Di chuyển</div>
+                  <div data-art-phase-pill="3" class="phase-pill px-2 py-1 rounded-md text-center truncate">3. Luồng hơi &amp; Âm</div>
+                  <div data-art-phase-pill="4" class="phase-pill px-2 py-1 rounded-md text-center truncate">4. Đọc nguyên từ</div>
+                </div>
               </div>
               <div class="lg:col-span-5 space-y-2 text-xs">
-                <div class="svg-frame p-2.5 space-y-0.5">
+                <div data-art-phase-card="1" class="svg-frame phase-card p-2.5 space-y-0.5">
                   <div class="font-bold text-[var(--foreground)]">1. Vị trí đặt lưỡi &amp; môi</div>
                   <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(step.tonguePos)}</p>
                 </div>
-                <div class="svg-frame p-2.5 space-y-0.5">
+                <div data-art-phase-card="2" class="svg-frame phase-card p-2.5 space-y-0.5">
                   <div class="font-bold text-[var(--warning)]">2. Di chuyển lưỡi</div>
                   <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(step.tongueMove)}</p>
                 </div>
-                <div class="svg-frame p-2.5 space-y-0.5">
+                <div data-art-phase-card="3" class="svg-frame phase-card p-2.5 space-y-0.5">
                   <div class="font-bold text-[var(--chart-2)]">3. Luồng hơi &amp; Cổ họng</div>
                   <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(step.airflow)}</p>
                 </div>
@@ -3251,12 +3824,87 @@
         `;
       }
 
-      function updateHeaderBadges() {
-        const speedEl = document.getElementById('header-speed-label');
-        if (speedEl) {
-          const acc = state.settings.accent === 'en-GB' ? 'UK' : 'US';
-          speedEl.textContent = `${state.settings.speed}x · ${acc}`;
+      function bindArtWidgetEvents(widgetEl, entry, scopeKey) {
+        if (!widgetEl || !entry) return;
+        widgetEl.querySelectorAll('[data-art-scope]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.getAttribute('data-art-idx'));
+            hasUserInteracted = true;
+            PhonemeAudio.unlock();
+            ArticulationPlayer.play(entry, scopeKey, { startIdx: idx, singleStep: true });
+          };
+        });
+        widgetEl.querySelectorAll('[data-art-seq]').forEach(btn => {
+          btn.onclick = () => {
+            hasUserInteracted = true;
+            PhonemeAudio.unlock();
+            if (ArticulationPlayer.active && ArticulationPlayer.scopeKey === scopeKey) {
+              ArticulationPlayer.stop(true);
+              ArticulationPlayer.syncWidgetDom(scopeKey, entry, scopeKey === 'vocab' ? state.ui.vocabArtStep : state.ui.pronArtStep);
+              return;
+            }
+            ArticulationPlayer.play(entry, scopeKey, { startIdx: 0, singleStep: false });
+          };
+        });
+        widgetEl.querySelectorAll('[data-art-unlock]').forEach(btn => {
+          btn.onclick = () => {
+            hasUserInteracted = true;
+            PhonemeAudio.unlock();
+            ArticulationPlayer.play(entry, scopeKey, { startIdx: 0, singleStep: false });
+          };
+        });
+        const ap = widgetEl.querySelector('[data-art-autoplay]');
+        if (ap) {
+          ap.onchange = () => {
+            state.settings.autoPlayArt = ap.checked;
+            saveState();
+          };
         }
+        const lp = widgetEl.querySelector('[data-art-loop]');
+        if (lp) {
+          lp.onchange = () => {
+            state.settings.loopArt = lp.checked;
+            saveState();
+          };
+        }
+      }
+
+      function updateSpeedControlsUI() {
+        const sp = clampSpeed(state.settings.speed);
+        const spText = formatSpeed(sp);
+        const acc = state.settings.accent === 'en-GB' ? 'UK' : 'US';
+        const headerEl = document.getElementById('header-speed-label');
+        if (headerEl) headerEl.textContent = `${spText} · ${acc}`;
+        const readoutEl = document.getElementById('global-speed-readout');
+        if (readoutEl) readoutEl.textContent = spText;
+        const sliderEl = document.getElementById('global-speed-slider');
+        if (sliderEl && Number(sliderEl.value) !== sp) sliderEl.value = String(sp);
+        document.querySelectorAll('[data-speed-badge]').forEach(el => {
+          el.textContent = spText;
+        });
+        document.querySelectorAll('.speed-opt').forEach(b => {
+          const active = Math.abs(Number(b.getAttribute('data-speed')) - sp) < 0.001;
+          b.style.background = active ? 'var(--primary)' : '';
+          b.style.color = active ? 'var(--primary-foreground)' : '';
+          b.style.borderColor = active ? 'var(--primary)' : '';
+        });
+        document.querySelectorAll('.accent-opt').forEach(b => {
+          const active = b.getAttribute('data-accent') === state.settings.accent;
+          b.style.background = active ? 'var(--primary)' : '';
+          b.style.color = active ? 'var(--primary-foreground)' : '';
+          b.style.borderColor = active ? 'var(--primary)' : '';
+        });
+      }
+
+      function setGlobalSpeed(nextVal) {
+        state.settings.speed = clampSpeed(nextVal);
+        state.settings.userAdjustedSpeed = true;
+        saveState();
+        updateSpeedControlsUI();
+      }
+
+      function updateHeaderBadges() {
+        updateSpeedControlsUI();
         const dueCount = getDueCards().length;
         const badge = document.getElementById('nav-due-badge');
         if (badge) {
@@ -3267,21 +3915,10 @@
             badge.classList.add('hidden');
           }
         }
-        document.querySelectorAll('.speed-opt').forEach(b => {
-          const active = Number(b.getAttribute('data-speed')) === Number(state.settings.speed);
-          b.style.background = active ? 'var(--primary)' : '';
-          b.style.color = active ? 'var(--primary-foreground)' : '';
-        });
-        document.querySelectorAll('.accent-opt').forEach(b => {
-          const active = b.getAttribute('data-accent') === state.settings.accent;
-          b.style.background = active ? 'var(--primary)' : '';
-          b.style.color = active ? 'var(--primary-foreground)' : '';
-        });
       }
 
       function switchTab(tabName) {
-        stopArtSequence();
-        VoiceEngine.stop();
+        ArticulationPlayer.stop(true);
         state.activeTab = tabName;
         saveState();
         document.querySelectorAll('[data-tab]').forEach(btn => {
@@ -3292,6 +3929,7 @@
 
       function openWordInVocab(word) {
         stopArtSequence();
+        ArticulationPlayer.lastKey = null;
         const raw = String(word || '').trim();
         if (!raw) return;
         const exact = getVocabByWord(raw);
@@ -3319,7 +3957,7 @@
         const dailyStepsDone = [state.dailyDone.pron, state.dailyDone.listen, state.dailyDone.speak].filter(Boolean).length;
 
         const weakAdviceMap = {
-          listening: { action: 'Bắt đầu với Giải Mã Nghe 0.75x hoặc mở "Từ Vựng & Khẩu Hình" để nhìn rõ cách đọc từng từ trước khi nghe nối âm.', tab: 'listening' },
+          listening: { action: 'Bắt đầu với Giải Mã Nghe (mặc định 1.0x, tự chỉnh tốc độ bất kỳ lúc nào) hoặc mở "Từ Vựng & Khẩu Hình" để nhìn rõ cách đọc từng từ trước khi nghe nối âm.', tab: 'listening' },
           pronunciation: { action: 'Ưu tiên xem hình minh họa đặt lưỡi, luồng hơi và cách đọc tiếng Việt kèm IPA cho 3 từ đầu tiên.', tab: 'vocab' },
           speaking: { action: 'Luyện 1 tình huống họp công việc để có sẵn câu "chữa cháy" lịch sự khi nghe không kịp.', tab: 'speaking' }
         };
@@ -3408,7 +4046,7 @@
                       ${state.dailyDone.listen ? '<span class="text-xs font-semibold status-chip-success px-2 py-0.5 rounded-full">Đã xong</span>' : '<span class="text-xs font-medium status-chip-primary px-2 py-0.5 rounded-full">Trọng tâm</span>'}
                     </div>
                     <h4 class="font-bold text-sm">Giải mã 1 câu nối âm công việc</h4>
-                    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Nghe 0.75x → Điền từ khóa → Mở X-quang nối âm kèm cách đọc tiếng Việt để bắt kịp tốc độ thật.</p>
+                    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Nghe theo tốc độ bạn chọn (mặc định 1.0x) → Điền từ khóa → Mở X-quang nối âm kèm cách đọc tiếng Việt để bắt kịp tốc độ thật.</p>
                   </div>
                   <button type="button" data-jump="listening" class="btn-secondary focus-ring w-full py-2 rounded-xl text-xs font-semibold">
                     Vào Phòng Luyện Nghe →
@@ -3510,7 +4148,7 @@
           <section class="fade-in space-y-4">
             <div>
               <h2 class="text-lg font-bold tracking-tight">Từ Vựng &amp; Khẩu Hình Trực Quan</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Giải mã trọn vẹn 1 từ vựng: Nghe chậm → Phiên âm IPA → Cách đọc tiếng Việt → Hình minh họa đặt lưỡi &amp; luồng hơi → Cách hiểu bản chất nghĩa.</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Giải mã trọn vẹn 1 từ vựng: Nghe mẫu theo tốc độ bạn chọn → Phiên âm IPA → Cách đọc tiếng Việt → Hình minh họa tự chạy đặt lưỡi &amp; luồng hơi → Cách hiểu bản chất nghĩa.</p>
             </div>
 
             <!-- Search / Analyze Any Word -->
@@ -3580,15 +4218,14 @@
                     <button type="button" id="vocab-save-srs" class="btn-secondary focus-ring px-3 py-1.5 rounded-lg text-xs font-semibold">+ Lưu vào Ôn Tập</button>
                   </div>
 
-                  <!-- Audio speed strip (always whole word!) -->
+                  <!-- Audio strip synced to global speed -->
                   <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" data-speak-text="${escapeHtml(entry.word)}" data-speak-rate="0.55" class="btn-secondary focus-ring px-3 py-2 rounded-xl text-xs font-semibold">Nghe siêu chậm 0.55x</button>
-                    <button type="button" data-speak-text="${escapeHtml(entry.word)}" data-speak-rate="0.75" class="btn-primary focus-ring px-3 py-2 rounded-xl text-xs font-semibold">Nghe chậm 0.75x</button>
-                    <button type="button" data-speak-text="${escapeHtml(entry.word)}" data-speak-rate="1.0" class="btn-secondary focus-ring px-3 py-2 rounded-xl text-xs font-semibold">Nghe chuẩn 1.0x</button>
+                    <button type="button" data-speak-text="${escapeHtml(entry.word)}" class="btn-primary focus-ring px-4 py-2 rounded-xl text-xs font-semibold">▶ Nghe từ (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
                     <button type="button" id="vocab-mic-check" class="btn-secondary focus-ring px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
                       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
                       Đọc thử từ này
                     </button>
+                    <span class="text-xs text-[var(--muted-foreground)]">Chỉnh tốc độ ở thanh âm thanh phía trên.</span>
                   </div>
                   <div id="vocab-mic-feedback" class="hidden text-xs p-3 rounded-xl soft-panel"></div>
 
@@ -3639,10 +4276,10 @@
 
                   ${entry.meaning.collocations && entry.meaning.collocations.length ? `
                     <div class="space-y-2">
-                      <div class="text-xs font-bold">Cụm từ thực chiến hay đi kèm (bấm để nghe ngay)</div>
+                      <div class="text-xs font-bold">Cụm từ thực chiến hay đi kèm (bấm để nghe theo tốc độ <span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</div>
                       <div class="flex flex-wrap gap-2">
                         ${entry.meaning.collocations.map(col => `
-                          <button type="button" data-speak-text="${escapeHtml(col.en)}" data-speak-rate="0.75" class="btn-secondary px-3 py-1.5 rounded-lg text-xs text-left">
+                          <button type="button" data-speak-text="${escapeHtml(col.en)}" class="btn-secondary px-3 py-1.5 rounded-lg text-xs text-left">
                             <strong class="text-[var(--foreground)]">${escapeHtml(col.en)}</strong>
                             <span class="text-[var(--muted-foreground)]"> — ${escapeHtml(col.vi)}</span>
                           </button>
@@ -3656,8 +4293,7 @@
                       <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-bold">Ví dụ thực tế &amp; Bóc tách nghĩa từng cụm</span>
                         <div class="flex items-center gap-1.5">
-                          <button type="button" data-speak-text="${escapeHtml(entry.meaning.example.en)}" data-speak-rate="0.7" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium">Nghe chậm</button>
-                          <button type="button" data-speak-text="${escapeHtml(entry.meaning.example.en)}" data-speak-rate="1.0" class="btn-primary px-2.5 py-1 rounded-lg text-xs font-semibold">Nghe chuẩn</button>
+                          <button type="button" data-speak-text="${escapeHtml(entry.meaning.example.en)}" class="btn-primary px-3 py-1 rounded-lg text-xs font-semibold">▶ Nghe câu (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
                         </div>
                       </div>
                       <p class="text-sm font-semibold">"${escapeHtml(entry.meaning.example.en)}"</p>
@@ -3777,8 +4413,7 @@
                     </button>
                   </div>
                   <div class="flex flex-wrap gap-2">
-                    <button type="button" id="pron-play-slow" class="btn-secondary focus-ring px-3 py-2 rounded-xl text-xs font-semibold">Nghe chậm 0.6x</button>
-                    <button type="button" id="pron-play-normal" class="btn-primary focus-ring px-3 py-2 rounded-xl text-xs font-semibold">Nghe chuẩn 1.0x</button>
+                    <button type="button" id="pron-play-word" class="btn-primary focus-ring px-3.5 py-2 rounded-xl text-xs font-semibold">▶ Nghe từ (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
                   </div>
                 </div>
 
@@ -3799,13 +4434,13 @@
 
                 <!-- Minimal Pair Ear Training -->
                 <div class="soft-panel p-3.5 space-y-2">
-                  <div class="text-xs font-bold">Phân biệt cặp dễ nhầm (Luyện tai + miệng)</div>
+                  <div class="text-xs font-bold">Phân biệt cặp dễ nhầm (nghe theo tốc độ <span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</div>
                   <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" data-speak-text="${escapeHtml(item.minimalPair.a)}" data-speak-rate="0.7" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">
+                    <button type="button" data-speak-text="${escapeHtml(item.minimalPair.a)}" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">
                       ${escapeHtml(item.minimalPair.a)} <span class="font-mono text-[var(--muted-foreground)] font-normal">${escapeHtml(item.minimalPair.aIpa)}</span>
                     </button>
                     <span class="text-xs text-[var(--muted-foreground)]">vs</span>
-                    <button type="button" data-speak-text="${escapeHtml(item.minimalPair.b)}" data-speak-rate="0.7" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">
+                    <button type="button" data-speak-text="${escapeHtml(item.minimalPair.b)}" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">
                       ${escapeHtml(item.minimalPair.b)} <span class="font-mono text-[var(--muted-foreground)] font-normal">${escapeHtml(item.minimalPair.bIpa)}</span>
                     </button>
                   </div>
@@ -3821,8 +4456,7 @@
                   <div class="soft-panel p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <p class="text-sm font-medium">"${escapeHtml(item.sentence)}"</p>
                     <div class="flex items-center gap-2 shrink-0">
-                      <button type="button" id="pron-sent-slow" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium">Đọc chậm</button>
-                      <button type="button" id="pron-sent-normal" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium">Đọc tự nhiên</button>
+                      <button type="button" id="pron-play-sent" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">▶ Nghe câu (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
                       <button type="button" id="pron-mic-check" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">Đọc thử</button>
                     </div>
                   </div>
@@ -3887,7 +4521,7 @@
           <section class="fade-in space-y-4">
             <div>
               <h2 class="text-lg font-bold tracking-tight">Phòng Giải Mã Nghe (4 Bước Trị Mất Gốc)</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Nghe chậm 0.65x → Điền từ → Xem X-quang nối âm &amp; cách đọc kiểu tiếng Việt → Trả lời phản xạ.</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Nghe theo tốc độ bạn chọn (mặc định 1.0x) → Điền từ → Xem X-quang nối âm &amp; cách đọc kiểu tiếng Việt → Trả lời phản xạ.</p>
             </div>
 
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -3927,12 +4561,11 @@
                   <button type="button" id="lis-save-srs" class="text-xs font-semibold text-[var(--link)] hover:underline">+ Lưu câu vào Ôn Tập</button>
                 </div>
 
-                <div class="soft-panel p-4 space-y-3">
-                  <div class="text-xs font-bold">Bước 1 · Bấm nghe nhiều tốc độ</div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" data-lis-play="0.65" class="btn-secondary focus-ring px-3 py-2 rounded-xl text-xs font-semibold">Nghe siêu chậm 0.65x</button>
-                    <button type="button" data-lis-play="0.8" class="btn-primary focus-ring px-3 py-2 rounded-xl text-xs font-semibold">Nghe vừa 0.8x</button>
-                    <button type="button" data-lis-play="1.0" class="btn-secondary focus-ring px-3 py-2 rounded-xl text-xs font-semibold">Nghe tự nhiên 1.0x</button>
+                <div class="soft-panel p-4 space-y-2.5">
+                  <div class="text-xs font-bold">Bước 1 · Nghe câu (theo tốc độ bạn chủ động chọn)</div>
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" id="lis-play-btn" class="btn-primary focus-ring px-4 py-2 rounded-xl text-xs font-semibold">▶ Nghe câu (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
+                    <span class="text-xs text-[var(--muted-foreground)]">Chủ động điều chỉnh tốc độ (0.4x – 1.5x) ở thanh âm thanh phía trên.</span>
                   </div>
                 </div>
 
@@ -3994,7 +4627,7 @@
                         <div class="text-sm font-semibold">"${escapeHtml(lesson.suggestedReply.en)}"</div>
                         <div class="text-[var(--muted-foreground)]">${escapeHtml(lesson.suggestedReply.vi)}</div>
                       </div>
-                      <button type="button" data-speak-text="${escapeHtml(lesson.suggestedReply.en)}" data-speak-rate="${state.settings.speed}" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">Nghe câu đáp</button>
+                      <button type="button" data-speak-text="${escapeHtml(lesson.suggestedReply.en)}" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">Nghe câu đáp (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
                     </div>
                   ` : ''}
                 </div>
@@ -4081,12 +4714,11 @@
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold text-[var(--primary)]">${escapeHtml(turn.partnerName)} nói:</span>
                     <div class="flex items-center gap-1.5">
-                      <button type="button" data-speak-text="${escapeHtml(turn.partnerEn)}" data-speak-rate="0.7" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium">Nghe chậm 0.7x</button>
-                      <button type="button" data-speak-text="${escapeHtml(turn.partnerEn)}" data-speak-rate="1.0" class="btn-primary px-2.5 py-1 rounded-lg text-xs font-semibold">Nghe chuẩn</button>
+                      <button type="button" data-speak-text="${escapeHtml(turn.partnerEn)}" class="btn-primary px-3 py-1 rounded-lg text-xs font-semibold">▶ Nghe đối phương (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
                     </div>
                   </div>
                   ${state.ui.hideEnHints
-                    ? '<p class="text-xs italic text-[var(--muted-foreground)]">Đang ẩn chữ tiếng Anh để bạn luyện phản xạ nghe. Bấm "Nghe chậm 0.7x" hoặc tắt chế độ ẩn.</p>'
+                    ? '<p class="text-xs italic text-[var(--muted-foreground)]">Đang ẩn chữ tiếng Anh để bạn luyện phản xạ nghe. Bấm nút nghe bên trên (chỉnh tốc độ ở thanh âm thanh phía trên) hoặc tắt chế độ ẩn.</p>'
                     : `<p class="text-sm sm:text-base font-semibold">"${escapeHtml(turn.partnerEn)}"</p>`
                   }
                   <p class="text-xs text-[var(--muted-foreground)]">Dịch nghĩa: ${escapeHtml(turn.partnerVi)}</p>
@@ -4107,7 +4739,7 @@
                               <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(c.vi)}</div>
                             </button>
                             <div class="flex items-center gap-1.5 shrink-0">
-                              <button type="button" data-speak-text="${escapeHtml(c.en)}" data-speak-rate="0.75" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-semibold">Nghe mẫu</button>
+                              <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-semibold">Nghe mẫu (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
                               <button type="button" data-save-choice="${idx}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium">+ Lưu</button>
                             </div>
                           </div>
@@ -4116,7 +4748,7 @@
                               <div class="text-xs text-[var(--foreground)]"><strong class="text-[var(--success)]">Mẹo nói tự nhiên:</strong> ${escapeHtml(c.tip)}</div>
                               <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" id="rp-mic-practice" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">Đọc to câu này (Chấm phát âm)</button>
-                                <button type="button" data-speak-text="${escapeHtml(c.en)}" data-speak-rate="0.65" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium">Đọc đuổi chậm 0.65x</button>
+                                <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium">Đọc đuổi (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
                               </div>
                               <div id="rp-mic-feedback" class="hidden text-xs p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"></div>
                             </div>
@@ -4185,14 +4817,13 @@
                         ${currentCard.viSound ? `<div class="text-sm font-semibold">Đọc kiểu Việt: ${formatViSoundHtml(currentCard.viSound)}</div>` : ''}
                         <div class="text-xs text-[var(--foreground)]">${escapeHtml(currentCard.tip)}</div>
                         <div class="flex flex-wrap gap-2 pt-1">
-                          <button type="button" data-speak-text="${escapeHtml(currentCard.en)}" data-speak-rate="0.65" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium">Nghe chậm 0.65x</button>
-                          <button type="button" data-speak-text="${escapeHtml(currentCard.en)}" data-speak-rate="1.0" class="btn-primary px-2.5 py-1 rounded-lg text-xs font-semibold">Nghe chuẩn</button>
+                          <button type="button" data-speak-text="${escapeHtml(currentCard.en)}" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">▶ Nghe đáp án (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
                         </div>
                       </div>
                     ` : `
                       <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="srs-flip-btn" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Lật xem đáp án &amp; Nghe</button>
-                        <button type="button" data-speak-text="${escapeHtml(currentCard.en)}" data-speak-rate="0.7" class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium">Nghe gợi ý trước</button>
+                        <button type="button" data-speak-text="${escapeHtml(currentCard.en)}" class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium">Nghe gợi ý (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
                       </div>
                     `}
                   </div>
@@ -4276,7 +4907,7 @@
                         <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(c.vi)}</div>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" data-speak-text="${escapeHtml(c.en)}" data-speak-rate="${state.settings.speed}" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium">Nghe</button>
+                        <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium">Nghe (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
                         <button type="button" data-delete-srs="${c.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] px-2 py-1">Xóa</button>
                       </div>
                     </div>
@@ -4324,19 +4955,16 @@
           const avg = Math.round((pct.listening + pct.pronunciation + pct.speaking) / 3);
           let levelCode = 'A0';
           let levelTitle = 'A0 · Xây lại gốc vững chắc';
-          let levelSummary = 'Bắt đầu với tốc độ nghe chậm 0.75x, dùng cách đọc tiếng Việt kèm hình minh họa lưỡi/hơi để chỉnh âm gốc, sau đó luyện nghe nối âm công việc.';
-          let recSpeed = 0.75;
+          let levelSummary = 'Bắt đầu bằng cách xem chuyển động đặt lưỡi, luồng hơi kèm âm thanh khớp bước, rồi luyện nghe nối âm công việc ở tốc độ bạn chủ động chọn.';
 
           if (avg >= 70) {
             levelCode = 'A1';
             levelTitle = 'A1 · Giao tiếp nền tảng';
-            levelSummary = 'Bạn đã có nền phản xạ khá tốt! Hãy nâng tốc độ nghe lên 0.9x, giải mã nối âm tốc độ thật và mở rộng vốn từ công việc & giáo dục.';
-            recSpeed = 0.9;
+            levelSummary = 'Bạn đã có nền phản xạ khá tốt! Hãy tiếp tục luyện giải mã nối âm thực tế và mở rộng vốn từ công việc & giáo dục theo tốc độ phù hợp với bạn.';
           } else if (avg >= 48) {
             levelCode = 'A0+';
             levelTitle = 'A0+ · Bật âm & Bắt từ khóa';
-            levelSummary = 'Bạn đã nhận diện được ý cơ bản. Trọng tâm của bạn là nắm chắc khẩu hình âm khó và luyện nghe nối âm tốc độ 0.75x.';
-            recSpeed = 0.75;
+            levelSummary = 'Bạn đã nhận diện được ý cơ bản. Trọng tâm của bạn là nắm chắc khẩu hình âm khó và luyện nghe nối âm ở tốc độ bạn chọn.';
           }
 
           state.profile.tested = true;
@@ -4344,7 +4972,6 @@
           state.profile.levelTitle = levelTitle;
           state.profile.levelSummary = levelSummary;
           state.profile.scores = pct;
-          state.settings.speed = recSpeed;
           recomputeWeakestAxis();
           saveState();
           updateHeaderBadges();
@@ -4361,7 +4988,7 @@
                 <div class="soft-panel p-3"><div class="text-xs text-[var(--muted-foreground)]">Phát âm</div><div class="text-lg font-bold tabular-nums mt-0.5">${pct.pronunciation}%</div></div>
                 <div class="soft-panel p-3"><div class="text-xs text-[var(--muted-foreground)]">Giao tiếp</div><div class="text-lg font-bold tabular-nums mt-0.5">${pct.speaking}%</div></div>
               </div>
-              <p class="text-xs text-[var(--muted-foreground)]">Tốc độ nghe mặc định đã tự động chỉnh về <strong>${recSpeed}x</strong>.</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Tốc độ nghe hiện tại được giữ nguyên theo lựa chọn của bạn: <strong data-speed-badge>${formatSpeed(state.settings.speed)}</strong>.</p>
               <button type="button" id="btn-finish-assessment" class="btn-primary w-full py-2.5 rounded-xl text-xs font-semibold">Áp dụng lộ trình &amp; Bắt đầu học</button>
             </div>
           `;
@@ -4388,9 +5015,9 @@
             </div>
             <p class="text-sm font-semibold leading-relaxed">${escapeHtml(q.prompt)}</p>
             ${q.type === 'audio' ? `
-              <div class="flex items-center gap-2">
-                <button type="button" id="test-play-slow" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold">Nghe chậm 0.7x</button>
-                <button type="button" id="test-play-normal" class="btn-primary px-3 py-2 rounded-xl text-xs font-semibold">Nghe tốc độ vừa 0.9x</button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="test-play-btn" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold">▶ Nghe câu (<span data-speed-badge>${formatSpeed(state.settings.speed)}</span>)</button>
+                <span class="text-xs text-[var(--muted-foreground)]">Chỉnh tốc độ ở thanh âm thanh phía trên.</span>
               </div>
             ` : ''}
             <div class="space-y-2">
@@ -4408,8 +5035,11 @@
         `;
 
         if (q.type === 'audio') {
-          document.getElementById('test-play-slow').onclick = (e) => VoiceEngine.speak(q.audioText, { rate: 0.7, buttonEl: e.currentTarget });
-          document.getElementById('test-play-normal').onclick = (e) => VoiceEngine.speak(q.audioText, { rate: 0.9, buttonEl: e.currentTarget });
+          document.getElementById('test-play-btn').onclick = (e) => {
+            hasUserInteracted = true;
+            PhonemeAudio.unlock();
+            VoiceEngine.speak(q.audioText, { rate: state.settings.speed, buttonEl: e.currentTarget });
+          };
         }
         body.querySelectorAll('[data-test-opt]').forEach(btn => {
           btn.onclick = () => { testState.answers[q.id] = Number(btn.getAttribute('data-test-opt')); renderAssessmentBody(); };
@@ -4423,7 +5053,24 @@
       // ============================================================
       // 15. MAIN RENDER & EVENT BINDING
       // ============================================================
-      function renderMain() {
+      function triggerAutoPlayIfEnabled(entry, scopeKey, force) {
+        if (!entry) return;
+        if (!force && state.settings.autoPlayArt === false) return;
+        const myTab = state.activeTab;
+        const myWord = entry.word;
+        setTimeout(() => {
+          if (state.activeTab !== myTab) return;
+          const root = document.querySelector(`[data-art-widget-root="${scopeKey}"]`);
+          if (!root) return;
+          const curWord = scopeKey === 'vocab'
+            ? ((state.ui.vocabQuery || '').trim() ? analyzeCustomWord(state.ui.vocabQuery).word : (getVocabByWord(state.ui.vocabWord) || VOCAB_LIBRARY[0]).word)
+            : (((PRONUNCIATION_MODULES.find(m => m.id === state.ui.pronModule) || PRONUNCIATION_MODULES[0]).items.find(i => i.id === state.ui.pronItemId) || {}).word);
+          if (curWord !== myWord) return;
+          ArticulationPlayer.play(entry, scopeKey, { startIdx: 0, singleStep: false, silentOk: !hasUserInteracted });
+        }, 80);
+      }
+
+      function renderMain(opts = {}) {
         const container = document.getElementById('app-main');
         if (!container) return;
 
@@ -4436,15 +5083,38 @@
 
         bindDynamicEvents(container);
         updateHeaderBadges();
+
+        if (opts.autoPlayArt !== false && state.settings.autoPlayArt !== false) {
+          if (state.activeTab === 'vocab') {
+            const curEntry = (state.ui.vocabQuery || '').trim()
+              ? analyzeCustomWord(state.ui.vocabQuery)
+              : (getVocabByWord(state.ui.vocabWord) || VOCAB_LIBRARY[0]);
+            if (opts.forceArt || ArticulationPlayer.lastKey !== 'vocab:' + curEntry.word) {
+              ArticulationPlayer.lastKey = 'vocab:' + curEntry.word;
+              triggerAutoPlayIfEnabled(curEntry, 'vocab', !!opts.forceArt);
+            }
+          } else if (state.activeTab === 'pronunciation') {
+            const activeMod = PRONUNCIATION_MODULES.find(m => m.id === state.ui.pronModule) || PRONUNCIATION_MODULES[0];
+            const activePron = activeMod.items.find(i => i.id === state.ui.pronItemId) || activeMod.items[0];
+            const vm = getVocabByWord(activePron.word) || analyzeCustomWord(activePron.word);
+            if (opts.forceArt || ArticulationPlayer.lastKey !== 'pron:' + vm.word) {
+              ArticulationPlayer.lastKey = 'pron:' + vm.word;
+              triggerAutoPlayIfEnabled(vm, 'pron', !!opts.forceArt);
+            }
+          } else {
+            ArticulationPlayer.lastKey = null;
+          }
+        }
       }
 
       function bindDynamicEvents(root) {
-        // Generic speak buttons
+        // Generic speak buttons — ALWAYS use global state.settings.speed
         root.querySelectorAll('[data-speak-text]').forEach(btn => {
           btn.onclick = () => {
+            hasUserInteracted = true;
+            PhonemeAudio.unlock();
             const txt = btn.getAttribute('data-speak-text');
-            const r = parseFloat(btn.getAttribute('data-speak-rate') || state.settings.speed);
-            VoiceEngine.speak(txt, { rate: r, buttonEl: btn });
+            VoiceEngine.speak(txt, { rate: state.settings.speed, buttonEl: btn });
           };
         });
 
@@ -4466,32 +5136,6 @@
           };
         }
 
-        // Articulation step selectors & auto-play sequence (shared by Vocab & Pronunciation)
-        root.querySelectorAll('[data-art-scope]').forEach(btn => {
-          btn.onclick = () => {
-            stopArtSequence();
-            const scope = btn.getAttribute('data-art-scope');
-            const idx = Number(btn.getAttribute('data-art-idx'));
-            if (scope === 'vocab') state.ui.vocabArtStep = idx;
-            else state.ui.pronArtStep = idx;
-            saveState();
-            renderMain();
-          };
-        });
-        root.querySelectorAll('[data-art-seq]').forEach(btn => {
-          btn.onclick = () => {
-            if (artSequenceTimer) {
-              stopArtSequence();
-              renderMain();
-              return;
-            }
-            const scope = btn.getAttribute('data-art-seq');
-            const word = btn.getAttribute('data-art-word');
-            const total = Number(btn.getAttribute('data-art-total')) || 1;
-            playArtSequence(total, scope, word);
-          };
-        });
-
         // Vocab tab events
         const vocabForm = root.querySelector('#vocab-search-form');
         if (vocabForm) {
@@ -4499,7 +5143,8 @@
             e.preventDefault();
             const val = root.querySelector('#vocab-search-input').value.trim();
             if (!val) return;
-            stopArtSequence();
+            ArticulationPlayer.stop(true);
+            ArticulationPlayer.lastKey = null;
             const exact = getVocabByWord(val);
             if (exact) {
               state.ui.vocabWord = exact.word;
@@ -4510,38 +5155,41 @@
             }
             state.ui.vocabArtStep = 0;
             saveState();
-            renderMain();
+            renderMain({ forceArt: state.settings.autoPlayArt !== false });
           };
         }
         const vocabClear = root.querySelector('#vocab-clear-search');
         if (vocabClear) {
           vocabClear.onclick = () => {
-            stopArtSequence();
+            ArticulationPlayer.stop(true);
+            ArticulationPlayer.lastKey = null;
             state.ui.vocabQuery = '';
             if (!getVocabByWord(state.ui.vocabWord)) state.ui.vocabWord = 'banana';
             state.ui.vocabArtStep = 0;
             saveState();
-            renderMain();
+            renderMain({ forceArt: state.settings.autoPlayArt !== false });
           };
         }
         root.querySelectorAll('[data-vocab-track]').forEach(btn => {
           btn.onclick = () => {
-            stopArtSequence();
+            ArticulationPlayer.stop(true);
+            ArticulationPlayer.lastKey = null;
             state.ui.vocabTrack = btn.getAttribute('data-vocab-track');
             state.ui.vocabQuery = '';
             state.ui.vocabArtStep = 0;
             saveState();
-            renderMain();
+            renderMain({ forceArt: state.settings.autoPlayArt !== false });
           };
         });
         root.querySelectorAll('[data-vocab-word]').forEach(btn => {
           btn.onclick = () => {
-            stopArtSequence();
+            ArticulationPlayer.stop(true);
+            ArticulationPlayer.lastKey = null;
             state.ui.vocabWord = btn.getAttribute('data-vocab-word');
             state.ui.vocabQuery = '';
             state.ui.vocabArtStep = 0;
             saveState();
-            renderMain();
+            renderMain({ forceArt: state.settings.autoPlayArt !== false });
           };
         });
 
@@ -4549,6 +5197,9 @@
           const curEntry = (state.ui.vocabQuery || '').trim()
             ? analyzeCustomWord(state.ui.vocabQuery)
             : (getVocabByWord(state.ui.vocabWord) || VOCAB_LIBRARY[0]);
+
+          const vWidget = root.querySelector('[data-art-widget-root="vocab"]');
+          bindArtWidgetEvents(vWidget, curEntry, 'vocab');
 
           const vSave = root.querySelector('#vocab-save-srs');
           if (vSave) {
@@ -4601,41 +5252,42 @@
         // Pronunciation tab events
         root.querySelectorAll('[data-pron-mod]').forEach(btn => {
           btn.onclick = () => {
-            stopArtSequence();
+            ArticulationPlayer.stop(true);
+            ArticulationPlayer.lastKey = null;
             state.ui.pronModule = btn.getAttribute('data-pron-mod');
             const m = PRONUNCIATION_MODULES.find(x => x.id === state.ui.pronModule);
             state.ui.pronItemId = m.items[0].id;
             state.ui.pronArtStep = 0;
             saveState();
-            renderMain();
+            renderMain({ forceArt: state.settings.autoPlayArt !== false });
           };
         });
         root.querySelectorAll('[data-pron-item]').forEach(btn => {
           btn.onclick = () => {
-            stopArtSequence();
+            ArticulationPlayer.stop(true);
+            ArticulationPlayer.lastKey = null;
             state.ui.pronItemId = btn.getAttribute('data-pron-item');
             state.ui.pronArtStep = 0;
             saveState();
-            renderMain();
+            renderMain({ forceArt: state.settings.autoPlayArt !== false });
           };
         });
 
         if (state.activeTab === 'pronunciation') {
           const activeMod = PRONUNCIATION_MODULES.find(m => m.id === state.ui.pronModule) || PRONUNCIATION_MODULES[0];
           const activePron = activeMod.items.find(i => i.id === state.ui.pronItemId) || activeMod.items[0];
-          const vm = getVocabByWord(activePron.word);
+          const vm = getVocabByWord(activePron.word) || analyzeCustomWord(activePron.word);
+
+          const pWidget = root.querySelector('[data-art-widget-root="pron"]');
+          bindArtWidgetEvents(pWidget, vm, 'pron');
 
           const openDeep = root.querySelector('#pron-open-vocab-deep');
           if (openDeep) openDeep.onclick = () => openWordInVocab(activePron.word);
 
-          const pSlow = root.querySelector('#pron-play-slow');
-          if (pSlow) pSlow.onclick = () => VoiceEngine.speak(activePron.word, { rate: 0.6, buttonEl: pSlow });
-          const pNorm = root.querySelector('#pron-play-normal');
-          if (pNorm) pNorm.onclick = () => VoiceEngine.speak(activePron.word, { rate: 1.0, buttonEl: pNorm });
-          const pSentSlow = root.querySelector('#pron-sent-slow');
-          if (pSentSlow) pSentSlow.onclick = () => VoiceEngine.speak(activePron.sentence, { rate: 0.7, buttonEl: pSentSlow });
-          const pSentNorm = root.querySelector('#pron-sent-normal');
-          if (pSentNorm) pSentNorm.onclick = () => VoiceEngine.speak(activePron.sentence, { rate: 1.0, buttonEl: pSentNorm });
+          const pWordBtn = root.querySelector('#pron-play-word');
+          if (pWordBtn) pWordBtn.onclick = () => VoiceEngine.speak(activePron.word, { rate: state.settings.speed, buttonEl: pWordBtn });
+          const pSentBtn = root.querySelector('#pron-play-sent');
+          if (pSentBtn) pSentBtn.onclick = () => VoiceEngine.speak(activePron.sentence, { rate: state.settings.speed, buttonEl: pSentBtn });
 
           const pSave = root.querySelector('#pron-save-srs');
           if (pSave) {
@@ -4684,7 +5336,7 @@
               }
               addXp(val === 'mastered' ? 12 : 6, 'pronunciation');
               showToast(val === 'mastered' ? 'Tuyệt vời! Đã ghi nhận bạn bật chuẩn âm này.' : 'Đã lưu đánh giá để nhắc bạn ôn lại.', 'success');
-              renderMain();
+              renderMain({ autoPlayArt: false });
             };
           });
         }
@@ -4698,9 +5350,8 @@
         });
         if (state.activeTab === 'listening') {
           const activeLesson = LISTENING_LESSONS.find(l => l.id === state.ui.listenItemId) || LISTENING_LESSONS[0];
-          root.querySelectorAll('[data-lis-play]').forEach(btn => {
-            btn.onclick = () => VoiceEngine.speak(activeLesson.fullText, { rate: parseFloat(btn.getAttribute('data-lis-play')), buttonEl: btn });
-          });
+          const lisPlayBtn = root.querySelector('#lis-play-btn');
+          if (lisPlayBtn) lisPlayBtn.onclick = () => VoiceEngine.speak(activeLesson.fullText, { rate: state.settings.speed, buttonEl: lisPlayBtn });
           root.querySelectorAll('[data-pick-word]').forEach(btn => {
             btn.onclick = () => {
               const w = btn.getAttribute('data-pick-word');
@@ -4836,7 +5487,7 @@
             const category = root.querySelector('#inp-cat').value;
             const tip = root.querySelector('#inp-tip').value.trim();
             if (!en || !vi) return;
-            addPhraseToSrs({ en, viSound, vi, category, tip: tip || 'Nghe chậm 0.65x, chú ý bật rõ âm cuối rồi lặp lại 3 lần.' });
+            addPhraseToSrs({ en, viSound, vi, category, tip: tip || 'Nghe theo tốc độ bạn chọn, chú ý bật rõ âm cuối rồi lặp lại 3 lần.' });
             srsCardFlipped = false;
             renderMain();
           };
@@ -4861,11 +5512,12 @@
         const resetBtn = root.querySelector('#btn-reset-data');
         if (resetBtn) {
           resetBtn.onclick = () => {
-            stopArtSequence();
+            ArticulationPlayer.stop(true);
+            ArticulationPlayer.lastKey = null;
             state = deepClone(DEFAULT_STATE);
             saveState();
             srsCardFlipped = false;
-            showToast('Đã đặt lại dữ liệu về mặc định.', 'info');
+            showToast('Đã đặt lại dữ liệu về mặc định (tốc độ 1.0x).', 'info');
             renderMain();
           };
         }
@@ -4886,13 +5538,24 @@
       const voicePanel = document.getElementById('voice-settings-panel');
       document.getElementById('btn-voice-settings').addEventListener('click', () => voicePanel.classList.toggle('hidden'));
       document.getElementById('btn-close-voice-settings').addEventListener('click', () => voicePanel.classList.add('hidden'));
+      document.getElementById('global-speed-slider').addEventListener('input', (e) => {
+        setGlobalSpeed(parseFloat(e.target.value));
+      });
+      document.getElementById('speed-dec-btn').addEventListener('click', () => {
+        setGlobalSpeed(clampSpeed(state.settings.speed) - 0.1);
+      });
+      document.getElementById('speed-inc-btn').addEventListener('click', () => {
+        setGlobalSpeed(clampSpeed(state.settings.speed) + 0.1);
+      });
       document.querySelectorAll('.speed-opt').forEach(btn => {
-        btn.addEventListener('click', () => { state.settings.speed = Number(btn.getAttribute('data-speed')); saveState(); updateHeaderBadges(); });
+        btn.addEventListener('click', () => { setGlobalSpeed(Number(btn.getAttribute('data-speed'))); });
       });
       document.querySelectorAll('.accent-opt').forEach(btn => {
         btn.addEventListener('click', () => { state.settings.accent = btn.getAttribute('data-accent'); saveState(); updateHeaderBadges(); });
       });
       document.getElementById('btn-test-voice').addEventListener('click', (e) => {
+        hasUserInteracted = true;
+        PhonemeAudio.unlock();
         VoiceEngine.speak('Banana. Schedule. Presentation. Welcome to SpeakRoot!', { rate: state.settings.speed, buttonEl: e.currentTarget });
       });
 
