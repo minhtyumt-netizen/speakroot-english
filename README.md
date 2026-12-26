@@ -2,7 +2,14 @@
 
 Ứng dụng web tự học tiếng Anh giao tiếp dành cho người mất gốc, ưu tiên theo lộ trình thực tế: **Công việc → Giáo dục → Đời sống**.
 
-- **Trang web trực tiếp (GitHub Pages)**: https://minhtyumt-netizen.github.io/speakroot-english/
+- **Trang web trực tiếp (GitHub Pages)**: https://teaenglish.mintea.online/
+
+## Học theo chủ đề
+
+- [Văn hóa chào hỏi](https://teaenglish.mintea.online/?topic=basic-greetings) và [Giới thiệu bản thân và công việc](https://teaenglish.mintea.online/?topic=basic-intro) có tranh minh họa trong cả năm phần. Thêm `&part=vocab` để vào thẳng phần từ vựng.
+- Chọn **Tiếp tục** để chuyển từ. Sau ba từ, ôn bằng tranh, âm thanh và nghĩa. Từ trả lời sai xuất hiện lại. Mỗi nhóm được cộng 5 XP lần đầu hoàn tất.
+- Chạm biểu tượng loa trên cùng để tắt âm tự động. Mở mục lục để chuyển phần hoặc tra nhanh từ đã gặp. Tiến độ lưu trong trình duyệt trên từng thiết bị.
+- Khi thêm bài, khai báo tranh trong `lessonPictures` và đặt WebP trong `lessons/`. Kiểm tra thứ tự tình huống, mẫu câu, bài nghe, vai và câu hỏi sau khi sửa giáo trình.
 
 ## Tính năng chính
 

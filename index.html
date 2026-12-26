@@ -492,39 +492,14 @@
     }
     .tea-studio { max-width: 820px; margin-inline: auto; overflow-wrap: anywhere; }
     .tea-back { font-weight: 700; font-size: 14px; color: var(--primary); }
-    .tea-head { padding: 0 4px; }
-    .tea-head h2 { font-size: clamp(21px,3vw,26px); font-weight: 800; letter-spacing: -.6px; }
-    .tea-steps {
-      display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 3px; padding: 5px;
-      position: sticky; top: calc(var(--bar-height) + 4px); z-index: 15; border-radius: 17px;
-      box-shadow: 0 4px 14px #112b3210;
-    }
-    .tea-steps button {
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      gap: 3px; padding: 5px 0; font-weight: 700; font-size: clamp(10px,3vw,14px);
-      color: var(--muted-foreground); border-radius: 12px;
-    }
-    .tea-steps button span { width: 21px; height: 21px; line-height: 21px; border-radius: 50%; background: var(--content); font-size: 12px; }
-    .tea-steps .done span { background: var(--tint); color: var(--primary); }
-    .tea-steps [aria-current] { background: var(--primary); color: var(--primary-foreground); }
-    .tea-steps [aria-current] span { background: var(--card); color: var(--primary); }
-    .tea-steps .tea-svg { width: 100%; }
-    .tea-studio :is(button, input, [data-word-strip]) { scroll-margin-block-start: 75px; }
-    .tea-studio :is([data-topic-ctx], [data-topic-rp]) { white-space: normal; padding: 6px; }
+    .tea-studio [data-topic-rp]{white-space:normal;padding:6px}
+    .tea-studio :is(button,input){scroll-margin-block:10px 80px}
     .tea-studio [data-topic-q][aria-pressed="true"]:not(:disabled) {
       background: var(--tint); color: var(--primary); border-color: var(--primary);
     }
     .tea-studio [data-topic-q]:disabled { cursor: default; }
     .tea-hint { font-size: 14px; color: var(--muted-foreground); line-height: 1.6; }
     .tea-hint b { color: var(--primary); }
-    .tea-studio [data-topic-vocab][aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
-    @media (min-width: 600px) {
-      .tea-steps button { flex-direction: row; gap: 7px; }
-    }
-    @media (max-height: 560px) {
-      .tea-steps { position: static; }
-      .tea-studio :is(button, input, [data-word-strip]) { scroll-margin-block-start: 0; }
-    }
     @media (prefers-reduced-motion: reduce) {
       .fade-in, .wave-bar { animation: none; }
       button { transition: none !important; }
@@ -635,16 +610,8 @@
       .ipa-box .ipa-row button,.ipa-listen .ipa-row button{padding-inline:7px;font-size:14px}
     }
     .tea-culture,.scene-body,.scene-feedback,.intro-maker,.intro-fields {display:grid;gap:12px;grid-template-columns:minmax(0,1fr);font-size:15px;line-height:1.55}
-    .tea-culture{scroll-margin-top:calc(var(--bar-height) + 78px)}
-    @media(max-height:560px){.tea-culture{scroll-margin-top:calc(var(--bar-height) + 10px)}}
-    .scene-tabs,.scene-actions,.scene-choice,.scene-lead,.scene-speech{display:flex;gap:8px;align-items:center}
-    .scene-tabs button{flex:1 0 auto;padding:8px 13px;font-size:14px}
+    .scene-actions,.scene-choice,.scene-speech{display:flex;gap:8px;align-items:center}
     .tea-culture button,.intro-maker button{min-height:46px;font-weight:700;border-radius:13px}
-    .scene-card{overflow:hidden}
-    .scene-lead{justify-content:space-between;background:linear-gradient(110deg,#09483f,#167662);color:white;padding:16px 18px 0}
-    .scene-lead>div{padding-bottom:17px}
-    .scene-lead span{font-size:13px;font-weight:700;color:#cbf5db}
-    .scene-lead svg{width:clamp(76px,22vw,125px);align-self:flex-end;flex:none}
     .scene-lead h3,.intro-maker h3{font-size:clamp(18px,3vw,22px);line-height:1.32;font-weight:800;margin-top:4px}
     .scene-body,.intro-maker{padding:clamp(14px,3vw,24px)}
     .scene-speech,.scene-feedback,.intro-maker blockquote{padding:14px;background:var(--content);border-radius:16px}
@@ -662,16 +629,152 @@
     .intro-fields label{font-weight:700;font-size:14px;min-width:0}
     .intro-fields :is(input,select){width:100%;min-height:46px;padding:9px 11px;margin-top:5px;border-radius:12px;background:var(--content);color:var(--foreground);font-weight:500;border:1px solid var(--border)}
     .intro-maker blockquote{border-left:4px solid var(--primary)}
-    .tea-studio .topic-contexts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-    .tea-studio :is([data-topic-ctx],[data-topic-rp],[data-model-reply]){min-height:44px}
     @media(min-width:550px){.intro-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:450px){.tea-studio .topic-contexts{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-actions{flex-wrap:wrap}}
+    @media(max-width:450px){.scene-actions{flex-wrap:wrap}}
 
     /* First paint while the inline lessons and scripts are in transit. */
     .tea-loading > :not(#tea-startup) { display: none !important; }
     #tea-startup { display: grid; justify-items: center; gap: 12px; padding: 22vh 20px 0; font: 15px/1.5 system-ui,sans-serif; color: var(--muted-foreground); }
     #tea-startup strong { display: flex; align-items: center; gap: 10px; font-size: 24px; color: var(--primary); }
     #tea-startup progress { width: 160px; height: 7px; accent-color: var(--primary); }
+
+    /* Focused lessons. The garden is a secondary path for revisiting a section. */
+    .lesson-mode {--card:#fffdf5;--primary:#276527;--foreground:#163c20;--content:#edf5da;--secondary:#fffef9;--secondary-foreground:#1e5026;--border:#ccdcbf;background:#eaf1df}
+    .lesson-mode>header,.lesson-mode #mobile-bottom-nav{display:none}
+    .lesson-mode #app-main{padding:0;max-width:920px}
+    .lesson-mode #toast{pointer-events:none;bottom:auto;top:8px}
+    .tea-art,.tea-buddy{clip-path:inset(0 0 4%)}
+    .tea-art{transform:none;object-fit:contain;right:2%;bottom:6%;width:39%;max-height:85%;filter:drop-shadow(0 12px 10px #00372a40)}
+    .road-cover{width:56px;height:56px;border-radius:18px;object-fit:cover}
+    .tea-topic[data-open-topic] .tea-icon{display:none}
+    .tea-studio{max-width:620px;min-height:100dvh;background:var(--card);padding:6px clamp(14px,4vw,26px) 20px;box-shadow:0 10px 60px #344d1714}
+    .tea-studio button,.tea-studio summary{min-height:44px;border-radius:14px;font-weight:700;cursor:pointer}
+    .tea-studio button:disabled{cursor:default}
+    .tea-studio :is(button,summary):focus-visible{outline:3px solid #c18a32;outline-offset:2px}
+    .tea-studio [hidden]{display:none!important}
+    .lesson-top,.lesson-title b,.lesson-meter,.lesson-foot,.word-label,.word-tools,.tea-says,.word-note button,.garden button{display:flex;align-items:center;gap:10px}
+    .lesson-top button{min-width:44px;display:grid;place-items:center;color:var(--primary)}
+    .lesson-top{gap:0}
+    .lesson-title{flex:1;padding-left:44px;line-height:1.25}
+    .lesson-title b{white-space:nowrap;font-size:clamp(16px,5vw,19px);gap:2px;font-weight:800;letter-spacing:-.7px}
+    .lesson-title small{font-size:12px;color:var(--muted-foreground)}
+    .lesson-top [aria-pressed=true]{background:var(--content)}
+    .lesson-meter{margin:6px 4px 10px;gap:14px;font-size:14px}
+    .lesson-meter div{flex:1;border-radius:12px;background:var(--content);height:10px;box-shadow:inset 0 1px 3px #263c0a18}
+    .lesson-meter i{display:block;height:100%;background:linear-gradient(90deg,#57932a,#82bf37);border-radius:inherit;position:relative}
+    .lesson-meter i:before,.lesson-meter i:after{content:'';position:absolute;right:0;top:-7px;background:#559327;width:10px;height:8px;border-radius:0 90%}
+    .lesson-meter i:after{transform:scaleX(-1);right:-9px;background:#86bc36}
+    .lesson-name{font-size:clamp(19px,5.8vw,25px);font-weight:800;text-align:center;line-height:1.25;margin-bottom:15px;letter-spacing:-.65px;text-wrap:balance;outline:none}
+    .word-layout,.word-copy,.recall{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:center}
+    .word-copy{align-content:center;gap:9px}
+    .word-picture,.story-picture{width:100%;max-width:430px;aspect-ratio:4/3;margin-inline:auto;object-fit:cover;object-position:center 38%;border-radius:22px;display:block}
+    .word-picture{max-height:36svh}
+    .story-picture{max-height:26svh;max-width:350px;border-radius:16px}
+    .word-label{justify-content:center;gap:12px}
+    .word-label h3{font-weight:800;font-size:clamp(25px,7vw,33px);letter-spacing:-1px;line-height:1.18}
+    .word-label h3:first-letter{text-transform:uppercase}
+    .word-label .ipa-text{font-size:18px;font-weight:500;line-height:1.45;margin-top:3px}
+    .word-label button{background:var(--content);color:var(--primary);display:grid;place-items:center;min-width:46px;height:50px}
+    .word-audio svg{width:26px;height:26px}
+    .word-label #topic-vocab-save-srs{background:none;min-width:44px}
+    .word-gloss{font-size:18px;text-align:center;font-weight:500;line-height:1.4}
+    .tea-says{gap:6px;justify-content:center;line-height:1.45}
+    .tea-buddy{width:clamp(72px,22vw,100px);height:auto;aspect-ratio:1;object-fit:contain}
+    .tea-says>div{border-radius:20px 20px 20px 5px;background:var(--content);padding:10px 15px;font-weight:600;text-align:left}
+    .tea-says button{font-size:16px;text-align:left;display:flex;align-items:center;gap:10px}
+    .tea-says button svg{width:18px;color:var(--primary)}
+    .word-tools button,.word-note button,.recall button{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;line-height:1.4}
+    .word-tools button{flex:1;font-size:14px;border:1.5px solid var(--primary);padding-inline:2px;min-height:48px}
+    .word-note summary,.garden summary{color:var(--primary);padding:10px;text-align:center;font-size:14px}
+    .word-note p{margin-bottom:8px}
+    .word-note button{color:var(--primary);text-align:left}
+    .lesson-foot{position:sticky;bottom:0;z-index:5;padding:10px 0 max(12px,env(safe-area-inset-bottom));background:var(--card)}
+    .tea-studio .lesson-foot button,.tea-studio #topic-done-culture{min-height:52px;padding:7px 16px;font-size:17px;font-weight:800;border-radius:16px}
+    .lesson-foot .btn-primary,.tea-studio #topic-done-culture{flex:1;background:linear-gradient(#388532,#246720);box-shadow:0 4px #154b1e;color:#fff}
+    .lesson-foot button:disabled,.tea-studio #topic-done-culture:disabled{opacity:.45;box-shadow:none}
+    .tea-studio .scene-lead{background:transparent;color:inherit;display:grid;justify-content:stretch;text-align:center;padding:0}
+    .scene-lead>div{padding:0 8px}
+    .tea-studio .surface-card{box-shadow:none;border:none;padding:0}
+    .tea-studio .scene-body{padding:12px 2px}
+    .tea-studio .scene-card{overflow:visible}
+    .tea-studio button[data-speaking=true]{font-size:13px;max-width:100%}
+    .tea-studio .lesson-top button:focus-visible{outline-offset:0}
+    .tea-studio .scene-speech button[data-speaking=true],.tea-studio .word-audio[data-speaking=true]{font-size:0}
+    .tea-studio .lesson-foot{margin-top:4px}
+    .tea-studio .lesson-foot .btn-primary{min-width:0}
+    .tea-studio .scene-feedback{scroll-margin-bottom:85px}
+    .tea-studio .scene-feedback .tea-buddy{width:62px}
+    .tea-studio .garden details button{text-align:left;justify-content:start}
+    .tea-studio .garden details button:hover,.tea-studio .garden details button[aria-current]{background:var(--content)}
+    .tea-studio .garden details{border-bottom:1px solid var(--border)}
+    .garden-path .garden-tree{transform-origin:90% 100%;transform:scale(var(--growth))}
+    .garden-path button{box-shadow:0 3px 0 #2354141a}
+    .garden-path button:before{content:"";position:absolute;height:24px;left:21px;top:40px;border-left:3px dotted #84ab62;z-index:-1;transform:rotate(-32deg)}
+    .garden-path button:nth-child(n+3):before{transform:rotate(34deg)}
+    .garden-path button:last-of-type:before{display:none}
+    .tea-studio .scene-actions button{min-height:44px}
+    .tea-studio[data-part=practice] h3,.recall h3{font-size:18px;font-weight:800;text-align:center}
+    .recall{text-align:center;gap:10px;margin-top:8px}
+    .recall-options,.photo-options{display:grid;gap:9px}
+    .recall .recall-options button{justify-content:center;min-height:48px}
+    .photo-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .recall .photo-options button{display:block;padding:3px;font-size:17px}
+    .option-img{border-radius:11px;aspect-ratio:4/3;width:100%;object-fit:cover}
+    .recall .story-picture{max-height:22svh;max-width:290px}
+    .recall .sound-prompt{background:var(--content);color:var(--primary);height:96px}
+    .tea-studio .ipa-box .ipa-row h3{text-align:center;font-size:16px}
+    .tea-studio .ipa-box .ipa-row button{flex:none;font-size:14px}
+    .tea-studio .ipa-row:not(:has(h3)) button{flex:1}
+    .tea-studio .ipa-box{padding:0;border:0;gap:8px}
+    .tea-studio .ipa-strip{padding:2px;gap:4px;justify-content:center}
+    .tea-studio .ipa-strip button{flex:none}
+    .tea-studio .ipa-box [data-picture] dl{font-size:14px;min-height:auto}
+    .tea-studio .ipa-box .ipa-diagram{margin-bottom:8px}
+    .garden{margin:auto;background:var(--card);color:var(--foreground);border:0;border-radius:24px;padding:14px 20px 22px;width:min(390px,95vw);max-height:90dvh;overscroll-behavior:contain}
+    .garden::backdrop{background:#05291588;backdrop-filter:blur(4px)}
+    .garden button{width:100%;justify-content:center;padding:8px}
+    .garden form button{width:44px}
+    .garden>button{margin-top:8px}
+    .garden-path{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:10px;background:var(--content)}
+    .garden-path button{width:fit-content;margin:4px 0;position:relative;border-radius:30px;padding:6px 14px 6px 6px;background:var(--card);font-size:14px}
+    .garden-path span{border-radius:50%;width:34px;line-height:34px;background:var(--primary);color:var(--primary-foreground)}
+    .garden-path button:nth-child(even){margin-left:15%}
+    .garden-path button:nth-child(3){margin-left:25%}
+    .garden-path button[aria-current]{box-shadow:0 0 0 2px var(--primary)}
+    .garden-tree{position:absolute;z-index:-1;right:0;bottom:0;width:42%;height:45%;object-fit:cover;border-radius:80% 0 0 0}
+    @media(min-width:700px){
+      .lesson-mode #app-main{padding:28px 18px}
+      .tea-studio{border-radius:30px;padding:20px 30px;min-height:0}
+      .tea-studio[data-part=vocab]:has(.word-layout){max-width:870px}
+      .word-layout{grid-template-columns:1fr 1fr;gap:24px;align-items:center;margin:25px 0}
+      .word-picture{max-height:none}
+      .show-mouth .word-copy{position:sticky;top:30px;align-self:start}
+      .lesson-name{margin-bottom:22px}
+      .lesson-foot{max-width:520px;margin-inline:auto}
+    }
+    @media(max-width:360px){
+      .lesson-title{padding-left:16px}
+      .word-label{gap:5px}
+      .word-label h3{font-size:21px}
+      .word-gloss{font-size:16px}
+      .word-tools button,.tea-studio .ipa-box .ipa-row button{font-size:13px}
+      .word-tools{gap:5px}
+      .word-tools button{gap:3px}
+    }
+    @media(max-height:730px) and (max-width:699px){
+      .word-picture{max-height:29svh;max-width:44svh}
+      .word-copy,.word-layout{gap:6px}
+      .tea-buddy{width:64px}
+      .lesson-name{margin-bottom:9px}
+      .lesson-foot{padding-top:6px}
+    }
+    @media(prefers-color-scheme:dark){
+      .lesson-mode{--card:#17241c;--content:#273e2a;--foreground:#f1fae9;--secondary:#1b2a20;--secondary-foreground:#e9fbe0;--primary:#a1df85;--border:#405c40;background:#0e1912}
+    }
+    @media(prefers-reduced-motion:no-preference){
+      .word-picture,.tea-buddy{animation:fadeSlide .25s ease-out}
+    }
+
   </style>
 </head>
 <body class="tea-loading bg-[var(--background)] text-[var(--foreground)] min-h-screen">
@@ -1021,6 +1124,12 @@
           merged.profile = Object.assign(deepClone(DEFAULT_STATE.profile), parsed.profile || {});
           merged.ui = Object.assign(deepClone(DEFAULT_STATE.ui), parsed.ui || {});
           merged.topicProgress = (parsed.topicProgress && typeof parsed.topicProgress === 'object') ? parsed.topicProgress : {};
+          // Previously viewing any three words earned this milestone. Preserve it once.
+          for (const tp of Object.values(merged.topicProgress)) {
+            if(!tp || typeof tp!=='object')continue;
+            tp.vocabSeen ||= {};
+            tp.wordsComplete ??= Object.keys(tp.vocabSeen).length >= 3;
+          }
           // Keep default speed strictly at 1.0x until user explicitly adjusts it
           if (!(parsed.settings && parsed.settings.userAdjustedSpeed === true)) {
             merged.settings.speed = 1.0;
@@ -4275,7 +4384,7 @@
             const done=()=>{
               if(!current())return;
               cancelAnimationFrame(this.frame);
-              if(state.settings.loopArt) {
+              if(state.settings.loopArt && !view.root.closest('[hidden]')) {
                 view.status('Đến lượt bạn · Chuẩn bị lặp lại');
                 later(whole?sayWord:()=>step(0),1900);
               } else finish('Đến lượt bạn · Đọc liền mạch');
@@ -4629,7 +4738,10 @@
         const axis = isWord ? 'pronunciation' : practice.axis;
         dailyProgress(state)[axis === 'speaking' ? 'speak' : 'pron'] = true;
         let xp = 0;
-        if (pass && !isWord && !practice.rewarded.has(practice.target)) {
+        const earned=state.activeTab==='topic' ? (getTopicProgress(state.ui.activeTopicId).spoken ||= []) : null;
+        const key=document.querySelector('.intro-maker')?'intro-builder':practice.target;
+        if (pass && !isWord && !practice.rewarded.has(practice.target) && !earned?.includes(key)) {
+          earned?.push(key);
           practice.rewarded.add(practice.target);
           xp = practice.points;
           addXp(xp, axis);
@@ -4937,7 +5049,7 @@
         const steps=splitIPA(entry.ipa);
         if (!steps.length) return '<p>Chưa có phiên âm đã kiểm tra cho từ này. Bạn có thể nghe cả từ và ghi âm để đối chiếu.</p>';
         return `<section data-art-widget-root="${scope}" class="ipa-box" aria-label="Luyện từng âm">
-          <div class="ipa-row"><h3>Luyện từng âm</h3>
+          <div class="ipa-row">${scope==='topic'?'<button class="btn-secondary" data-mouth>← Xem tranh</button>':''}<h3>${scope==='topic'?escapeHtml(entry.word):'Luyện từng âm'}</h3>
             <button type="button" class="btn-secondary" data-open-speed-sheet aria-label="Tốc độ đọc"><span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
           </div>
           <p>Chạm từng âm từ trái sang phải. Nhìn chấm vàng, nghe rồi đọc theo.</p>
@@ -4984,7 +5096,7 @@
               else VoiceEngine.speak(entry.word,{buttonEl:mainButton});
               return;
             }
-            root.scrollIntoView({block:'start',behavior:'instant'});
+            if(scope!=='topic')root.scrollIntoView({block:'start',behavior:'instant'});
             ArticulationPlayer.play(entry,scope,{whole:true});
           };
         }
@@ -5122,8 +5234,8 @@
 
       function getTopicProgress(topicId) {
         if (!state.topicProgress || typeof state.topicProgress !== 'object') state.topicProgress = {};
-        if (!state.topicProgress[topicId]) {
-          state.topicProgress[topicId] = { culture: false, vocabSeen: {}, phrases: false, practice: false, quizScore: null };
+        if (!state.topicProgress[topicId] || typeof state.topicProgress[topicId]!=='object') {
+          state.topicProgress[topicId] = { culture: false, vocabSeen: {}, wordsComplete:false, phrases: false, practice: false, quizScore: null };
         }
         return state.topicProgress[topicId];
       }
@@ -5131,7 +5243,7 @@
       function topicSections(tp) {
         return [
           { id: 'culture', label: 'Văn hóa', done: !!tp.culture },
-          { id: 'vocab', label: 'Từ vựng', done: Object.keys(tp.vocabSeen || {}).length >= 3 },
+          { id: 'vocab', label: 'Từ vựng', done: !!tp.wordsComplete },
           { id: 'phrases', label: 'Mẫu câu', done: !!tp.phrases },
           { id: 'practice', label: 'Nghe nói', done: !!tp.practice },
           { id: 'quiz', label: 'Kiểm tra', done: typeof tp.quizScore === 'number' && tp.quizScore >= 4 }
@@ -5145,7 +5257,9 @@
       function nextSection(topicId) {
         const steps = topicSections(getTopicProgress(topicId));
         const current = topicId === state.ui.activeTopicId && steps.find(s => s.id === state.ui.topicSection);
-        return (current && !current.done ? current : steps.find(s => !s.done)) || steps[0];
+        const submitted=current?.id==='quiz' && current.done && getTopicProgress(topicId).quizSession?.submitted;
+        if(current && state.ui.lastLesson===topicId && !submitted)return current;
+        return steps.find(s => !s.done) || steps[0];
       }
 
       function openTopic(topicId, section) {
@@ -5158,16 +5272,17 @@
         ArticulationPlayer.lastKey = null;
         if (state.ui.activeTopicId !== topicId) {
           const previous=getTopicProgress(state.ui.activeTopicId);
-          previous.cursor={section:state.ui.topicSection, word:state.ui.topicVocabIdx, context:state.ui.topicPhraseCtx, role:state.ui.topicRoleplayIdx};
+          previous.cursor={section:state.ui.topicSection, word:state.ui.topicVocabIdx, context:state.ui.topicPhraseCtx, role:state.ui.topicRoleplayIdx, mouth:!!state.ui.topicMouth, sound:state.ui.topicArtStep};
           const cursor=getTopicProgress(topicId).cursor;
           state.ui.topicVocabIdx=cursor?.word || 0;
+          state.ui.topicMouth=!!cursor?.mouth;
+          state.ui.topicArtStep=cursor?.sound || 0;
           state.ui.topicPhraseCtx=cursor?.context || 'work';
           state.ui.topicRoleplayIdx=cursor?.role || 0;
           state.ui.topicSection=section || cursor?.section || nextSection(topicId).id;
         } else state.ui.topicSection = section || nextSection(topicId).id;
         state.ui.activeTopicId = topicId;
         state.ui.lastLesson = topicId;
-        state.ui.topicArtStep = 0;
         switchTab('topic');
       }
 
@@ -5209,6 +5324,11 @@
       // ============================================================
       function teaIcon(name) {
         const paths = {
+          volume:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+          mute:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
+          list:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
+          lips:'M2 12Q9 4 12 8Q15 4 22 12Q12 24 2 12M2 12h20',
+          bookmark:'M6 3h12v18l-6-4-6 4z',
           arrow: 'M4 12h16m-7-7 7 7-7 7',
           back: 'M20 12H4m7-7-7 7 7 7',
           next: 'm9 6 6 6-6 6',
@@ -5227,56 +5347,7 @@
         return `<svg class="tea-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
       }
 
-      // Inline illustration keeps the lesson card self-contained and crisp at any size.
-      const teaIllustration = `
-        <svg class="tea-art" viewBox="0 0 310 260" aria-hidden="true" fill="none">
-          <defs>
-            <linearGradient id="ceramic" x2="1" y2=".3">
-              <stop stop-color="#ffedcc"/><stop offset=".45" stop-color="#fffef3"/><stop offset="1" stop-color="#ffefcf"/>
-            </linearGradient>
-            <path id="twinkle" d="M0-11Q1-1 9 0 1 1 0 11-1 1-9 0-1-1 0-11" fill="#ffe688"/>
-          </defs>
-          <circle cx="171" cy="144" r="111" fill="#90f8c0" fill-opacity=".1"/>
-          <ellipse cx="164" cy="227" rx="131" ry="13" fill="#003e39" opacity=".28"/>
-          <g fill="#53ce96">
-            <path d="M81 211Q4 194 20 141q54 13 61 70" />
-            <path d="M67 191Q29 136 59 97q28 32 8 94" fill="#8ae09c"/>
-            <path d="M230 207Q222 129 284 112q1 62-54 95" fill="#9dea97"/>
-            <path d="M229 218q25-58 73-50-9 48-73 50"/>
-          </g>
-          <path d="M36 162l43 50m-21-93 8 71m203-52-39 69m49-22-50 32" stroke="#08725f" stroke-width="3" stroke-linecap="round"/>
-          <g transform="rotate(-3 160 200)">
-            <path d="M79 200h161v26H79a13 13 0 0 1 0-26" fill="#ff9f68"/>
-            <path d="M83 205h157q-6 8 0 16H83a8 8 0 0 1 0-16" fill="#fff4db"/>
-            <path d="M87 212h148" stroke="#f9dab0" stroke-width="2"/>
-            <path d="M176 205h17v29l-9-6-8 6" fill="#e85e42"/>
-          </g>
-          <g transform="rotate(4 159 183)">
-            <path d="M65 172h167a14 14 0 0 1 0 28H65z" fill="#ffd369"/>
-            <path d="M65 177h159a9 9 0 0 1 0 18H65q6-9 0-18" fill="#fffced"/>
-            <path d="M70 186h141" stroke="#efd6aa" stroke-width="2"/>
-          </g>
-          <ellipse cx="155" cy="178" rx="61" ry="8" fill="#c66943" opacity=".35"/>
-          <path d="M204 112c49-19 48 40-9 39" stroke="#fff3d6" stroke-width="14"/>
-          <path d="M83 99q0 77 57 81h19q54-5 55-81" fill="url(#ceramic)"/>
-          <ellipse cx="148.5" cy="99" rx="65.5" ry="14" fill="#fffef5"/>
-          <ellipse cx="148.5" cy="100" rx="57" ry="9" fill="#a85a23"/>
-          <ellipse cx="148.5" cy="103" rx="53" ry="6" fill="#db8a3a"/>
-          <path d="M108 104q10-5 23-3" stroke="#ffe3a4" stroke-linecap="round" stroke-width="3"/>
-          <path d="M173 100q27-5 27 6v31" stroke="#d1a765" stroke-width="2"/>
-          <path d="m200 131 10 7v16h-20v-16Z" fill="#56ba84"/><circle cx="200" cy="138" r="2.2" fill="white"/>
-          <g fill="#223a36"><ellipse cx="118" cy="131" rx="4" ry="6"/><ellipse cx="166" cy="131" rx="4" ry="6"/></g>
-          <g fill="#ffad92"><ellipse cx="108" cy="142" rx="8" ry="4"/><ellipse cx="176" cy="142" rx="8" ry="4"/></g>
-          <path d="M134 141q8 11 16 0" stroke="#223a36" stroke-width="4" stroke-linecap="round"/>
-          <path d="M122 74c-17-21 12-24-1-42m22 42c-10-10 7-16 0-26" stroke="#c6ffdb" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
-          <g transform="rotate(-9 213 50)">
-            <path d="M199 71l-16 11 3-17q-13-9-13-22 0-28 41-28 42 0 42 29 0 32-57 27" fill="#f8ffde"/>
-            <text x="214" y="55" text-anchor="middle" font-size="31" font-weight="800" fill="#095e53">Hi!</text>
-          </g>
-          <use href="#twinkle" x="79" y="62"/><use href="#twinkle" x="264" y="87"/>
-          <use href="#twinkle" x="37" y="214"/><circle cx="284" cy="57" r="3" fill="#aff6cd"/>
-          <circle cx="46" cy="79" r="3" fill="#aff6cd"/>
-        </svg>`;
+      const teaIllustration = '<img class="tea-art" src="./lessons/tea-00.webp" alt="">';
 
       function renderOverview() {
         const p = state.profile;
@@ -5314,7 +5385,7 @@
               ${teaIllustration}
               <div class="tea-eyebrow">${escapeHtml(topic.levelLabel)}</div>
               <h3>${escapeHtml(topic.title)}</h3>
-              <p class="tea-next">${pct === 100 ? 'Đã hoàn thành cả 5 phần' : 'Phần ' + (steps.findIndex(s => s.id === next.id) + 1) + ' · ' + next.label}</p>
+              <p class="tea-next">${pct===100?'Đã hoàn thành cả 5 phần':next.id==='vocab'?'Từ vựng · '+(state.ui.topicVocabIdx+1)+'/'+topic.vocab.length:'Phần '+(steps.findIndex(s=>s.id===next.id)+1)+' · '+next.label}</p>
               <div class="tea-progress" aria-label="Tiến độ chủ đề">
                 ${steps.map(s => `<i class="${s.done ? 'done' : ''}"></i>`).join('')}
                 <b>${pct}%</b>
@@ -5368,6 +5439,7 @@
                   const tag = ready ? 'button' : 'div';
                   return `
                     <${tag} ${ready ? 'type="button" data-open-topic="' + item.id + '"' : ''} class="tea-topic">
+                      ${ready?picture(percent===100?'s11':lessonPictures[item.id].culture[0],'','road-cover'):''}
                       <span class="tea-icon">${percent === 100 ? teaIcon('check') : escapeHtml(item.num)}</span>
                       <span>
                         <b>${escapeHtml(item.title)}</b>
@@ -5404,38 +5476,310 @@
       // ============================================================
       // 8B. TOPIC LEARNING STUDIO (5-PART INTERACTIVE VIEW)
       // ============================================================
+      // A scene belongs to the word, not its position in the learning queue.
+      const lessonPictures = {
+        'basic-greetings': {
+          words: {
+            'hello':[0,'Linh vẫy tay chào ở quán cà phê','Hello!'],
+            'good morning':[1,'Minh đến văn phòng lúc 8 giờ sáng','Good morning, Linh!'],
+            'good afternoon':[2,'Hai đồng nghiệp gặp nhau lúc 3 giờ chiều','Good afternoon, Emma!'],
+            'good evening':[3,'Minh vừa đến lớp khi trời đã tối','Good evening, Ms. Lee!'],
+            'good night':[4,'Linh chuẩn bị đi ngủ','Good night! See you tomorrow.'],
+            'nice to meet you':[5,'Minh bắt tay Emma trong lần gặp đầu tiên','Nice to meet you, Emma!'],
+            'nice to see you':[6,'Hai người bạn gặp lại nhau ở nhà ga','Nice to see you again!'],
+            'how are you':[7,'Minh hỏi thăm Alex bên tách cà phê','How are you, Alex?'],
+            'excuse me':[8,'Linh xin phép hỏi nhân viên lễ tân','Excuse me, can you help me?'],
+            'goodbye':[9,'Minh chào tạm biệt ở sân bay','Goodbye, Linh!'],
+            'see you later':[10,'Hai bạn chia tay và hẹn gặp lại sau','See you later, Emma!'],
+            'have a good day':[11,'Người pha trà gửi lời chúc đến khách','Have a good day!']
+          },
+          culture:['g03','g05','s00','s01','s02','s03'],
+          phrases:['s04','g05','g01','g02','g03','s05','s10','s03','g06','s02','g03','g10'],
+          listen:['g05','s00','s03','g11'], roles:['s04','g03'],
+          quiz:['g03','s00','g02','s04','s05','s02']
+        },
+        'basic-intro': {
+          words: {
+            name:[0,'Linh chỉ vào thẻ tên của mình'],
+            from:[1,'Minh giới thiệu quê hương qua tấm bưu thiếp'],
+            live:[2,'Linh cầm chìa khóa trước nhà mình'],
+            work:[3,'Minh đang trình bày số liệu bán hàng'],
+            designer:[4,'Linh chọn màu và vẽ trên bảng điện tử'],
+            student:[5,'Minh mang sách đến trường'],
+            study:[6,'Linh ghi chép trong thư viện'],
+            English:[7,'Minh luyện tiếng Anh với Emma'],
+            hobby:[8,'Alex thích bóng đá, nhiếp ảnh và chơi đàn','My hobby is playing the guitar.'],
+            reading:[9,'Linh thư giãn với một cuốn sách'],
+            music:[10,'Minh đeo tai nghe và thưởng thức nhạc'],
+            also:[11,'Linh cũng thích nghe nhạc như Emma']
+          },
+          culture:['i00','s06','s07','s08'],
+          phrases:['s09','i04','s07','s10','i06','i07','i01','i02','i09','s08'],
+          listen:['s07','s06','i04','s08'], roles:['s09','s10','s08'],
+          quiz:['s07','i02','s07','s10','i09','i11']
+        }
+      };
+      function pictureUrl(key) {
+        const folder = {g:'greetings',i:'intro',s:'scene',t:'tea'}[key[0]];
+        return './lessons/' + folder + '-' + key.slice(1) + '.webp';
+      }
+      function wordPicture(topic,entry) {
+        const [number,alt,line] = lessonPictures[topic.id].words[entry.word];
+        const prefix=topic.id==='basic-greetings'?'g':'i';
+        return {key:prefix+String(number).padStart(2,'0'),alt,line:line || entry.meaning.example.en};
+      }
+      function picture(key,alt='',cls='story-picture') {
+        return `<img class="${cls}" decoding="async" src="${pictureUrl(key)}" alt="${escapeHtml(alt)}">`;
+      }
+      function teaSays(content,mood='t00') {
+        return `<div class="tea-says">${picture(mood,'','tea-buddy')}<div>${content}</div></div>`;
+      }
+      function lessonMenu(topic,tp,section) {
+        const steps=topicSections(tp);
+        return `<dialog class="garden" aria-label="Hành trình học">
+          <form method="dialog" class="tea-row"><b>Hành trình · ${getTopicPercent(topic.id)}%</b>
+            <button aria-label="Đóng hành trình">✕</button></form>
+          <div class="garden-path" style="--growth:${0.58+getTopicPercent(topic.id)*.0042}">
+            ${steps.map((s,i)=>`<button data-topic-sec="${s.id}" ${s.id===section?'aria-current="step"':''}>
+              <span>${s.done?'✓':i+1}</span>${s.label}${s.id===section?' · Đang học':''}</button>`).join('')}
+            ${picture('s11','','garden-tree')}
+          </div>
+          <details><summary>Tra nhanh từ vựng</summary>
+            ${topic.vocab.map((v,i)=>`<button data-topic-vocab="${i}" ${section==='vocab'&&i===state.ui.topicVocabIdx?'aria-current="true"':''} lang="en">${escapeHtml(v.word)} ${tp.vocabSeen[v.word]?'✓':''}</button>`).join('')}
+          </details>
+          ${section==='culture'?`<details><summary>Xem lại tình huống</summary>
+            ${topic.cultureRules.map((item,i)=>`<button data-scene="${i}">${i+1}. ${escapeHtml(item.title)}</button>`).join('')}
+          </details>`:''}
+          ${section==='phrases'?`<details><summary>Chọn mẫu câu theo tình huống</summary>
+            ${topic.phrases.map((item,i)=>`<button data-line="${i}">${i+1}. ${escapeHtml(item.situation)}</button>`).join('')}
+          </details>`:''}
+          ${section==='practice'?`<details><summary>Nghe lại một câu</summary>
+            ${topic.connectedListening.map((item,i)=>`<button data-listen-at="${i}">${i+1}. ${escapeHtml(item.title)}</button>`).join('')}
+          </details>`:''}
+          <button data-open-speed-sheet class="btn-secondary">Tốc độ và giọng đọc · <span data-speed-badge>${formatSpeed(state.settings.speed)}</span></button>
+          <button data-jump="overview" class="btn-secondary">Về lộ trình</button>
+        </dialog>`;
+      }
+      function lessonBar(topic,tp,section,position,total) {
+        const label=topicSections(tp).find(s=>s.id===section).label;
+        return `<div class="lesson-top">
+          <button data-jump="overview" aria-label="Thoát về lộ trình">✕</button>
+          <button class="lesson-title" data-map aria-haspopup="dialog" aria-label="Hành trình học, ${label}">
+            <b>TeaEnglish<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#75ad37" d="M12 20C14 6 2 6 2 6q0 10 9 10v5h2v-8Q22 13 22 2 9 4 12 20"/></svg></b>
+            <small>${label} ▾</small>
+          </button>
+          <button data-quiet aria-pressed="${!!state.settings.topicQuiet}" aria-label="Học trong im lặng" title="Học trong im lặng">${teaIcon(state.settings.topicQuiet?'mute':'volume')}</button>
+          <button data-map aria-label="Mở mục lục" aria-haspopup="dialog">${teaIcon('list')}</button>
+        </div>
+        <div class="lesson-meter"><div><i style="width:${100*position/total}%"></i></div><b>${position}/${total}</b></div>
+        <h2 tabindex="-1" class="lesson-name">${escapeHtml(topic.title)}</h2>
+        ${lessonMenu(topic,tp,section)}`;
+      }
+      function lessonFooter(main,back='') {
+        return `<div class="lesson-foot">${back}${main}</div>`;
+      }
+      function renderWordCard(topic,i) {
+        const entry=topic.vocab[i], m=entry.meaning;
+        const pic=wordPicture(topic,entry);
+        const art=state.ui.topicMouth;
+        return `<div class="word-layout ${art?'show-mouth':''}">
+          <div class="word-stage">
+            ${art?'':picture(pic.key,pic.alt,'word-picture')}
+            <div ${art?'':'hidden'}>${renderArticulationWidget(entry,'topic')}</div>
+          </div>
+          <div class="word-copy">
+            <div class="word-label">
+              <button class="word-audio" data-speak-text="${escapeHtml(entry.word)}" aria-label="Nghe phát âm">${teaIcon('volume')}</button>
+              <div><h3 lang="en">${escapeHtml(entry.word)}</h3><span class="ipa-text">${escapeHtml(entry.ipa)}</span></div>
+              <button id="topic-vocab-save-srs" aria-label="Lưu vào ôn tập" title="Lưu vào ôn tập">${teaIcon('bookmark')}</button>
+            </div>
+            <p class="word-gloss">${escapeHtml(m.core)}</p>
+            ${teaSays(`<button lang="en" data-speak-text="${escapeHtml(pic.line)}">${escapeHtml(pic.line)} ${teaIcon('volume')}</button>`,art?'t03':'t00')}
+            <div class="word-tools">
+              <button class="btn-secondary" data-mouth aria-expanded="${!!art}">${teaIcon(art?'cards':'lips')}${art?'Xem tranh':'Xem khẩu hình'}</button>
+              <button class="btn-secondary" id="topic-vocab-mic">${teaIcon('mic')}Luyện nói</button>
+            </div>
+            <details class="word-note">
+              <summary>Cách dùng và ví dụ</summary>
+              <p>${escapeHtml(m.howToUnderstand)}</p>
+              ${m.example?`<button data-speak-text="${escapeHtml(m.example.en)}" lang="en">${teaIcon('volume')}${escapeHtml(m.example.en)}</button><p>${escapeHtml(m.example.vi)}</p>`:''}
+              ${m.confusable?`<p><b>Lưu ý</b> · ${escapeHtml(m.confusable)}</p>`:''}
+            </details>
+          </div>
+        </div>
+        ${lessonFooter('<button class="btn-primary" id="topic-vocab-next">'+(getTopicProgress(topic.id).recall?'Tiếp tục ôn':'Tiếp tục')+' →</button>',
+          i?'<button class="btn-secondary" id="topic-vocab-prev" aria-label="Từ trước">←</button>':'')}`;
+      }
+      // A saved queue lets the learner pause mid-question, including after a mistake.
+      function makeRecall(end) {
+        const start=Math.floor(end/3)*3;
+        const group=Array.from({length:end-start+1},(_,i)=>start+i);
+        const queue=shuffleChoices(group);
+        return {end,group,queue,picked:null,options:shuffleChoices(group)};
+      }
+      function renderRecall(topic,review) {
+        const {queue,picked}=review;
+        const idx=queue[0], entry=topic.vocab[idx];
+        const answered=picked!=null, correct=picked===idx;
+        // Avoid pictorial ambiguity between two farewells, or music and “also”.
+        const audio=idx%3===1 && idx!==10 && !state.settings.topicQuiet;
+        const pic=wordPicture(topic,entry);
+        const prompt=audio?'Nghe và chọn tranh phù hợp':idx%3===2?'Chọn nghĩa của từ trong tranh':'Nhìn tranh và chọn cách nói';
+        const meaning=idx%3===2 && !audio;
+        return `<article class="recall">
+          <h3>${prompt}</h3>
+          ${audio?`<button class="btn-secondary sound-prompt" data-recall-play>${teaIcon('volume')} Nghe mẫu</button>`
+            :picture(pic.key,pic.alt)}
+          <b>${meaning?escapeHtml(entry.word):audio?'':escapeHtml(entry.meaning.core)}</b>
+          <div class="${audio?'photo-options':'recall-options'}">
+          ${review.options.map(i=>{
+            const v=topic.vocab[i];
+            const result=answered?(i===idx?'status-chip-success':picked===i?'status-chip-error':''):'';
+            const photo=wordPicture(topic,v);
+            const mark=answered&&i===idx?'✓':answered&&picked===i?'✕':'';
+            return `<button class="btn-secondary ${result}" data-recall-pick="${i}" ${answered?'disabled':''}>
+              ${audio?picture(photo.key,photo.alt,'option-img'):''}
+              ${mark} ${audio?String.fromCharCode(65+review.options.indexOf(i)):escapeHtml(meaning?v.meaning.core:v.word)}</button>`;
+          }).join('')}
+          </div>
+          ${answered?`<div role="status">${teaSays(`<b>${correct?'Chính xác!':'Mình sẽ ôn lại từ này nhé.'}</b><p>${escapeHtml(entry.word)} · ${escapeHtml(entry.meaning.core)}</p>`,correct?'t01':'t02')}</div>`:''}
+        </article>
+        ${lessonFooter('<button id="recall-next" class="btn-primary" '+(answered?'':'disabled')+'>Tiếp tục →</button>',
+          '<button class="btn-secondary" data-review-back>Xem lại</button>')}`;
+      }
+      function shuffleChoices(items) {
+        const list=items.slice();
+        for(let i=list.length-1;i>0;i--){
+          const j=Math.floor(Math.random()*(i+1));
+          [list[i],list[j]]=[list[j],list[i]];
+        }
+        return list;
+      }
+      function lessonStep() {
+        ArticulationPlayer.stop(true);
+        ArticulationPlayer.lastKey=null;
+        saveState();
+        renderMain();
+        window.scrollTo(0,0);
+        document.querySelector('.lesson-name')?.focus({preventScroll:true});
+      }
+      function goToWord(i) {
+        ArticulationPlayer.stop(true);
+        state.ui.topicSection='vocab';
+        state.ui.topicVocabIdx=i;
+        state.ui.topicMouth=false;
+        state.ui.topicArtStep=0;
+        lessonStep();
+      }
+      function bindStudy(root,topic,tp) {
+        const on=(sel,fn)=>root.querySelectorAll(sel).forEach(btn=>btn.onclick=()=>fn(btn));
+        const menu=root.querySelector('.garden');
+        on('[data-map]',()=>{
+          ArticulationPlayer.stop(true); VoiceEngine.stop(); stopHearing();
+          menu.showModal();
+        });
+        menu.querySelector('[data-open-speed-sheet]').onclick=()=>menu.close();
+        on('[data-quiet]',()=>{
+          state.settings.topicQuiet=!state.settings.topicQuiet;
+          saveState();renderMain({autoPlayArt:false});
+          showToast(state.settings.topicQuiet?'Đã tắt tự phát âm thanh. Bạn vẫn có thể bấm nghe.':'Đã bật lại âm thanh bài học.','info');
+        });
+        on('[data-topic-vocab]',btn=>{
+          tp.reviewPaused=!!tp.recall;
+          goToWord(Number(btn.dataset.topicVocab));
+        });
+        on('[data-mouth]',()=>{
+          state.ui.topicMouth=!state.ui.topicMouth;
+          lessonStep();
+          root.querySelector(state.ui.topicMouth?'.ipa-row [data-mouth]':'.word-tools [data-mouth]').focus({preventScroll:true});
+        });
+        const idx=state.ui.topicVocabIdx;
+        const next=topic.vocab[idx+1];
+        if(root.querySelector('.word-picture') && next && !navigator.connection?.saveData){
+          const img=new Image();
+          img.fetchPriority='low';
+          img.src=pictureUrl(wordPicture(topic,next).key);
+        }
+        on('#topic-vocab-prev',()=>goToWord(idx-1));
+        on('#topic-vocab-next',()=>{
+          tp.vocabSeen[topic.vocab[idx].word]=true;
+          tp.reviewPaused=false;
+          if(tp.recall){goToWord(tp.recall.end);return;}
+          if((idx+1)%3===0 || !next){
+            const start=Math.floor(idx/3)*3;
+            const missed=topic.vocab.findIndex((v,i)=>i>=start&&i<=idx&&!tp.vocabSeen[v.word]);
+            // A learner who used the index can finish the sequence before filling gaps.
+            if(missed>=0){
+              if(next)goToWord(idx+1);
+              else if(tp.wordsComplete){state.ui.topicSection='phrases';lessonStep();}
+              else {goToWord(missed);showToast('Mình học nốt các từ đã bỏ qua nhé.','info');}
+              return;
+            }
+            tp.recall=makeRecall(idx);
+            state.ui.topicMouth=false;
+            lessonStep();
+          }else goToWord(idx+1);
+        });
+        const review=tp.recall;
+        if(!review || !root.querySelector('.recall'))return;
+        const idxQ=review.queue[0];
+        on('[data-review-back]',()=>{tp.reviewPaused=true;goToWord(idxQ);});
+        on('[data-recall-play]',()=>{
+          const word=topic.vocab[idxQ].word;
+          const clip=wordModels[word.toLowerCase()];
+          if(!clip || state.settings.accent==='en-GB'){VoiceEngine.speak(word);return;}
+          PhonemeAudio.unlock();
+          PhonemeAudio.stop();
+          const audio=PhonemeAudio.audio;
+          audio.src=clip.audio;
+          audio.playbackRate=state.settings.speed;
+          audio.play().catch(e=>{if(e.name!=='AbortError'&&root.querySelector('.recall'))VoiceEngine.speak(word);});
+        });
+        on('[data-recall-pick]',btn=>{
+          if(review.picked!=null)return;
+          review.picked=Number(btn.dataset.recallPick);
+          saveState();renderMain({autoPlayArt:false});
+          root.querySelector('#recall-next').focus({preventScroll:true});
+          root.querySelector('.recall [role=status]').scrollIntoView({block:'nearest'});
+        });
+        on('#recall-next',()=>{
+          if(review.picked==null)return;
+          review.queue.shift();
+          if(review.picked!==idxQ)review.queue.push(idxQ);
+          review.picked=null;
+          if(review.queue.length){
+            review.options=shuffleChoices(review.group);
+            lessonStep();return;
+          }
+          const end=review.end;
+          delete tp.recall;
+          tp.blocks ||= {};
+          const reward=!tp.blocks[end];
+          tp.blocks[end]=true;
+          const missing=topic.vocab.findIndex((v,i)=>!tp.vocabSeen[v.word] || ((i+1)%3===0&&!tp.blocks[i]));
+          if(missing<0)tp.wordsComplete=true;
+          const fillGaps=!tp.wordsComplete && tp.blocks[topic.vocab.length-1];
+          if(fillGaps)goToWord(missing);
+          else if(topic.vocab[end+1] && (missing>=0 || !reward))goToWord(end+1);
+          else {state.ui.topicSection='phrases';lessonStep();}
+          if(reward)addXp(5);
+          if(fillGaps)showToast('Mình học nốt các từ đã bỏ qua nhé.','info');
+          else if(reward)showToast('Ôn xong nhóm từ · +5 XP','success');
+        });
+      }
       function renderCulture(topic,tp) {
         const cards=topic.cultureRules;
         const i=cards[tp.scene] ? tp.scene : 0;
         const card=cards[i], answer=tp.sceneAnswers?.[i];
         const picked=card.options[answer]!==undefined;
         const correct=answer===card.correct;
-        const alt=i%2===1;
+
         const intro=topic.id==='basic-intro';
         return `<section class="tea-culture" aria-label="Tập phản xạ theo tình huống">
-          <div class="scene-tabs overflow-x-auto no-scrollbar">
-            ${cards.map((item,j)=>`<button type="button" class="pill-tab ${j===i?'active':''}" data-scene="${j}" aria-pressed="${i===j}">${tp.sceneAnswers?.[j]===item.correct?'✓ ':''}${item.label}</button>`).join('')}
-          </div>
           <article class="surface-card scene-card">
             <div class="scene-lead">
-              <div>
-                <span>Tình huống ${i+1} / ${cards.length}</span>
-                <h3>${card.title}</h3>
-              </div>
-              <svg viewBox="0 0 108 90" width="100" aria-hidden="true">
-                <circle cx="64" cy="49" r="40" fill="#a7f3d0" opacity=".21"/>
-                <path d="M30 90Q31 66 59 64Q90 63 97 90" fill="${alt?'#f3ac68':'#b5e49d'}"/>
-                <path d="M53 53v16q8 12 17 0V53" fill="#e29d79"/>
-                <path d="M34 55Q22 11 61 11T91 60L74 69H44Z" fill="#243535"/>
-                <circle cx="36" cy="45" r="6" fill="#efb691"/>
-                <circle cx="86" cy="45" r="6" fill="#efb691"/>
-                <rect x="38" y="19" width="46" height="47" rx="22" fill="${alt?'#eaa87b':'#ffcb9e'}"/>
-                <path d="${alt?'M34 37Q33 7 63 9T88 43Q70 34 62 23Q54 37 34 37':'M35 40Q25 16 48 15Q51 3 70 10Q98 9 86 42L76 25Q57 35 43 30Z'}" fill="#243535"/>
-                <g fill="#30332d"><circle cx="50" cy="43" r="2.3"/><circle cx="70" cy="43" r="2.3"/></g>
-                <path d="M55 53q5 6 11 0" fill="none" stroke="#783e32" stroke-width="2.5" stroke-linecap="round"/>
-                <path d="M3 20Q3 7 18 7H29Q43 7 43 20Q43 31 33 33L34 42L23 34H16Q3 34 3 20Z" fill="#fffae8"/>
-                <path d="M14 21h.1m8 0h.1m8 0h.1" stroke="#116453" stroke-width="4" stroke-linecap="round"/>
-              </svg>
+              ${picture(lessonPictures[topic.id].culture[i])}
+              <div><h3>${card.title}</h3></div>
             </div>
             <div class="scene-body">
               <p>${card.context}</p>
@@ -5447,7 +5791,7 @@
               ${card.options.map((option,j)=>`<button type="button" data-scene-answer="${j}" aria-pressed="${answer===j}" class="scene-choice btn-secondary ${answer===j?(correct?'status-chip-success':'status-chip-warning'):''}">
                 <span>${answer===j?(correct?'✓':'↺'):j?'B':'A'}</span><span lang="en">${option}</span></button>`).join('')}
               ${picked?`<div class="scene-feedback" role="status">
-                <b>${correct?'Hợp tình huống!':'Thử cân nhắc câu còn lại'}</b>
+                ${teaSays(correct?'Hợp tình huống!':'Thử cân nhắc câu còn lại',correct?'t01':'t02')}
                 <p>${card.note}</p>
                 <p><strong lang="en">${card.options[card.correct]}</strong> · ${card.replyVi}</p>
                 <div class="scene-actions">
@@ -5460,11 +5804,10 @@
                   <p>${card.extra}</p>
                 </details>
               </div>`:''}
-              <div class="scene-actions">
-                ${i?`<button type="button" class="btn-secondary" data-scene="${i-1}">← Trước</button>`:''}
-                ${i<cards.length-1?`<button type="button" class="btn-primary" data-scene="${i+1}">Tình huống tiếp →</button>`:''}
-              </div>
-              <button type="button" id="topic-done-culture" class="${i===cards.length-1?'btn-primary':'btn-secondary'}">Đã hiểu · Học từ và khẩu hình →</button>
+              ${lessonFooter(i<cards.length-1?
+                `<button class="btn-primary" data-scene="${i+1}" ${picked?'':'disabled'}>Tiếp tục →</button>`:
+                `<button id="topic-done-culture" class="btn-primary" ${picked?'':'disabled'}>Học từ vựng →</button>`,
+                i?`<button class="btn-secondary" data-scene="${i-1}" aria-label="Tình huống trước">←</button>`:'')}
             </div>
           </article>
           ${intro?' <button type="button" data-compose-jump class="btn-secondary">Tạo lời giới thiệu của mình →</button>':''}
@@ -5474,10 +5817,7 @@
       function bindCulture(root,tp) {
         root.querySelectorAll('[data-scene]').forEach(btn=>btn.onclick=()=>{
           tp.scene=Number(btn.dataset.scene);
-          saveState();renderMain();
-          const card=root.querySelector('.tea-culture');
-          card.scrollIntoView({block:'start'});
-          card.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+          lessonStep();
         });
         root.querySelectorAll('[data-scene-answer]').forEach(btn=>btn.onclick=()=>{
           tp.sceneAnswers ||= {};
@@ -5490,7 +5830,7 @@
         });
         root.querySelectorAll('[data-model-reply]').forEach(btn=>btn.onclick=()=>openSpeech(btn.dataset.modelReply,'speaking'));
         const jump=root.querySelector('[data-compose-jump]');
-        if(jump) jump.onclick=()=>openTopic('basic-intro','phrases');
+        if(jump)jump.onclick=()=>{tp.builder=true;openTopic('basic-intro','phrases');};
       }
 
       // Personal text stays in this page until the user explicitly saves a review card.
@@ -5560,125 +5900,37 @@
         const topicPracticeState = practiceFor(tp);
         const topicQuizState = tp.quizSession || { answers: {}, submitted: false };
 
+        const art=lessonPictures[topic.id];
+        let position=(tp.scene||0)+1,total=topic.cultureRules.length;
         let bodyHtml = '';
 
         if (section === 'culture') {
           bodyHtml = renderCulture(topic,tp);
         } else if (section === 'vocab') {
-          const vocabList = topic.vocab || [];
-          let vIdx = state.ui.topicVocabIdx || 0;
-          if (vIdx < 0 || vIdx >= vocabList.length) vIdx = 0;
-          const entry = vocabList[vIdx];
-          if (!tp.vocabSeen) tp.vocabSeen = {};
-          if (entry && !tp.vocabSeen[entry.word]) {
-            tp.vocabSeen[entry.word] = true;
-            saveState();
-          }
-          const seen = Object.keys(tp.vocabSeen).length;
-
-          bodyHtml = `
-            <div class="space-y-3.5">
-              <!-- Horizontal Word Strip -->
-              <div class="surface-card p-3.5 space-y-2" data-word-strip>
-                <div class="tea-row">
-                  <b>Từ và khẩu hình</b>
-                  <span class="tea-meta">Đã xem ${seen}/${vocabList.length}</span>
-                </div>
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                  ${vocabList.map((it, idx) => `
-                    <button type="button" data-topic-vocab="${idx}" aria-pressed="${idx === vIdx}" class="btn-secondary px-3.5 rounded-xl text-[14px] font-bold shrink-0 whitespace-nowrap">
-                      ${escapeHtml(it.word)}${tp.vocabSeen[it.word] ? ' ✓' : ''}
-                    </button>
-                  `).join('')}
-                </div>
-                <div class="tea-row">
-                  <p class="tea-hint">${seen >= 3 ? 'Đã đạt mục tiêu 3 từ.' : 'Xem thêm ' + (3 - seen) + ' từ để hoàn thành phần này.'}</p>
-                  ${seen >= 3 ? '<button type="button" data-topic-sec="phrases" class="tea-back shrink-0">Mẫu câu →</button>' : ''}
-                </div>
-              </div>
-
-              <!-- Active Greeting Word Card -->
-              <div class="surface-card p-4 sm:p-6 space-y-5">
-                <div class="space-y-3.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[12px] font-bold status-chip-primary px-2.5 py-0.5 rounded-full">${escapeHtml(entry.level)}</span>
-                    <button type="button" id="topic-vocab-save-srs" class="btn-secondary min-h-[38px] px-3 rounded-xl text-[13px] font-bold">+ Lưu</button>
-                  </div>
-
-                  <h3 class="text-3xl font-extrabold tracking-tight leading-none">${escapeHtml(entry.word)}</h3>
-
-                  ${ipaLine(entry)}
-
-                  <div class="flex items-center gap-2">
-                    <button type="button" data-speak-text="${escapeHtml(entry.word)}" class="btn-primary focus-ring flex-1 min-h-[48px] px-4 rounded-2xl text-[15px] font-bold">▶ Nghe mẫu</button>
-                    <button type="button" data-open-speed-sheet class="btn-secondary focus-ring min-h-[48px] px-3.5 rounded-2xl text-[14px] font-bold tabular-nums shrink-0"><span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
-                    <button type="button" id="topic-vocab-mic" class="btn-secondary focus-ring min-h-[48px] px-3.5 rounded-2xl text-[14px] font-bold shrink-0">Luyện nói</button>
-                  </div>
-                </div>
-
-                <!-- Guided IPA -->
-                ${renderArticulationWidget(entry, 'topic')}
-
-                <!-- Meaning & Example -->
-                <div class="pt-3 border-t border-[var(--card-border)] space-y-3.5">
-                  <div class="space-y-1">
-                    <h4 class="text-[15px] font-extrabold">Cách dùng đúng lúc</h4>
-                    <p class="text-[15px] text-[var(--foreground)] leading-relaxed">${escapeHtml(entry.meaning.howToUnderstand)}</p>
-                  </div>
-                  ${entry.meaning.example ? `
-                    <div class="soft-panel p-4 space-y-2">
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="text-[12px] font-bold text-[var(--muted-foreground)] uppercase">Ví dụ</span>
-                        <button type="button" data-speak-text="${escapeHtml(entry.meaning.example.en)}" class="btn-primary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe câu</button>
-                      </div>
-                      <p class="text-base font-bold">"${escapeHtml(entry.meaning.example.en)}"</p>
-                      <p class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(entry.meaning.example.vi)}</p>
-                    </div>
-                  ` : ''}
-                  ${entry.meaning.confusable ? `
-                    <div class="text-[14px] p-3.5 rounded-xl status-chip-warning leading-relaxed">
-                      <strong>Tránh nhầm:</strong> ${escapeHtml(entry.meaning.confusable)}
-                    </div>
-                  ` : ''}
-                </div>
-
-                <div class="flex items-center gap-2 pt-1">
-                  <button type="button" id="topic-vocab-prev" ${vIdx === 0 ? 'disabled' : ''} class="btn-secondary min-h-[48px] px-4 rounded-xl text-[14px] font-semibold ${vIdx === 0 ? 'opacity-40 cursor-not-allowed' : ''}">← Từ trước</button>
-                  ${vIdx < vocabList.length - 1
-                    ? `<button type="button" id="topic-vocab-next" class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold">Từ tiếp theo →</button>`
-                    : `<button type="button" data-topic-sec="phrases" class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold">Sang Phần 3: Mẫu câu ›</button>`
-                  }
-                </div>
-              </div>
-            </div>
-          `;
+          const i=topic.vocab[state.ui.topicVocabIdx]?state.ui.topicVocabIdx:0;
+          state.ui.topicVocabIdx=i;
+          position=i+1;total=topic.vocab.length;
+          if(tp.recall&&!tp.reviewPaused){
+            const count=tp.recall.group.length-tp.recall.queue.length;
+            bodyHtml=`<p class="tea-hint text-center">Ôn nhanh · Đã nhớ ${count}/${tp.recall.group.length} từ</p>`+renderRecall(topic,tp.recall);
+          }else bodyHtml=renderWordCard(topic,i);
         } else if (section === 'phrases') {
-          const ctx = state.ui.topicPhraseCtx || 'work';
-          const list = topic.phrases.filter(item => item.ctx === ctx);
+          const intro=topic.id==='basic-intro';
+          const index=topic.phrases[tp.line]?tp.line:Math.max(0,topic.phrases.findIndex(p=>p.ctx===state.ui.topicPhraseCtx));
+          const builder=intro&&tp.builder;
+          const ph=topic.phrases[index];
+          total=topic.phrases.length+(intro?1:0);
+          position=builder?total:index+1;
           bodyHtml = `
             <div class="space-y-3.5">
-              ${topic.id==='basic-intro'?renderIntroBuilder():''}
-              <div class="surface-card p-3">
-                <div class="topic-contexts">
-                  ${[
-                    { id: 'work', label: 'Công việc' },
-                    { id: 'education', label: 'Giáo dục' },
-                    { id: 'daily', label: 'Đời sống' },
-                    topic.id==='basic-intro'?{id:'hobby',label:'Sở thích'}:{id:'bye',label:'Tạm biệt'}
-                  ].map(c => `
-                    <button type="button" data-topic-ctx="${c.id}" class="pill-tab ${ctx === c.id ? 'active' : ''} focus-ring min-h-[42px] px-2 rounded-xl text-[13px] truncate">${c.label}</button>
-                  `).join('')}
-                </div>
-              </div>
-
-              ${list.map((ph, idx) => `
+              ${builder?renderIntroBuilder():`
                 <div class="surface-card p-4 sm:p-5 space-y-3.5">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-[13px] font-extrabold text-[var(--primary)]">${escapeHtml(ph.situation)}</span>
-                    <button type="button" data-topic-save-phrase="${ctx}:${idx}" class="btn-secondary min-h-[36px] px-3 rounded-xl text-[12px] font-bold shrink-0">+ Lưu đáp án</button>
+                    <button type="button" data-topic-save-phrase="${index}" class="btn-secondary min-h-[36px] px-3 rounded-xl text-[12px] font-bold shrink-0">+ Lưu đáp án</button>
                   </div>
 
-                  <!-- What they say -->
+                  ${picture(art.phrases[index])}
                   <div class="soft-panel p-3.5 space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-[12px] font-bold text-[var(--muted-foreground)] uppercase">Người ta nói</span>
@@ -5704,110 +5956,113 @@
                     <strong class="text-[var(--success)]">Mẹo:</strong> ${escapeHtml(ph.tip)}
                   </div>
                 </div>
-              `).join('')}
+              `}
 
-              <button type="button" id="topic-done-phrases" class="btn-primary focus-ring w-full min-h-[50px] px-4 rounded-2xl text-[15px] font-bold">
-                Xong mẫu câu → Luyện Nghe &amp; Hội thoại ›
-              </button>
+              ${lessonFooter(position<total?`<button class="btn-primary" data-line="${position}">Tiếp tục →</button>`:
+                '<button id="topic-done-phrases" class="btn-primary">Luyện nghe →</button>',
+                position>1?`<button class="btn-secondary" data-line="${position-2}" aria-label="Mẫu câu trước">←</button>`:'')}
+              ${intro&&!builder?'<button data-compose-jump class="tea-back">Tạo lời giới thiệu của mình</button>':''}
             </div>
           `;
         } else if (section === 'practice') {
-          const rpIdx = state.ui.topicRoleplayIdx || 0;
-          const rp = topic.roleplays[rpIdx] || topic.roleplays[0];
-          const stepIdx = Math.min(topicPracticeState.roleplayStep || 0, rp.turns.length - 1);
-          const turn = rp.turns[stepIdx];
-          const pickedIdx = topicPracticeState.chosenReplies[stepIdx];
-          const pickedChoice = typeof pickedIdx === 'number' ? turn.choices[pickedIdx] : null;
-
-          bodyHtml = `
-            <div class="space-y-4">
-              <!-- A: Connected Speech Listening for Greetings -->
-              <div class="surface-card p-4 sm:p-5 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-[16px] font-extrabold">A. Nghe và nhắc lại từng cụm</h3>
-                  <button type="button" data-open-speed-sheet class="btn-secondary min-h-[36px] px-2.5 rounded-xl text-[12px] font-bold tabular-nums">🔊 <span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
-                </div>
-                <div class="space-y-2.5">
-                  ${topic.connectedListening.map(gl => {
-                    const open = !!topicPracticeState.revealedListening[gl.id];
-                    return `
-                      <div class="soft-panel p-3.5 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                          <span class="text-[14px] font-bold">${escapeHtml(gl.title)}</span>
-                          <button type="button" data-speak-text="${escapeHtml(gl.en)}" class="btn-primary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold shrink-0">▶ Nghe</button>
-                        </div>
-                        ${open ? `
-                          ${listenBreakdown(gl)}
-                        ` : `
-                          <button type="button" data-topic-reveal="${gl.id}" class="btn-secondary w-full min-h-[42px] rounded-xl text-[13px] font-bold">Xem giải mã nối âm</button>
-                        `}
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
+          const listen=topic.connectedListening;
+          const n=topicPracticeState.listenIndex ?? (topicPracticeState.roleplayStep>0 ||
+            Object.keys(topicPracticeState.chosenReplies).length ? listen.length : 0);
+          total=listen.length+topic.roleplays.length;
+          position=n+1;
+          if(n<listen.length){
+            const gl=listen[n];
+            const open=topicPracticeState.revealedListening[gl.id];
+            bodyHtml=`<article class="surface-card p-4 space-y-3">
+              <h3>${escapeHtml(gl.title)}</h3>
+              ${picture(art.listen[n])}
+              <div class="scene-actions">
+                <button data-speak-text="${escapeHtml(gl.en)}" class="btn-primary">▶ Nghe câu</button>
+                <button data-open-speed-sheet class="btn-secondary"><span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
               </div>
+              ${open?listenBreakdown(gl):`<button data-topic-reveal="${gl.id}" class="btn-secondary w-full">Xem giải mã nối âm</button>`}
+              ${lessonFooter(`<button class="btn-primary" data-listen-at="${n+1}">${n+1===listen.length?'Đóng vai':'Tiếp tục'} →</button>`,
+                n?`<button class="btn-secondary" data-listen-at="${n-1}" aria-label="Bài nghe trước">←</button>`:'')}
+              <button class="tea-back" data-listen-at="${listen.length}">Đến phần đóng vai</button>
+            </article>`;
+          }else{
+            const rpIdx = state.ui.topicRoleplayIdx || 0;
+            const rp = topic.roleplays[rpIdx] || topic.roleplays[0];
+            position=listen.length+rpIdx+1;
+            const stepIdx = Math.min(topicPracticeState.roleplayStep || 0, rp.turns.length - 1);
+            const turn = rp.turns[stepIdx];
+            const pickedIdx = topicPracticeState.chosenReplies[stepIdx];
+            const pickedChoice = typeof pickedIdx === 'number' ? turn.choices[pickedIdx] : null;
 
-              <!-- B: Interactive 2-Way Greeting Roleplay -->
-              <div class="surface-card p-4 sm:p-5 space-y-4">
-                <div class="space-y-2.5">
-                  <h3 class="text-[16px] font-extrabold">B. Đóng vai theo tình huống</h3>
-                  <div class="grid grid-cols-2 gap-1.5">
-                    ${topic.roleplays.map((r, i) => `
-                      <button type="button" data-topic-rp="${i}" class="pill-tab ${i === rpIdx ? 'active' : ''} min-h-[42px] px-2.5 rounded-xl text-[13px] truncate">
-                        ${escapeHtml(r.trackLabel)}
-                      </button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <div class="font-bold text-[var(--primary)]">${escapeHtml(rp.title)} · Lượt ${stepIdx + 1}/${rp.turns.length}</div>
-
-                <div class="soft-panel p-4 rounded-2xl rounded-tl-md space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[13px] font-extrabold text-[var(--primary)]">${escapeHtml(turn.partnerName)}</span>
-                    <button type="button" data-speak-text="${escapeHtml(turn.partnerEn)}" class="btn-primary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
-                  </div>
-                  <p class="text-base font-bold">"${escapeHtml(turn.partnerEn)}"</p>
-                  <p class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(turn.partnerVi)}</p>
-                </div>
-
-                <div class="space-y-2.5">
-                  <div class="text-[14px] font-bold">${escapeHtml(turn.promptVi)}</div>
-                  ${turn.choices.map((c, idx) => {
-                    const selected = pickedIdx === idx;
-                    return `
-                      <div class="p-4 rounded-2xl border transition-all ${selected ? 'bg-[var(--content)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]'}">
-                        <button type="button" data-topic-rp-choice="${idx}" class="w-full text-left focus-ring space-y-1">
-                          <div class="font-bold text-[15px] leading-snug">${escapeHtml(c.en)}</div>
-                          <div class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(c.vi)}</div>
+            bodyHtml = `
+              <div class="space-y-4">
+                <button class="tea-back" data-listen-at="${listen.length-1}">← Nghe lại</button>
+                <!-- Roleplay -->
+                <div class="surface-card p-4 sm:p-5 space-y-4">
+                  <div class="space-y-2.5">
+                    <h3 class="text-[16px] font-extrabold">Đóng vai theo tình huống</h3>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      ${topic.roleplays.map((r, i) => `
+                        <button type="button" data-topic-rp="${i}" class="pill-tab ${i === rpIdx ? 'active' : ''} min-h-[42px] px-2.5 rounded-xl text-[13px] truncate">
+                          ${escapeHtml(r.trackLabel)}
                         </button>
-                        <div class="flex items-center gap-2 mt-2.5">
-                          <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
-                        </div>
-                        ${selected ? `
-                          <div class="mt-3 pt-2.5 border-t border-[var(--border)] space-y-2 fade-in">
-                            <div class="text-[13px]"><strong class="text-[var(--success)]">Mẹo:</strong> ${escapeHtml(c.tip)}</div>
-                            <button type="button" id="topic-rp-mic" class="btn-primary w-full min-h-[44px] rounded-xl text-[14px] font-bold">Luyện nói &amp; chấm điểm</button>
-                          </div>
-                        ` : ''}
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
+                      `).join('')}
+                    </div>
+                  </div>
 
-                <div class="flex items-center gap-2 pt-1">
-                  <button type="button" id="topic-rp-prev" ${stepIdx === 0 ? 'disabled' : ''} class="btn-secondary min-h-[48px] px-4 rounded-xl text-[14px] font-semibold ${stepIdx === 0 ? 'opacity-40 cursor-not-allowed' : ''}">← Trước</button>
-                  ${stepIdx < rp.turns.length - 1
-                    ? `<button type="button" id="topic-rp-next" ${pickedChoice ? '' : 'disabled'} class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold ${pickedChoice ? '' : 'opacity-45 cursor-not-allowed'}">Lượt tiếp →</button>`
-                    : `<button type="button" id="topic-done-practice" ${pickedChoice ? '' : 'disabled'} class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold ${pickedChoice ? '' : 'opacity-45 cursor-not-allowed'}">Xong thực hành → Làm bài Quiz ›</button>`
-                  }
+                  <div class="font-bold text-[var(--primary)]">${escapeHtml(rp.title)} · Lượt ${stepIdx + 1}/${rp.turns.length}</div>
+
+                  ${picture(art.roles[rpIdx])}
+                  <div class="soft-panel p-4 rounded-2xl rounded-tl-md space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-extrabold text-[var(--primary)]">${escapeHtml(turn.partnerName)}</span>
+                      <button type="button" data-speak-text="${escapeHtml(turn.partnerEn)}" class="btn-primary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
+                    </div>
+                    <p class="text-base font-bold">"${escapeHtml(turn.partnerEn)}"</p>
+                    <p class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(turn.partnerVi)}</p>
+                  </div>
+
+                  <div class="space-y-2.5">
+                    <div class="text-[14px] font-bold">${escapeHtml(turn.promptVi)}</div>
+                    ${turn.choices.map((c, idx) => {
+                      const selected = pickedIdx === idx;
+                      return `
+                        <div class="p-4 rounded-2xl border transition-all ${selected ? 'bg-[var(--content)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]'}">
+                          <button type="button" data-topic-rp-choice="${idx}" class="w-full text-left focus-ring space-y-1">
+                            <div class="font-bold text-[15px] leading-snug">${escapeHtml(c.en)}</div>
+                            <div class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(c.vi)}</div>
+                          </button>
+                          <div class="flex items-center gap-2 mt-2.5">
+                            <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
+                          </div>
+                          ${selected ? `
+                            <div class="mt-3 pt-2.5 border-t border-[var(--border)] space-y-2 fade-in">
+                              <div class="text-[13px]"><strong class="text-[var(--success)]">Mẹo:</strong> ${escapeHtml(c.tip)}</div>
+                              <button type="button" id="topic-rp-mic" class="btn-primary w-full min-h-[44px] rounded-xl text-[14px] font-bold">Luyện nói &amp; chấm điểm</button>
+                            </div>
+                          ` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <div class="flex items-center gap-2 pt-1">
+                    <button type="button" id="topic-rp-prev" ${stepIdx === 0 ? 'disabled' : ''} class="btn-secondary min-h-[48px] px-4 rounded-xl text-[14px] font-semibold ${stepIdx === 0 ? 'opacity-40 cursor-not-allowed' : ''}">← Trước</button>
+                    ${stepIdx < rp.turns.length - 1
+                      ? `<button type="button" id="topic-rp-next" ${pickedChoice ? '' : 'disabled'} class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold ${pickedChoice ? '' : 'opacity-45 cursor-not-allowed'}">Lượt tiếp →</button>`
+                      : rpIdx+1<topic.roleplays.length ? `<button class="btn-primary flex-1" data-topic-rp="${rpIdx+1}" ${pickedChoice?'':'disabled'}>Tình huống tiếp →</button>`
+                      : `<button type="button" id="topic-done-practice" ${pickedChoice ? '' : 'disabled'} class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold ${pickedChoice ? '' : 'opacity-45 cursor-not-allowed'}">Kiểm tra →</button>`
+                    }
+                  </div>
                 </div>
               </div>
-            </div>
-          `;
+            `;
+          }
         } else if (section === 'quiz') {
           const qs = topic.quiz || [];
           const answeredCount = Object.keys(topicQuizState.answers).length;
+          total=qs.length;
+          position=topicQuizState.submitted?total:(topicQuizState.index||0)+1;
           let correctCount = 0;
           if (topicQuizState.submitted) {
             qs.forEach(q => { if (topicQuizState.answers[q.id] === q.correct) correctCount++; });
@@ -5817,6 +6072,8 @@
             <div class="space-y-3.5">
               ${topicQuizState.submitted ? `
                 <div class="surface-card p-5 space-y-3 text-center fade-in">
+                  ${picture(correctCount>=4?'s11':'t02')}
+                  ${teaSays(correctCount>=4?'Bạn đã vượt qua thử thách!':'Xem lại những câu dễ nhầm nhé.',correctCount>=4?'t01':'t02')}
                   <span class="inline-block px-3 py-1 rounded-full text-[13px] font-bold ${correctCount >= 4 ? 'status-chip-success' : 'status-chip-warning'}">
                     Kết quả: ${correctCount}/${qs.length} câu đúng
                   </span>
@@ -5832,11 +6089,14 @@
               `}
 
               ${qs.map((q, qIdx) => {
+                if(!topicQuizState.submitted&&qIdx!==position-1)return '';
                 const picked = topicQuizState.answers[q.id];
                 return `
                   <div class="surface-card p-4 sm:p-5 space-y-3">
                     <div class="text-[12px] font-bold text-[var(--primary)]">Câu ${qIdx + 1}/${qs.length}</div>
+                    ${!topicQuizState.submitted?picture(art.quiz[qIdx]):''}
                     <p class="text-[15px] font-bold leading-snug">${escapeHtml(q.prompt)}</p>
+                    ${state.settings.topicQuiet && q.type==='audio'?`<blockquote class="soft-panel p-3" lang="en">${escapeHtml(q.audioText)}</blockquote>`:''}
                     ${q.type === 'audio' ? `
                       <div class="flex items-center gap-2">
                         <button type="button" data-speak-text="${escapeHtml(q.audioText)}" class="btn-primary flex-1 min-h-[46px] px-4 rounded-xl text-[14px] font-bold">▶ Nghe câu hỏi</button>
@@ -5862,39 +6122,18 @@
                 `;
               }).join('')}
 
-              ${!topicQuizState.submitted ? `
-                <button type="button" id="topic-quiz-submit" ${answeredCount < qs.length ? 'disabled' : ''} class="btn-primary w-full min-h-[50px] px-4 rounded-2xl text-[15px] font-bold ${answeredCount < qs.length ? 'opacity-45 cursor-not-allowed' : ''}">
-                  Chấm điểm (${answeredCount}/${qs.length})
-                </button>
-              ` : ''}
+              ${topicQuizState.submitted?'':lessonFooter(position<total?
+                `<button class="btn-primary" data-question="${position}" ${topicQuizState.answers[qs[position-1].id]==null?'disabled':''}>Tiếp tục →</button>`:
+                `<button class="btn-primary" id="topic-quiz-submit" ${answeredCount<total?'disabled':''}>Chấm điểm</button>`,
+                position>1?`<button data-question="${position-2}" class="btn-secondary" aria-label="Câu trước">←</button>`:'')}
             </div>
           `;
         }
 
-        const sections = topicSections(tp);
-        const pct = getTopicPercent(topic.id);
-        return `
-          <section class="tea-studio fade-in space-y-3.5">
-            <div class="tea-head">
-              <div class="tea-row">
-                <button type="button" data-jump="overview" class="tea-back">${teaIcon('back')} Lộ trình</button>
-                <span class="tea-meta" role="status">${pct / 20}/5 phần · ${pct}%</span>
-              </div>
-              <p class="tea-meta">${escapeHtml(topic.levelLabel)}</p>
-              <h2>${escapeHtml(topic.title)}</h2>
-            </div>
-            <nav class="surface-card tea-steps" aria-label="Các phần của bài học">
-              ${sections.map((s, i) => `
-                <button type="button" data-topic-sec="${s.id}" class="${s.done ? 'done' : ''}"
-                  aria-label="Phần ${i + 1}, ${s.label}${s.done ? ', đã xong' : ''}"
-                  ${section === s.id ? 'aria-current="step"' : ''}>
-                  <span>${s.done ? teaIcon('check') : i + 1}</span>${s.label}
-                </button>`).join('')}
-            </nav>
-
-            ${bodyHtml}
-          </section>
-        `;
+        return `<section class="tea-studio" data-part="${section}">
+          ${lessonBar(topic,tp,section,position,total)}
+          ${bodyHtml}
+        </section>`;
       }
 
       function renderSkillMeter(title, pct, barColor, isWeakest, displayValue) {
@@ -6950,13 +7189,14 @@
       // ============================================================
       function triggerAutoPlayIfEnabled(entry, scopeKey, force) {
         if (!entry) return;
-        if (!force && state.settings.autoPlayArt === false) return;
+        if (!force && state.settings.autoPlayArt === false && (scopeKey!=='topic' || state.ui.topicMouth)) return;
         const myTab = state.activeTab;
+        const currentRoot=document.querySelector(`[data-art-widget-root="${scopeKey}"]`);
         const myWord = entry.word;
         setTimeout(() => {
           if (speechLab.open || state.activeTab !== myTab) return;
           const root = document.querySelector(`[data-art-widget-root="${scopeKey}"]`);
-          if (!root || !hasUserInteracted || ArticulationPlayer.active || root.getBoundingClientRect().top >= innerHeight || !root.ipaView) return;
+          if (root!==currentRoot || !root || !hasUserInteracted || ArticulationPlayer.active || root.getBoundingClientRect().top >= innerHeight || !root.ipaView) return;
           let curWord = '';
           if (scopeKey === 'vocab') {
             curWord = (state.ui.vocabQuery || '').trim() ? analyzeCustomWord(state.ui.vocabQuery).word : (getVocabByWord(state.ui.vocabWord) || VOCAB_LIBRARY[0]).word;
@@ -6968,7 +7208,15 @@
             curWord = (((PRONUNCIATION_MODULES.find(m => m.id === state.ui.pronModule) || PRONUNCIATION_MODULES[0]).items.find(i => i.id === state.ui.pronItemId) || {}).word);
           }
           if (curWord !== myWord) return;
-          ArticulationPlayer.play(entry, scopeKey, { startIdx: 0, singleStep: false, silentOk: !hasUserInteracted });
+          if(scopeKey==='topic'){
+            if(state.settings.topicQuiet || document.querySelector('dialog[open]'))return;
+            if(!state.ui.topicMouth){
+              if(state.settings.accent==='en-GB')VoiceEngine.speak(entry.word);
+              else ArticulationPlayer.play(entry,scopeKey,{whole:true});
+              return;
+            }
+          }
+          ArticulationPlayer.play(entry, scopeKey);
         }, 80);
       }
 
@@ -6977,6 +7225,7 @@
         const container = document.getElementById('app-main');
         if (!container) return;
 
+        document.body.classList.toggle('lesson-mode',state.activeTab==='topic');
         if (state.activeTab === 'overview') container.innerHTML = renderOverview();
         else if (state.activeTab === 'topic') container.innerHTML = renderTopicView();
         else if (state.activeTab === 'vocab') container.innerHTML = renderVocab();
@@ -6995,7 +7244,8 @@
         bindDynamicEvents(container);
         updateHeaderBadges();
 
-        if (opts.autoPlayArt !== false && state.settings.autoPlayArt !== false) {
+        const wordPreview=state.activeTab==='topic' && container.querySelector('.word-picture') && !state.settings.topicQuiet;
+        if (opts.autoPlayArt !== false && (wordPreview || state.settings.autoPlayArt !== false)) {
           if (state.activeTab === 'vocab') {
             const curEntry = (state.ui.vocabQuery || '').trim()
               ? analyzeCustomWord(state.ui.vocabQuery)
@@ -7068,6 +7318,7 @@
           const topic = TOPIC_CURRICULUM[topicId] || TOPIC_CURRICULUM['basic-greetings'];
           const tp = getTopicProgress(topic.id);
           const topicPracticeState=practiceFor(tp);
+          bindStudy(root,topic,tp);
           bindCulture(root,tp);
           bindIntroBuilder(root);
 
@@ -7077,6 +7328,7 @@
               ArticulationPlayer.lastKey = null;
               state.ui.topicSection = btn.getAttribute('data-topic-sec');
               state.ui.topicArtStep = 0;
+              state.ui.topicMouth=false;
               saveState();
               renderMain({ forceArt: state.ui.topicSection === 'vocab' && state.settings.autoPlayArt !== false });
               try { window.scrollTo(0, 0); } catch (e) {}
@@ -7086,7 +7338,10 @@
           const doneCulture = root.querySelector('#topic-done-culture');
           if (doneCulture) {
             doneCulture.onclick = () => {
-              if (!tp.culture) { tp.culture = true; addXp(10, 'speaking'); }
+              if(!tp.culture && topic.cultureRules.every((card,i)=>card.options[tp.sceneAnswers?.[i]]!==undefined)){
+                tp.culture=true;
+                addXp(10,'speaking');
+              }
               state.ui.topicSection = 'vocab';
               state.ui.topicArtStep = 0;
               ArticulationPlayer.lastKey = null;
@@ -7120,45 +7375,29 @@
               if (tMic) tMic.onclick = () => openSpeech(entry.word, 'pronunciation', 8, entry.viSoundNote);
             }
 
-            function selectTopicWord(index) {
-              if (!vocabList[index]) return;
-              ArticulationPlayer.stop(true);
-              ArticulationPlayer.lastKey = null;
-              state.ui.topicVocabIdx = index;
-              state.ui.topicArtStep = 0;
-              saveState();
-              renderMain({ forceArt: state.settings.autoPlayArt !== false });
-              const strip = root.querySelector('[data-word-strip]');
-              strip.scrollIntoView({ block: 'start' });
-              strip.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
-            }
-            root.querySelectorAll('[data-topic-vocab]').forEach(btn => {
-              btn.onclick = () => selectTopicWord(Number(btn.dataset.topicVocab));
-            });
-            const prevV = root.querySelector('#topic-vocab-prev');
-            if (prevV) prevV.onclick = () => selectTopicWord(vIdx - 1);
-            const nextV = root.querySelector('#topic-vocab-next');
-            if (nextV) nextV.onclick = () => selectTopicWord(vIdx + 1);
           }
-
-          root.querySelectorAll('[data-topic-ctx]').forEach(btn => {
-            btn.onclick = () => {
-              state.ui.topicPhraseCtx = btn.getAttribute('data-topic-ctx');
-              saveState();
-              renderMain();
-            };
+          root.querySelectorAll('[data-line]').forEach(btn=>btn.onclick=()=>{
+            const i=Number(btn.dataset.line);
+            tp.builder=i===topic.phrases.length;
+            if(!tp.builder){
+              tp.line=i;
+              state.ui.topicPhraseCtx=topic.phrases[i].ctx;
+            }
+            lessonStep();
+          });
+          root.querySelectorAll('[data-listen-at]').forEach(btn=>btn.onclick=()=>{
+            topicPracticeState.listenIndex=Number(btn.dataset.listenAt);
+            lessonStep();
           });
           root.querySelectorAll('[data-topic-save-phrase]').forEach(btn => {
             btn.onclick = () => {
-              const parts = btn.getAttribute('data-topic-save-phrase').split(':');
-              const phList = topic.phrases.filter(item => item.ctx === parts[0]);
-              const ph = phList[Number(parts[1])];
+              const ph=topic.phrases[Number(btn.dataset.topicSavePhrase)];
               if (ph) {
                 addPhraseToSrs({
                   en: ph.youEn,
                   viSound: ph.youViSound,
                   vi: ph.youVi,
-                  category: parts[0]==='hobby' || parts[0]==='bye' ? 'daily' : parts[0],
+                  category: ['hobby','bye'].includes(ph.ctx) ? 'daily' : ph.ctx,
                   tip: ph.tip
                 });
               }
@@ -7184,11 +7423,12 @@
           });
           root.querySelectorAll('[data-topic-rp]').forEach(btn => {
             btn.onclick = () => {
-              state.ui.topicRoleplayIdx = Number(btn.getAttribute('data-topic-rp'));
+              const target=Number(btn.dataset.topicRp);
+              if(target===state.ui.topicRoleplayIdx)return;
+              state.ui.topicRoleplayIdx=target;
               topicPracticeState.roleplayStep = 0;
               topicPracticeState.chosenReplies = {};
-              saveState();
-              renderMain();
+              lessonStep();
             };
           });
           root.querySelectorAll('[data-topic-rp-choice]').forEach(btn => {
@@ -7201,7 +7441,7 @@
               PhonemeAudio.unlock();
               saveState();
               renderMain();
-              VoiceEngine.speak(rp.turns[stepIdx].choices[idx].en, { rate: state.settings.speed });
+              if(!state.settings.topicQuiet)VoiceEngine.speak(rp.turns[stepIdx].choices[idx].en, { rate: state.settings.speed });
             };
           });
           const tRpMic = root.querySelector('#topic-rp-mic');
@@ -7215,12 +7455,12 @@
           }
           const tRpPrev = root.querySelector('#topic-rp-prev');
           if (tRpPrev) tRpPrev.onclick = () => {
-            if (topicPracticeState.roleplayStep > 0) { topicPracticeState.roleplayStep--; saveState();renderMain(); }
+            if (topicPracticeState.roleplayStep > 0) { topicPracticeState.roleplayStep--; lessonStep(); }
           };
           const tRpNext = root.querySelector('#topic-rp-next');
           if (tRpNext) tRpNext.onclick = () => {
             const rp = topic.roleplays[state.ui.topicRoleplayIdx || 0] || topic.roleplays[0];
-            if (topicPracticeState.roleplayStep < rp.turns.length - 1) { topicPracticeState.roleplayStep++; saveState();renderMain(); }
+            if (topicPracticeState.roleplayStep < rp.turns.length - 1) { topicPracticeState.roleplayStep++; lessonStep(); }
           };
           const donePractice = root.querySelector('#topic-done-practice');
           if (donePractice) {
@@ -7235,6 +7475,11 @@
           }
 
           const topicQuizState = tp.quizSession || { answers: {}, submitted: false };
+          root.querySelectorAll('[data-question]').forEach(btn=>btn.onclick=()=>{
+            topicQuizState.index=Number(btn.dataset.question);
+            tp.quizSession=topicQuizState;
+            lessonStep();
+          });
           root.querySelectorAll('[data-topic-q]').forEach(btn => {
             btn.onclick = () => {
               if (topicQuizState.submitted) return;
@@ -7269,8 +7514,7 @@
           if (quizRetry) {
             quizRetry.onclick = () => {
               delete tp.quizSession;
-              saveState();
-              renderMain();
+              lessonStep();
             };
           }
         }
@@ -7708,7 +7952,10 @@
       const landingURL=new URL(location.href);
       const lessonLink=landingURL.searchParams.get('topic');
       if(lessonLink && Object.hasOwn(TOPIC_CURRICULUM,lessonLink)){
-        openTopic(lessonLink,'culture');
+        const part=landingURL.searchParams.get('part');
+        const valid=topicSections(getTopicProgress(lessonLink)).some(s=>s.id===part);
+        openTopic(lessonLink,valid?part:'culture');
+        if(valid)landingURL.searchParams.delete('part');
         landingURL.searchParams.delete('topic');
         try {history.replaceState(history.state,'',landingURL);} catch {}
       } else switchTab(state.activeTab || 'overview');
