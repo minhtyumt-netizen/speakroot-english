@@ -21,7 +21,9 @@
     getVoices:()=>[],
     speak(utterance){
       reading={utterance,id:++id};
-      native.say(id,utterance.text,utterance.lang,utterance.rate);
+      if(utterance.role && typeof native.sayRole==='function')
+        native.sayRole(id,utterance.text,utterance.lang,utterance.rate,utterance.role);
+      else native.say(id,utterance.text,utterance.lang,utterance.rate);
     },
     cancel(){
       if(!reading)return;

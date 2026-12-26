@@ -775,6 +775,53 @@
       .word-picture,.tea-buddy{animation:fadeSlide .25s ease-out}
     }
 
+    /* Teaching screens share the same rhythm in lessons and skill practice. */
+    .coach-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;line-height:1.5;overflow-wrap:anywhere;font-size:15px}
+    .coach-stack h3{font-size:clamp(19px,5vw,22px);font-weight:800;letter-spacing:-.45px;line-height:1.27;text-wrap:balance}
+    .coach-stack button,.tea-rule button,.play-lines,.practice-toggle{min-height:46px;padding:9px 13px;border-radius:15px;font-weight:700}
+    .study-cover{position:relative;isolation:isolate}
+    .study-cover .story-picture{width:100%;max-width:none;max-height:clamp(142px,24svh,275px);object-position:50% 37%;border-radius:21px}
+    .study-cover span,.study-tag{color:#f9ffed;background:#135239;padding:6px 13px;border-radius:24px;font-size:12px;letter-spacing:.02em;font-weight:750;width:fit-content}
+    .study-cover span{position:absolute;left:12px;bottom:12px;box-shadow:0 2px 10px #10342024}
+    .study-context{margin-top:-4px;color:var(--muted-foreground)}
+    .tea-line{display:flex;align-items:center;gap:7px;padding:9px 8px 9px 14px;border-radius:5px 19px 19px;background:var(--content);margin-right:6%;border:1px solid transparent}
+    .tea-line.voice-2{margin:0 0 0 6%;border-radius:19px 5px 19px 19px;background:var(--tint);border-color:var(--border)}
+    .tea-line div{flex:1;min-width:0}
+    .tea-line b{display:block;font-size:17px;line-height:1.35;font-weight:750;overflow-wrap:anywhere}
+    .tea-line small{display:block;color:var(--primary);font-weight:750;font-size:12px}
+    .tea-line p{font-size:14px;color:var(--muted-foreground);margin-top:2px}
+    .tea-line button{display:grid;place-items:center;flex:none;color:var(--primary);background:var(--card);width:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--border)}
+    .tea-line.reading,.tea-line:has([data-speaking=true]){box-shadow:0 0 0 2px var(--primary)}
+    .play-lines{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:14px;color:var(--primary)}
+    .practice-toggle{width:100%}
+    .coach-stack .tea-buddy,.tea-rule .tea-buddy{width:65px}
+    .coach-stack .tea-says>div{font-size:14px;font-weight:500;padding:11px 14px;flex:1}
+    .coach-feedback:empty{display:none}
+    .coach-feedback{scroll-margin-bottom:100px;outline:none;display:grid;gap:10px}
+    .tea-more summary{display:flex;align-items:center;gap:8px;font-size:14px;min-height:46px;padding:6px 0;color:var(--primary);font-weight:750;cursor:pointer}
+    .tea-more summary:before{content:'+';background:var(--content);border-radius:50%;width:26px;flex:none;line-height:26px;font-size:18px;text-align:center}
+    .tea-more[open]>summary:before{content:'−'}
+    .tea-more>p,.tea-rule p{margin:6px 0;font-size:15px;line-height:1.55}
+    .tea-rule,.rule-highlight{padding:14px;border-radius:16px;border:1px solid var(--border);background:var(--card)}
+    .tea-rule>b{font-size:14px;color:var(--primary)}
+    .rule-highlight{font-size:19px;color:var(--primary);font-weight:750;text-align:center;background:var(--content)}
+    .study-panel .lesson-foot{margin-top:10px}
+    .study-panel .scene-choice{min-height:56px;line-height:1.4}
+    .study-panel .scene-choice:disabled{opacity:1}
+    .coach-stack .tea-more{border-top:1px solid var(--border)}
+    [data-retry] button{min-height:46px;white-space:normal}
+    [data-role],[data-transfer],[data-drill]{scroll-margin-block:110px}
+    @media(min-width:820px){
+      .tea-studio[data-part=culture]:has(.study-cover),.tea-studio[data-part=grammar]:has(.study-cover){max-width:900px}
+      .study-panel>.coach-stack:has(>.study-cover){grid-template-columns: .92fr 1.08fr;gap:14px 25px;align-content:start}
+      .study-panel>.coach-stack:has(>.study-cover)>*{grid-column:2}
+      .study-panel>.coach-stack:has(>.study-cover)>.study-cover{grid-column:1;grid-row:1/10;align-self:start;position:sticky;top:20px}
+      .study-cover .story-picture{max-height:none;aspect-ratio:1/1;object-fit:cover}
+    }
+    @media(max-width:380px){
+      .tea-line{margin-right:0}.tea-line.voice-2{margin-left:0}
+      .tea-studio .study-panel .lesson-foot button{font-size:15px}
+    }
   </style>
 </head>
 <body class="tea-loading bg-[var(--background)] text-[var(--foreground)] min-h-screen">
@@ -946,6 +993,7 @@
         <strong id="speech-target" lang="en"></strong>
         <p id="speech-ipa"></p>
       </div>
+      <div id="speech-tip" class="speech-note"></div>
       <div class="speech-actions">
         <button type="button" id="speech-sample" class="btn-secondary">▶ Nghe mẫu</button>
         <button type="button" id="speech-record" class="btn-primary"></button>
@@ -953,7 +1001,7 @@
       <div id="speech-status" role="status" aria-live="polite"></div>
       <audio id="speech-replay" controls hidden aria-label="Nghe lại bản thu của bạn"></audio>
       <div id="speech-feedback" aria-live="polite"></div>
-      <div id="speech-tip" class="speech-note"></div>
+
       <div>
         <label id="speech-local-label"><input type="checkbox" id="speech-local"> Chỉ thu và nghe lại trên máy</label>
         <p id="speech-privacy" class="tea-meta"></p>
@@ -1128,6 +1176,22 @@
           for (const tp of Object.values(merged.topicProgress)) {
             if(!tp || typeof tp!=='object')continue;
             tp.vocabSeen ||= {};
+            // Keep the old combined phrase milestone when upgrading a 1.0 profile.
+            if(!tp.splitGrammar){
+              if(Number.isInteger(tp.line)){
+                tp.linesRead=Object.fromEntries(Array.from({length:Math.min(tp.line+1,12)},(_,i)=>[i,true]));
+              }
+              if(tp.dialogue){
+                const previous=tp.dialogue;
+                previous.listenRead=Object.fromEntries(Array.from({length:Math.min(previous.listenIndex||0,4)},(_,i)=>[i,true]));
+              }
+              tp.grammar=!!tp.phrases;tp.splitGrammar=true;
+              if(tp.quizSession&&!tp.quizSession.submitted){
+                const session=tp.quizSession;
+                session.effort=Object.fromEntries(Object.entries(session.answers).map(([id,pick])=>[id,{pick,misses:0,flip:false}]));
+                session.legacy=true;
+              }
+            }
             tp.wordsComplete ??= Object.keys(tp.vocabSeen).length >= 3;
           }
           // Keep default speed strictly at 1.0x until user explicitly adjusts it
@@ -2643,8 +2707,8 @@
       const SPEAKING_SCENARIOS = [
         {
           id: 'sp-work-1', track: 'work',
-          title: 'Họp công việc: Khi bạn nghe không kịp (Sống còn!)',
-          subtitle: 'Đừng im lặng hay gật bừa khi không hiểu. Dùng 3 câu lịch sự chuyên nghiệp này để làm chủ cuộc trò chuyện ngay cả khi mới mất gốc.',
+          title: 'Xin nhắc lại trong cuộc họp',
+          subtitle: 'Nhờ đồng nghiệp nói chậm lại, rồi xác nhận thời hạn.',
           turns: [
             {
               partnerName: 'Đồng nghiệp (Alex)',
@@ -2659,7 +2723,7 @@
             {
               partnerName: 'Đồng nghiệp (Alex)',
               partnerEn: 'No problem! I mean we need to finish the report by Thursday.',
-              partnerVi: 'Không sao đâu! Ý mình là chúng ta cần hoàn thành báo cáo trước thứ Năm.',
+              partnerVi: 'Không sao đâu! Ý mình là chúng ta cần hoàn thành báo cáo chậm nhất vào thứ Năm.',
               promptVi: 'Bạn đã hiểu ý rồi. Hãy xác nhận lại để chắc chắn không hiểu nhầm:',
               choices: [
                 { en: 'Got it. So the deadline is Thursday, right?', ipa: '/ɡɑːt ɪt | soʊ ðə ˈded.laɪn ɪz ˈθɝːz.deɪ raɪt/', viSound: 'GO-địt · sô · đờ · ĐÉ(d)-lain · iz · (th)Ơ(rz)-đây · RAI(t)?', vi: 'Tôi hiểu rồi. Vậy hạn chót là thứ Năm, đúng không?', tip: '"Got it" đọc nối nhanh thành "Go-dit". Lên giọng nhẹ ở cuối từ "right?" để hỏi xác nhận.', natural: true },
@@ -2741,7 +2805,7 @@
         },
         {
           id: 'sp-daily-1', track: 'daily',
-          title: 'Đời sống (Ưu tiên #3): Gọi món & Xã giao tự nhiên',
+          title: 'Gọi món ở quán cà phê',
           subtitle: 'Khi đã quen nhịp ở Công việc và Giáo dục, bạn mở rộng sang tình huống hằng ngày.',
           turns: [
             {
@@ -2773,7 +2837,7 @@
               num: '01',
               title: 'Văn hóa chào hỏi',
               summary: 'Chào theo buổi · Xã giao · Công việc, lớp học & tạm biệt',
-              tag: '5 phần · Đầy đủ',
+              tag: '6 phần · Đầy đủ',
               status: 'ready'
             },
             {
@@ -2781,7 +2845,7 @@
               num: '02',
               title: 'Giới thiệu bản thân & công việc',
               summary: 'Tự tạo lời giới thiệu · Công việc, học tập và sở thích',
-              tag: '5 phần · Đầy đủ',
+              tag: '6 phần · Đầy đủ',
               status: 'ready'
             },
             {
@@ -2928,7 +2992,7 @@
             {
               "label": "Hỏi thăm",
               "title": "Một đồng nghiệp đang vội",
-              "context": "Sam vừa đi về phía thang máy vừa chào bạn. Bạn cũng đang bận. Hãy đáp gọn mà vẫn thân thiện.",
+              "context": "Sam chào bạn trên đường ra thang máy. Khi cả hai đang vội, một lời hỏi thăm ngắn là đủ.",
               "en": "Hey, how’s it going?",
               "vi": "Chào bạn, dạo này sao rồi?",
               "options": [
@@ -2962,7 +3026,7 @@
             {
               "label": "Tạm biệt",
               "title": "Bạn phải quay lại làm việc",
-              "context": "Cuộc trò chuyện đang vui nhưng bạn sắp vào họp. Hãy báo trước khi rời đi.",
+              "context": "Bạn sắp vào họp. Nói lý do và hẹn dịp khác giúp bạn khép lại cuộc trò chuyện một cách thân thiện.",
               "en": "So, how was your weekend?",
               "vi": "Cuối tuần của bạn thế nào?",
               "options": [
@@ -3566,7 +3630,7 @@
             {
               "label": "Sở thích",
               "title": "Đến lượt bạn gợi chuyện",
-              "context": "Bạn cũng thích đọc sách. Hãy tìm điểm chung rồi mời người kia nói thêm.",
+              "context": "Trong câu lạc bộ sách, bạn và Emma cùng thích đọc. Nghe cách một câu hỏi giúp hai người tiếp tục trò chuyện nhé.",
               "en": "I love reading. How about you?",
               "vi": "Mình thích đọc sách. Còn bạn thì sao?",
               "options": [
@@ -3574,7 +3638,7 @@
                 "I like reading."
               ],
               "correct": 0,
-              "note": "Cả hai câu đều đúng. Câu đầu vừa xác nhận điểm chung, vừa mở ra một câu chuyện về sách.",
+              "note": "Nêu điểm chung rồi hỏi một câu mở giúp người kia kể thêm về sở thích của mình.",
               "example": "I prefer music. What kind of books do you like?",
               "change": "Bạn vẫn có thể quan tâm đến sở thích của họ dù hai người thích những thứ khác nhau.",
               "extra": "Một lời giới thiệu ngắn có thể kết thúc bằng câu hỏi nhẹ nhàng. Hãy để người kia có lượt nói.",
@@ -4269,6 +4333,20 @@
           load();
           speechSynth.onvoiceschanged = load;
         },
+        roleVoice(accent,role){
+          const english=this.voices.filter(v=>v.lang?.toLowerCase().startsWith('en'));
+          const exact=english.filter(v=>v.lang.toLowerCase()===accent.toLowerCase());
+          const available=exact.length?exact:english;
+          const gender=v=>{
+            const label=(v.gender||'')+' '+v.name;
+            if(/\b(female|woman|samantha|zira|victoria|karen|serena|susan|aria|jenny|hazel|ava|moira|fiona|libby)\b/i.test(label))return 1;
+            if(/\b(male|man|daniel|david|alex|mark|fred|ryan|guy|tom|aaron|james)\b/i.test(label))return 2;
+            return 0;
+          };
+          const a=available.find(v=>gender(v)===1)||available.find(v=>!gender(v))||available[0];
+          const b=available.find(v=>gender(v)===2 && v!==a)||available.find(v=>v!==a);
+          return role===2&&b?b:a;
+        },
         pickVoice(accent) {
           if (!this.voices.length && speechSynth) {
             this.voices = speechSynth.getVoices() || [];
@@ -4302,7 +4380,8 @@
             utter.lang = accent;
             utter.rate = rate;
             utter.pitch = 1.0;
-            const v = this.pickVoice(accent);
+            utter.role=opts.role||0;
+            const v = utter.role?this.roleVoice(accent,utter.role):this.pickVoice(accent);
             if (v) utter.voice = v;
 
             const btn = opts.buttonEl || null;
@@ -4760,6 +4839,8 @@
         const retryWords = [...new Set(diffs.map(d => d.expected).filter(Boolean))];
         const labels = { match: '✓ ', extra: 'Thừa · ', missing: 'Thiếu · ', different: 'Khác · ' };
         feedback.innerHTML = `
+          ${!pass?teaSays(practice.attempts<2?'Thử lại nhé. Nghe chậm và chú ý phần máy chưa nhận ra bên dưới.':
+            escapeHtml(speechGuide(retryWords[0]||practice.target).tip||practice.hint||'Tách cụm khó ra, nghe riêng rồi đọc lại trong câu.'),'t02'):''}
           <div class="speech-result">
             <div class="speech-grade" style="--grade:${estimate}%"><b>${estimate}</b></div>
             <div>
@@ -5253,7 +5334,7 @@
       function getTopicProgress(topicId) {
         if (!state.topicProgress || typeof state.topicProgress !== 'object') state.topicProgress = {};
         if (!state.topicProgress[topicId] || typeof state.topicProgress[topicId]!=='object') {
-          state.topicProgress[topicId] = { culture: false, vocabSeen: {}, wordsComplete:false, phrases: false, practice: false, quizScore: null };
+          state.topicProgress[topicId] = { culture: false, splitGrammar:true, grammar:false, vocabSeen: {}, wordsComplete:false, phrases: false, practice: false, quizScore: null };
         }
         return state.topicProgress[topicId];
       }
@@ -5263,13 +5344,14 @@
           { id: 'culture', label: 'Văn hóa', done: !!tp.culture },
           { id: 'vocab', label: 'Từ vựng', done: !!tp.wordsComplete },
           { id: 'phrases', label: 'Mẫu câu', done: !!tp.phrases },
+          { id: 'grammar', label: 'Ngữ pháp', done: !!tp.grammar },
           { id: 'practice', label: 'Nghe nói', done: !!tp.practice },
           { id: 'quiz', label: 'Kiểm tra', done: typeof tp.quizScore === 'number' && tp.quizScore >= 4 }
         ];
       }
 
       function getTopicPercent(topicId) {
-        return topicSections(getTopicProgress(topicId)).filter(s => s.done).length * 20;
+        return topicSections(getTopicProgress(topicId)).reduce((p,s)=>p+(s.done?(['grammar','phrases'].includes(s.id)?10:20):0),0);
       }
 
       function nextSection(topicId) {
@@ -5403,7 +5485,7 @@
               ${teaIllustration}
               <div class="tea-eyebrow">${escapeHtml(topic.levelLabel)}</div>
               <h3>${escapeHtml(topic.title)}</h3>
-              <p class="tea-next">${pct===100?'Đã hoàn thành cả 5 phần':next.id==='vocab'?'Từ vựng · '+(state.ui.topicVocabIdx+1)+'/'+topic.vocab.length:'Phần '+(steps.findIndex(s=>s.id===next.id)+1)+' · '+next.label}</p>
+              <p class="tea-next">${pct===100?'Đã hoàn thành cả 6 phần':next.id==='vocab'?'Từ vựng · '+(state.ui.topicVocabIdx+1)+'/'+topic.vocab.length:'Phần '+(steps.findIndex(s=>s.id===next.id)+1)+' · '+next.label}</p>
               <div class="tea-progress" aria-label="Tiến độ chủ đề">
                 ${steps.map(s => `<i class="${s.done ? 'done' : ''}"></i>`).join('')}
                 <b>${pct}%</b>
@@ -5566,7 +5648,10 @@
             ${topic.vocab.map((v,i)=>`<button data-topic-vocab="${i}" ${section==='vocab'&&i===state.ui.topicVocabIdx?'aria-current="true"':''} lang="en">${escapeHtml(v.word)} ${tp.vocabSeen[v.word]?'✓':''}</button>`).join('')}
           </details>
           ${section==='culture'?`<details><summary>Xem lại tình huống</summary>
-            ${topic.cultureRules.map((item,i)=>`<button data-scene="${i}">${i+1}. ${escapeHtml(item.title)}</button>`).join('')}
+            ${topic.cultureRules.map((item,i)=>`<button data-deck="${i}">${i+1}. ${escapeHtml(item.title)}</button>`).join('')}
+          </details>`:''}
+          ${section==='grammar'?`<details><summary>Tra cấu trúc</summary>
+            ${structures[topic.id].map((item,i)=>`<button data-deck="${i}">${i+1}. ${item[0]}</button>`).join('')}
           </details>`:''}
           ${section==='phrases'?`<details><summary>Chọn mẫu câu theo tình huống</summary>
             ${topic.phrases.map((item,i)=>`<button data-line="${i}">${i+1}. ${escapeHtml(item.situation)}</button>`).join('')}
@@ -5640,10 +5725,11 @@
         const idx=queue[0], entry=topic.vocab[idx];
         const answered=picked!=null, correct=picked===idx;
         // Avoid pictorial ambiguity between two farewells, or music and “also”.
-        const audio=idx%3===1 && idx!==10 && !state.settings.topicQuiet;
+        const revisit=review.alternate?.[idx];
+        const audio=!revisit && idx%3===1 && idx!==10 && !state.settings.topicQuiet;
         const pic=wordPicture(topic,entry);
-        const prompt=audio?'Nghe và chọn tranh phù hợp':idx%3===2?'Chọn nghĩa của từ trong tranh':'Nhìn tranh và chọn cách nói';
-        const meaning=idx%3===2 && !audio;
+        const prompt=revisit?'Thử lại theo chiều ngược lại':audio?'Nghe và chọn tranh phù hợp':idx%3===2?'Chọn nghĩa của từ trong tranh':'Nhìn tranh và chọn cách nói';
+        const meaning=revisit?idx%3!==2:idx%3===2 && !audio;
         return `<article class="recall">
           <h3>${prompt}</h3>
           ${audio?`<button class="btn-secondary sound-prompt" data-recall-play>${teaIcon('volume')} Nghe mẫu</button>`
@@ -5660,7 +5746,8 @@
               ${mark} ${audio?String.fromCharCode(65+review.options.indexOf(i)):escapeHtml(meaning?v.meaning.core:v.word)}</button>`;
           }).join('')}
           </div>
-          ${answered?`<div role="status">${teaSays(`<b>${correct?'Chính xác!':'Mình sẽ ôn lại từ này nhé.'}</b><p>${escapeHtml(entry.word)} · ${escapeHtml(entry.meaning.core)}</p>`,correct?'t01':'t02')}</div>`:''}
+          ${!answered&&review.hint?`<div role="status">${teaSays('Gợi ý · '+(audio?'Nghe lại và chú ý ngữ cảnh. '+entry.meaning.core:meaning?'Nhớ lại câu mẫu “'+wordPicture(topic,entry).line+'” nhé.':'Từ hoặc cụm từ bắt đầu bằng “'+entry.word[0].toUpperCase()+'”.'),'t02')}</div>`:''}
+          ${answered?`<div role="status">${teaSays(`<b>${correct?'Chính xác!':'Cùng đọc mẫu, rồi thử theo cách khác nhé.'}</b><p>${escapeHtml(entry.word)} · ${escapeHtml(entry.meaning.core)}</p>${correct?'':`<p>${escapeHtml(wordPicture(topic,entry).line)}</p>`}`,correct?'t01':'t02')}</div>`:''}
         </article>
         ${lessonFooter('<button id="recall-next" class="btn-primary" '+(answered?'':'disabled')+'>Tiếp tục →</button>',
           '<button class="btn-secondary" data-review-back>Xem lại</button>')}`;
@@ -5758,6 +5845,11 @@
         });
         on('[data-recall-pick]',btn=>{
           if(review.picked!=null)return;
+          if(Number(btn.dataset.recallPick)!==idxQ&&!review.hint){
+            review.hint=true;device?.feedback(false);saveState();renderMain();
+            root.querySelector('.recall [role=status]').scrollIntoView({block:'nearest'});
+            return;
+          }
           review.picked=Number(btn.dataset.recallPick);
           device?.feedback(review.picked===idxQ);
           saveState();renderMain({autoPlayArt:false});
@@ -5767,7 +5859,12 @@
         on('#recall-next',()=>{
           if(review.picked==null)return;
           review.queue.shift();
-          if(review.picked!==idxQ)review.queue.push(idxQ);
+          review.hint=false;
+          if(review.picked!==idxQ){
+            review.queue.push(idxQ);
+            review.alternate ||= {};
+            review.alternate[idxQ]=!review.alternate[idxQ];
+          }
           review.picked=null;
           if(review.queue.length){
             review.options=shuffleChoices(review.group);
@@ -5789,73 +5886,384 @@
           else if(reward)showToast('Ôn xong nhóm từ · +5 XP','success');
         });
       }
-      function renderCulture(topic,tp) {
-        const cards=topic.cultureRules;
-        const i=cards[tp.scene] ? tp.scene : 0;
-        const card=cards[i], answer=tp.sceneAnswers?.[i];
-        const picked=card.options[answer]!==undefined;
-        const correct=answer===card.correct;
+      // Each scenario has a lesson and two different contexts for guided practice.
+      const cultureLab={
+        'basic-greetings':[
+          ['Chào khi đến, chúc khi về','Hai người vừa gặp nhau hay sắp chia tay?','Em chào cô. Hẹn gặp cô ngày mai!',
+            ['Bạn vừa bước vào buổi họp lúc 8 giờ tối.','Welcome to our meeting!','Chào mừng bạn đến buổi họp!','Good evening, everyone!','Good night, everyone!','Chào buổi tối cả nhà!'],
+            ['Tan lớp lúc 9 giờ tối. Bạn ra về và hẹn gặp lại.','See you tomorrow!','Hẹn ngày mai nhé!','Good night! See you tomorrow.','Good evening! Welcome to class.','Chúc ngủ ngon! Hẹn ngày mai.']],
+          ['Lần đầu gặp trực tiếp','Để ý xem hai người đã gặp mặt lần nào chưa.','Rất vui được gặp lại bạn, Alex!',
+            ['Đây là lần đầu hai bạn gặp nhau ở văn phòng sau nhiều thư điện tử.','I’m Kim. We’ve been emailing.','Mình là Kim. Mình và bạn đã trao đổi qua email.','Nice to finally meet you in person!','Nice to see you again!','Cuối cùng cũng được gặp trực tiếp, vui quá!'],
+            ['Hôm sau, bạn gặp lại Kim ở thang máy.','Hi again!','Lại gặp bạn rồi!','Nice to see you again!','Nice to finally meet you in person!','Vui được gặp lại bạn!']],
+          ['Hỏi thăm khi đang vội','Người kia hỏi thăm bạn hay hỏi bạn đang đi đâu?','Thật ra mình hơi mệt. Bạn có rảnh một chút không?',
+            ['Một đồng nghiệp chào bạn trên đường đi ăn trưa.','How’s it going?','Dạo này sao rồi?','Pretty good, thanks! You?','To the café.','Khá ổn, cảm ơn! Còn bạn?'],
+            ['Bạn đi lên thư viện. Sam muốn biết điểm đến của bạn.','Where are you going?','Bạn đang đi đâu vậy?','To the library.','Busy, but good!','Mình đến thư viện.']],
+          ['Chọn cách xưng hô','Nghe xem người kia muốn bạn gọi mình bằng tên nào.','Tôi nên xưng hô với anh/chị thế nào ạ?',
+            ['Một bác sĩ gợi ý cách gọi thân mật.','I’m Dr. Brown. Please call me Jo.','Tôi là bác sĩ Brown. Cứ gọi tôi là Jo.','Nice to meet you, Jo.','Nice to meet you, Mrs. Brown.','Rất vui được gặp Jo.'],
+            ['Giảng viên tự giới thiệu bằng chức danh và họ. Bạn muốn dùng đúng cách gọi ấy.','Hello, I’m Professor Kim.','Xin chào, tôi là giáo sư Kim.','Hello, Professor Kim.','Hello, Mrs. Kim.','Em chào giáo sư Kim.']],
+          ['Kết thúc trò chuyện lịch sự','Bạn còn thời gian nghe một câu chuyện dài không?','Cuối tuần của mình rất vui. Còn bạn thì sao?',
+            ['Bạn sắp tới giờ vào lớp, muốn hẹn nói chuyện sau.','How was your trip?','Chuyến đi của bạn thế nào?','Great! I have class. Can we talk later?','Great! Tell me about your trip.','Tuyệt lắm! Mình có lớp. Lát nói tiếp nhé?'],
+            ['Cả hai đều rảnh và bạn muốn nghe chuyện của bạn mình.','How was your day?','Hôm nay bạn thế nào?','Good, thanks! How was yours?','Good! I have to go now.','Ổn, cảm ơn! Còn ngày của bạn thì sao?']],
+          ['Chào bạn thân một cách tự nhiên','Đây là một người bạn cũ hay người mới quen?','Xin chào, tôi là Linh. Rất vui được gặp anh/chị.',
+            ['Bạn thân nhắn tin hỏi thăm như mọi ngày.','Hey, what’s up?','Này, có gì mới không?','Not much. How about you?','It’s a pleasure to meet you.','Không có gì mới. Còn bạn?'],
+            ['Đồng nghiệp giới thiệu bạn với một khách hàng mới.','Hello, I’m James.','Xin chào, tôi là James.','It’s a pleasure to meet you.','Not much, James.','Rất vui được gặp anh.']]
+        ],
+        'basic-intro':[
+          ['Giới thiệu tên thường gọi','Người kia muốn biết tên, nơi ở hay nghề nghiệp?','Mình là Linh. Rất vui được gặp bạn!',
+            ['Bạn muốn mọi người trong lớp gọi mình là An.','What should we call you?','Tụi mình nên gọi bạn là gì?','You can call me An.','I’m from Hue.','Cứ gọi mình là An.'],
+            ['Hãy chào đồng nghiệp bằng tên bạn ấy muốn dùng.','I’m William. Call me Will.','Mình là William. Cứ gọi mình là Will.','Hi, Will!','Hi, William!','Chào Will!']],
+          ['Phân biệt quê quán và nơi ở','Bạn nghe thấy “from” hay “live”?','Mình quê ở Huế nhưng hiện sống ở Đà Nẵng.',
+            ['Bạn quê ở Hà Nội và hiện sống ở Huế.','Where do you live now?','Bây giờ bạn sống ở đâu?','I live in Hue.','I’m from Hanoi.','Mình sống ở Huế.'],
+            ['Bạn đã chuyển từ quê nhà Đà Nẵng đến Hà Nội.','Where are you from?','Bạn đến từ đâu?','I’m from Da Nang.','I live in Hanoi.','Mình đến từ Đà Nẵng.']],
+          ['Nói về công việc','Câu hỏi nhắm đến nghề nghiệp hay hành động ngay lúc này?','Mình làm thiết kế ở một studio nhỏ.',
+            ['Tại một buổi giao lưu, bạn muốn giới thiệu nghề giáo viên.','What do you do?','Bạn làm nghề gì?','I’m a teacher.','I’m drinking tea.','Mình là giáo viên.'],
+            ['Bạn đang đọc sách. Người bạn hỏi về lúc này.','What are you doing right now?','Ngay bây giờ bạn đang làm gì?','I’m reading a book.','I’m a designer.','Mình đang đọc sách.']],
+          ['Gợi chuyện từ sở thích chung','Tìm câu vừa nói “mình cũng vậy” vừa mời người kia kể thêm.','Mình thích âm nhạc hơn. Bạn thích loại sách nào?',
+            ['Bạn cũng thích phim và muốn biết người kia thích thể loại nào.','I love movies. How about you?','Mình thích phim. Còn bạn?','Me too! What kind of movies do you like?','I like movies.','Mình cũng vậy! Bạn thích thể loại phim nào?'],
+            ['Bạn cũng thích nấu ăn. Hãy hỏi thêm về món người kia hay nấu.','I enjoy cooking.','Mình thích nấu ăn.','Me too! What do you like to cook?','I love cooking too.','Mình cũng vậy! Bạn thích nấu món gì?']]
+        ]
+      };
 
-        const intro=topic.id==='basic-intro';
-        return `<section class="tea-culture" aria-label="Tập phản xạ theo tình huống">
-          <article class="surface-card scene-card">
-            <div class="scene-lead">
-              ${picture(lessonPictures[topic.id].culture[i])}
-              <div><h3>${card.title}</h3></div>
-            </div>
-            <div class="scene-body">
-              <p>${card.context}</p>
-              <div class="scene-speech">
-                <div><b lang="en">${card.en}</b><p>${card.vi}</p></div>
-                <button type="button" class="btn-secondary" data-speak-text="${escapeHtml(card.en)}" aria-label="Nghe lời mở đầu">${teaIcon('listen')}</button>
-              </div>
-              <strong>Bạn sẽ đáp thế nào?</strong>
-              ${card.options.map((option,j)=>`<button type="button" data-scene-answer="${j}" aria-pressed="${answer===j}" class="scene-choice btn-secondary ${answer===j?(correct?'status-chip-success':'status-chip-warning'):''}">
-                <span>${answer===j?(correct?'✓':'↺'):j?'B':'A'}</span><span lang="en">${option}</span></button>`).join('')}
-              ${picked?`<div class="scene-feedback" role="status">
-                ${teaSays(correct?'Hợp tình huống!':'Thử cân nhắc câu còn lại',correct?'t01':'t02')}
-                <p>${card.note}</p>
-                <p><strong lang="en">${card.options[card.correct]}</strong> · ${card.replyVi}</p>
-                <div class="scene-actions">
-                  <button type="button" class="btn-secondary" data-speak-text="${escapeHtml(card.options[card.correct])}">▶ Nghe đáp</button>
-                  <button type="button" class="btn-primary" data-model-reply="${escapeHtml(card.options[card.correct])}">${teaIcon('mic')} Luyện nói</button>
-                </div>
-                <details><summary>Nếu đổi hoàn cảnh thì sao?</summary>
-                  <p>${card.change}</p>
-                  <button type="button" class="scene-example" data-speak-text="${escapeHtml(card.example)}" lang="en">▶ ${card.example}</button>
-                  <p>${card.extra}</p>
-                </details>
-              </div>`:''}
-              ${lessonFooter(i<cards.length-1?
-                `<button class="btn-primary" data-scene="${i+1}" ${picked?'':'disabled'}>Tiếp tục →</button>`:
-                `<button id="topic-done-culture" class="btn-primary" ${picked?'':'disabled'}>Học từ vựng →</button>`,
-                i?`<button class="btn-secondary" data-scene="${i-1}" aria-label="Tình huống trước">←</button>`:'')}
-            </div>
-          </article>
-          ${intro?' <button type="button" data-compose-jump class="btn-secondary">Tạo lời giới thiệu của mình →</button>':''}
-        </section>`;
+      // title, pattern, plain-language rule, model, meaning, deeper note, practice, transfer.
+      const structures={
+        'basic-greetings':[
+          ['Đáp lại một lời chào','Good + buổi trong ngày','Dùng morning, afternoon hoặc evening khi gặp nhau. Good night thường là lời chào lúc ra về vào buổi tối.','Good evening, everyone!','Chào buổi tối cả lớp!','Khi gọi cả nhóm, thêm everyone sau lời chào. Nếu không chắc thời điểm, bạn có thể dùng Hello.',['Bạn vừa gặp đồng nghiệp lúc 8 giờ sáng.','Good morning!','Good evening!'],['Bạn vừa vào lớp lúc 3 giờ chiều.','Good afternoon!','Good night!']],
+          ['Nói rằng bạn vui khi gặp ai đó','Nice to + động từ','Sau to trong mẫu này, dùng động từ nguyên mẫu. Meet thường dùng khi mới làm quen. See ... again nhắc đến lần gặp trước.','Nice to meet you too!','Mình cũng rất vui được gặp bạn!','Đây là cách nói gọn của It’s nice to meet you too. Too ở cuối nghĩa là “cũng vậy”.',['Rất vui được gặp bạn lần đầu. Nice to ___ you!','meet','meeting'],['Rất vui được gặp lại bạn. Nice to ___ you again!','see','saw']],
+          ['Xin phép và trả lời ngắn','May I / Can I + động từ?','Excuse me giúp bạn thu hút sự chú ý một cách lịch sự. Sau may hoặc can là chủ ngữ và động từ nguyên mẫu trong câu hỏi.','Excuse me, may I ask a question?','Xin phép cho em hỏi một câu được không ạ?','May I thường trang trọng hơn Can I. Khi được hỏi Can you hear me?, bạn có thể đáp Yes, I can.',['May I ___ a question?','ask','asking'],['Can I ___ here?','sit','sitting']],
+          ['Hỏi lại và đáp lời chúc','How about + người?','How about you? mời người kia chia sẻ. You too! đáp lại lời chúc khi lời chúc ấy cũng phù hợp với họ.','Pretty good, thanks! How about you?','Khá ổn, cảm ơn! Còn bạn?','Sau about dùng dạng tân ngữ, như me, you, him hoặc her. How about me? nghĩa là “Còn tôi thì sao?”.',['Đồng nghiệp chúc bạn cuối tuần vui vẻ. Bạn muốn chúc lại.','Thanks, you too!','How about me?'],['Bạn muốn hỏi thăm lại Sam sau khi nói “I’m good”.','How about you?','You too!']]
+        ],
+        'basic-intro':[
+          ['Tên và nghề nghiệp','I’m + tên / a(n) + nghề','I’m là dạng ngắn của I am. Tên riêng đứng trực tiếp sau I’m. Với một nghề số ít, dùng a hoặc an theo âm đầu của từ sau nó.','I’m Linh. I’m an engineer.','Mình là Linh. Mình là kỹ sư.','Engineer mở đầu bằng nguyên âm nên dùng an. Designer bắt đầu bằng phụ âm /d/ nên dùng a. Bạn cũng có thể nói I work as a designer.',['I’m ___ teacher.','a','an'],['I’m ___ artist.','an','a']],
+          ['Quê quán và nơi ở','I’m from … / I live in …','From đi với am để nói mình đến từ đâu. Live là động từ chính, dùng in trước tên thành phố đang sống.','I’m from Hue, but I live in Hanoi.','Mình quê ở Huế nhưng sống tại Hà Nội.','Trong câu hỏi Where are you from?, đưa are lên trước you. Khi hỏi nơi sống, thêm do trước you trong Where do you live?',['Nói quê quán. I’m ___ Hue.','from','in'],['Nói nơi ở. I ___ in Hanoi.','live','am live']],
+          ['Việc đang học và mục đích','I’m + động từ đuôi -ing','Dùng am và động từ đuôi -ing để nói việc đang diễn ra trong giai đoạn hiện tại.','I’m learning English for work.','Mình đang học tiếng Anh để dùng trong công việc.','For work nói mục đích. Khi mục đích là hành động, dùng to và động từ nguyên mẫu, như I want to use it at work.',['I’m ___ English this month.','studying','study'],['I want ___ English at work.','to use','using']],
+          ['Kể sở thích','I enjoy + động từ đuôi -ing','Sau enjoy, nếu bạn nói về một hoạt động, hãy thêm -ing vào động từ.','I enjoy reading and cooking.','Mình thích đọc sách và nấu ăn.','Sau like hoặc love bạn có thể dùng reading hoặc to read. Sau enjoy, dùng reading. Với danh từ, nói I enjoy music.',['I enjoy ___ books.','reading','to read'],['I enjoy ___ dinner.','cooking','cook']],
+          ['Đặt câu hỏi để gợi chuyện','What + do + you + like + to …?','What hỏi về điều bạn thích. Do giúp tạo câu hỏi hiện tại đơn với you. Sau like, to read chỉ hoạt động đọc.','What do you like to read?','Bạn thích đọc gì?','Từ You like to read comics, thay comics bằng what rồi đưa what lên đầu và thêm do trước you. Với she, dùng does và giữ nguyên like.',['What ___ you like to watch?','do','are'],['What does she ___ to read?','like','likes']]
+        ]
+      };
+      const phraseStructure={'basic-greetings':[2,1,3,0,0,2,1,3,1,3,0,3],'basic-intro':[0,0,0,2,2,2,1,1,3,4]};
+      const phraseNotes={
+        'basic-greetings':[
+          'Can you hear me? hỏi khả năng nghe. Đổi you thành I khi đáp Yes, I can.',
+          'Thêm too ở cuối để đáp lại cảm xúc của người vừa chào bạn.',
+          'Pretty đi trước good có nghĩa là khá. Hỏi lại bằng How about you?',
+          'Happy to be here là cách nói gọn của I’m happy to be here.',
+          'Are you ready? dùng are với you. Khi trả lời cho mình, đổi thành I am hoặc I’m.',
+          'Excuse me giúp bạn mở lời. May I ask …? là cách xin phép trước khi hỏi.',
+          'It was busy kể về tuần đã qua. Was là dạng quá khứ của is.',
+          'Just finished work là cách nói thân mật, lược I’ve trong I’ve just finished work.',
+          'I’ve been là I have been. Dùng để kể tình hình từ lần gặp trước đến giờ.',
+          'You too! đáp lại lời chúc. See you tomorrow! hẹn gặp ngày mai.',
+          'Dùng Good night khi chia tay buổi tối. Next time là lần tới.',
+          'Đặt on trước tên thứ trong tuần. See you on Monday là hẹn gặp vào thứ Hai.'
+        ],
+        'basic-intro':[
+          'I’m rút gọn từ I am. Nói I’m rồi thêm tên của mình.',
+          'Sau work as dùng a hoặc an và tên nghề. Work at thường giới thiệu nơi làm việc.',
+          'Dùng on trước the sales team để nói mình thuộc nhóm bán hàng.',
+          'Are you …? có thể đáp Yes, I am. I study design nói ngành bạn học.',
+          'Am studying diễn tả việc bạn đang học trong giai đoạn này.',
+          'Want to đi với động từ nguyên mẫu. It ở đây thay cho English.',
+          'I’m from giới thiệu nơi xuất thân. And you? là cách hỏi lại ngắn gọn.',
+          'Với I, nói I live in rồi thêm nơi đang ở. Không thêm am trước live.',
+          'Reading và cooking đều có đuôi -ing vì cùng đứng sau enjoy.',
+          'Jazz là tên một thể loại nhạc. What about you? mời người kia chia sẻ sở thích.'
+        ]
+      };
+
+      const dialogLine=(name,en,vi,role=1)=>`<div class="tea-line voice-${role}">
+        <div><small>${escapeHtml(name)}</small><b lang="en">${escapeHtml(en)}</b><p>${escapeHtml(vi)}</p></div>
+        <button type="button" data-speak-text="${escapeHtml(en)}" data-role="${role}" aria-label="Nghe ${escapeHtml(name)}">${teaIcon('volume')}</button>
+      </div>`;
+      function playDialogue(){
+        return `<button type="button" class="btn-secondary play-lines" data-play-lines>${teaIcon('listen')} Nghe hội thoại</button>`;
       }
-
-      function bindCulture(root,tp) {
-        root.querySelectorAll('[data-scene]').forEach(btn=>btn.onclick=()=>{
-          tp.scene=Number(btn.dataset.scene);
+      function modelChat(rp){
+        return `<div class="coach-stack" data-chat>
+          <h3>${escapeHtml(rp.title)}</h3>
+          ${teaSays('Nghe hai vai trước nhé. Để ý cách đáp lại từng lượt rồi thử nói theo phần của bạn.')}
+          ${playDialogue()}
+          ${rp.turns.map((turn,i)=>{
+            const reply=turn.choices[0];
+            return `<div class="coach-stack">
+              ${dialogLine(turn.partnerName,turn.partnerEn,turn.partnerVi)}
+              ${dialogLine('Bạn',reply.en,reply.vi,2)}
+              <details class="tea-more"><summary>Vì sao đáp như vậy? · Lượt ${i+1}</summary>
+              <p>${escapeHtml(turn.promptVi.replace(/:$/,''))}</p>
+              <p>${escapeHtml(reply.tip)}</p></details></div>`;
+          }).join('')}
+        </div>`;
+      }
+      function playRoles(btn){
+        const list=[...btn.closest('[data-chat]').querySelectorAll('[data-role]')]
+          .filter(line=>!line.closest('[data-chat] details'));
+        const playing=btn.dataset.reading;
+        stopHearing(); VoiceEngine.stop();
+        if(playing || !list.length)return;
+        const original=btn.innerHTML;
+        let pos=0,timer;
+        const reset=()=>{
+          clearTimeout(timer);hearingStop=null;
+          btn.innerHTML=original;delete btn.dataset.reading;VoiceEngine.stop();
+          list.forEach(b=>b.closest('.tea-line')?.classList.remove('reading'));
+        };
+        const play=()=>{
+          if(!btn.isConnected || pos===list.length){reset();return;}
+          const line=list[pos++];
+          const bubble=line.closest('.tea-line');
+          bubble?.classList.add('reading');
+          btn.dataset.reading='true';
+          btn.textContent=`■ Dừng · ${pos}/${list.length}`;
+          VoiceEngine.speak(line.dataset.speakText,{role:+line.dataset.role,fromHearing:true,onEnd:ok=>{
+            if(hearingStop!==reset)return;
+            bubble?.classList.remove('reading');
+            if(!ok || pos===list.length)reset();
+            else timer=setTimeout(play,360);
+          }});
+        };
+        hearingStop=reset;play();
+      }
+      function grammarMore(topic,i){
+        const unit=structures[topic.id][phraseStructure[topic.id][i]];
+        return `<aside class="tea-rule"><b>Ngữ pháp trong câu</b>
+          <p>${phraseNotes[topic.id][i]}</p>
+          <details class="tea-more"><summary>Tìm hiểu thêm · ${unit[0]}</summary>
+            <p>${unit[2]}</p>${dialogLine('Ví dụ',unit[3],unit[4])}<p>${unit[5]}</p>
+          </details></aside>`;
+      }
+      function lessonDeck(tp,part){
+        tp.study ||= {};
+        return tp.study[part] ||= {at:0,seen:{},drills:{}};
+      }
+      function explainUnit(topic,part,i){
+        if(part==='grammar'){
+          const [title,pattern,rule,en,vi,note]=structures[topic.id][i];
+          return `<div class="coach-stack">
+            <div class="study-cover">${picture(lessonPictures[topic.id].phrases[phraseStructure[topic.id].indexOf(i)] || 's08',title)}
+            <span>Ngữ pháp · Học mẫu</span></div>
+            <h3>${title}</h3><div class="rule-highlight">${pattern}</div>
+            ${teaSays(rule)}
+            ${dialogLine('Ví dụ',en,vi)}
+            <details class="tea-more"><summary>Hiểu sâu hơn</summary><p>${note}</p></details>
+          </div>`;
+        }
+        const c=topic.cultureRules[i], [title,,extraVi]=cultureLab[topic.id][i];
+        const intro=topic.id==='basic-intro', books=intro&&i===3;
+        const opener=intro?['Minh','Alex','Sam','Emma'][i]:['Cô Lee','Alex','Sam','Maya','Đồng nghiệp','Jamie'][i];
+        return `<div class="coach-stack" data-chat>
+          <div class="study-cover">${picture(lessonPictures[topic.id].culture[i],c.title)}
+            <span>Học mẫu · ${c.label}</span></div>
+          <h3>${title}</h3>
+          <p class="study-context">${c.context}</p>
+          ${dialogLine(opener,c.en,c.vi)}
+          ${dialogLine('Bạn',c.options[c.correct],c.replyVi,2)}
+          ${books?dialogLine('Emma','I really enjoy mystery novels.','Mình rất thích tiểu thuyết trinh thám.'):''}
+          ${playDialogue()}
+          ${teaSays(books?'“Me too!” cho thấy hai bạn cùng thích đọc sách. Câu hỏi mở sau đó mời Emma kể thêm về loại sách bạn ấy thích.':c.note)}
+          <details class="tea-more"><summary>${books?'So sánh hai cách trả lời':'Nếu đổi hoàn cảnh thì sao?'}</summary>
+            ${books?'<p>“I like reading.” cũng đúng và đã trả lời câu hỏi. Nếu muốn trò chuyện lâu hơn, bạn có thể hỏi lại về sở thích của Emma.</p>':''}
+            <p>${c.change}</p>${dialogLine('Thử cách khác',c.example,extraVi)}
+            <p>${c.extra}</p></details>
+        </div>`;
+      }
+      const grammarHints={
+        'basic-greetings':['Để ý thời điểm gặp nhau trong ngày.','Sau Nice to, động từ có cần thêm đuôi không?',
+          'Sau may hoặc can, chọn dạng cơ bản của động từ.','Bạn muốn hỏi lại hay chúc lại?'],
+        'basic-intro':['Hãy đọc âm đầu của từ chỉ nghề.','Để ý xem câu đang nói quê quán hay nơi ở.',
+          'Tìm từ ngay trước chỗ trống. Am và want cần hai dạng động từ khác nhau.',
+          'Sau enjoy, hoạt động thường có đuôi gì?','Tìm trợ động từ trong câu hỏi. Nếu đã có does, động từ sau nó không cần chia nữa.']
+      };
+      function unitQuestion(topic,part,i,variant){
+        const grammar=part==='grammar';
+        const data=(grammar?structures:cultureLab)[topic.id][i];
+        const q=data[(grammar?6:3)+Number(variant)];
+        const [goal,en,vi,good,bad,meaning]=grammar?[q[0],'','',q[1],q[2],'']:q;
+        const card=topic.cultureRules[i];
+        return {goal,en,vi,good,bad,meaning,title:data[0],
+          hint:grammar?grammarHints[topic.id][i]:data[1],
+          reason:grammar?data[2]:topic.id==='basic-intro'&&i===3?
+            'Nêu điểm chung rồi hỏi một câu mở. Chỉ nói mình thích điều đó cũng đúng, nhưng chưa mời người kia kể tiếp.':card.note};
+      }
+      function lessonPanel(topic,part,deck,size){
+        const at=deck.at, testing=at>=size, i=at%size;
+        const next=at+1;
+        const back=at?`<button class="btn-secondary" aria-label="Bước trước" data-deck="${at-1}">←</button>`:'';
+        if(!testing){
+          const gap=Array.from({length:i},(_,j)=>j).some(j=>!deck.seen[j]);
+          return `<article class="study-panel">${explainUnit(topic,part,i)}
+            ${lessonFooter(`<button class="btn-primary" data-deck="${next}">${next===size?(gap?'Học nốt phần còn lại':'Bắt đầu thực hành'):'Tiếp tục'} →</button>`,back)}</article>`;
+        }
+        const drill=deck.drills[i] ||= {correct:Math.floor(Math.random()*2)};
+        const q=unitQuestion(topic,part,i,!!drill.variant);
+        const show=drill.solved || drill.errors>=2;
+        const correct=drill.correct;
+        const choices=correct?[q.bad,q.good]:[q.good,q.bad];
+        const jump=drill.errors>=2&&!drill.solved;
+        const done=next===size*2;
+        return `<article class="study-panel">
+          <div class="coach-stack">
+            <div class="study-tag">${drill.variant?'Thử tình huống tương tự':'Thực hành'} · ${i+1}/${size}</div>
+            <h3>${q.title}</h3>
+            <p>${q.goal}</p>
+            ${q.en?dialogLine('Người đối diện',q.en,q.vi):''}
+            ${choices.map((c,n)=>`<button class="scene-choice btn-secondary ${show&&n===correct?'status-chip-success':drill.pick===n?'status-chip-warning':''}"
+              data-drill="${n}" aria-pressed="${drill.pick===n}" ${show?'disabled':''}><span>${show&&n===correct?'✓':n?'B':'A'}</span><span lang="en">${c}</span></button>`).join('')}
+            <div class="coach-feedback" role="status" tabindex="-1">
+              ${show?`${teaSays(`<b>${jump?'Mình cùng xem lại nhé.':'Đúng rồi!'}</b> ${q.reason}`,jump?'t02':'t01')}
+                ${q.en?dialogLine('Cách đáp',q.good,q.meaning,2):`<p class="rule-highlight">${q.goal.replace('___',q.good)}</p>`}`:
+                drill.errors?teaSays('Thử lại nhé. '+q.hint,'t02'):`<details class="tea-more"><summary>Gợi ý của Tea</summary><p>${q.hint}</p></details>`}
+            </div>
+            <details class="tea-more"><summary>Xem lại bài học</summary>${explainUnit(topic,part,i)}</details>
+          </div>
+          ${lessonFooter(`<button class="btn-primary" ${show?'':'disabled'} ${jump?'data-variant':`data-deck="${next}"`}>${jump?'Thử câu tương tự':done?part==='culture'?'Học từ vựng':'Luyện nghe':'Tiếp tục'} →</button>`,back)}
+        </article>`;
+      }
+      function bindCoach(root,topic,tp){
+        const part=state.ui.topicSection||'culture';
+        const on=(key,fn)=>root.querySelectorAll(key).forEach(b=>b.onclick=()=>fn(b));
+        on('[data-model-reply]',btn=>openSpeech(btn.dataset.modelReply,'speaking'));
+        on('[data-compose-jump]',()=>{tp.builder=true;openTopic('basic-intro','phrases');});
+        if(!['culture','grammar'].includes(part))return;
+        const deck=lessonDeck(tp,part);
+        const size=part==='culture'?topic.cultureRules.length:structures[topic.id].length;
+        const i=deck.at%size;
+        on('[data-drill]',btn=>{
+          const d=deck.drills[i];
+          if(d.solved||d.errors>=2)return;
+          d.pick=+btn.dataset.drill;
+          d.solved=d.pick===d.correct;
+          if(!d.solved)d.errors=(d.errors||0)+1;
+          device?.feedback(d.solved);
+          saveState();renderMain();
+          root.querySelector('.coach-feedback').focus({preventScroll:true});
+          root.querySelector('.coach-feedback').scrollIntoView({block:'nearest'});
+        });
+        on('[data-variant]',()=>{
+          deck.drills[i]={variant:!deck.drills[i].variant,correct:Math.floor(Math.random()*2)};
           lessonStep();
         });
-        root.querySelectorAll('[data-scene-answer]').forEach(btn=>btn.onclick=()=>{
-          tp.sceneAnswers ||= {};
-          tp.sceneAnswers[tp.scene||0]=Number(btn.dataset.sceneAnswer);
-          const lesson=TOPIC_CURRICULUM[state.ui.activeTopicId];
-          device?.feedback(lesson.cultureRules[tp.scene||0].correct===tp.sceneAnswers[tp.scene||0]);
-          saveState();renderMain();
-          const chosen=root.querySelector('[data-scene-answer][aria-pressed="true"]');
-          chosen.focus({preventScroll:true});
-          if (root.querySelector('.scene-feedback').getBoundingClientRect().bottom>innerHeight-70)
-            chosen.scrollIntoView({block:'center'});
+        on('[data-deck]',btn=>{
+          let dest=+btn.dataset.deck;
+          if(deck.at<size && dest===deck.at+1)deck.seen[i]=true;
+          if(dest===size&&deck.at<size){
+            const gap=Array.from({length:size},(_,n)=>n).find(n=>!deck.seen[n]);
+            if(gap!=null){dest=gap;showToast('Mình học nốt phần đã bỏ qua nhé.');}
+          }
+          if(dest>=2*size){
+            const missing=Array.from({length:size},(_,n)=>n).find(n=>!deck.drills[n]?.solved);
+            if(missing!=null)dest=size+missing;
+            else{
+              if(!tp[part]){tp[part]=true;addXp(part==='culture'?10:5,'speaking');}
+              deck.at=0;deck.drills={};deck.seen={};
+              state.ui.topicSection=part==='culture'?'vocab':'practice';
+              lessonStep();return;
+            }
+          }
+          deck.at=dest;
+          if(dest>=size)deck.drills[dest-size] ||= {correct:Math.floor(Math.random()*2)};
+          lessonStep();
         });
-        root.querySelectorAll('[data-model-reply]').forEach(btn=>btn.onclick=()=>openSpeech(btn.dataset.modelReply,'speaking'));
-        const jump=root.querySelector('[data-compose-jump]');
-        if(jump)jump.onclick=()=>{tp.builder=true;openTopic('basic-intro','phrases');};
+        if(deck.at+1<size && (device||!navigator.connection?.saveData)){
+          const pic=lessonPictures[topic.id];
+          const image=new Image();
+          image.fetchPriority='low';
+          image.src=pictureUrl(part==='culture'?pic.culture[i+1]:pic.phrases[phraseStructure[topic.id].indexOf(i+1)]);
+        }
       }
+
+
+      // A shorter related task follows the explanation. Store only its state, never a recording.
+      const quizSupport={
+        gq1:['Bạn vừa đến hay sắp rời lớp?','Buổi tối bạn vừa bước vào nhà hàng. Bạn chào thế nào?','Good evening!','Good night!'],
+        gq2:['Đây là lời hỏi thăm, không hỏi đường đi.','Một người bạn đang vội hỏi “How are you?”','Good, thanks! You?','To my office.'],
+        gq3:['Từ nào cho biết đây là lần gặp tiếp theo?','Hôm qua bạn mới quen Linh. Sáng nay bạn nói gì?','Good to see you again!','Nice to finally meet you in person!'],
+        gq4:['Đây là lần đầu gặp nhau. Hãy đáp lại cảm xúc của Alex.','Sam nói “Nice to meet you!”. Bạn đáp thế nào?','Nice to meet you too, Sam!','See you tomorrow, Sam!'],
+        gq5:['Trước khi ngắt lời, hãy xin phép để thu hút sự chú ý.','Bạn muốn hỏi đường một người lạ.','Excuse me, could you help me?','Good night!'],
+        gq6:['Bạn muốn chúc lại điều tương tự.','Bạn được chúc “Have a great weekend!”','Thank you! You too!','What’s up?'],
+        iq1:['Nghe phần ngay sau “call me”.','“I’m Thomas. Please call me Tom.” Bạn nên dùng tên nào?','Tom','Thomas'],
+        iq2:['Câu hỏi nhấn vào nơi ở hiện tại.','Bạn quê ở Huế, sống tại Đà Nẵng. Where do you live?','I live in Da Nang.','I’m from Hue.'],
+        iq3:['Nghề số ít cần một mạo từ. Hãy nghe âm đầu tên nghề.','Bạn làm họa sĩ. I’m ___ artist.','an','a'],
+        iq4:['Phân biệt học và dạy. Để ý cụm chỉ mục đích ở cuối câu.','I’m learning English for travel. Người nói học để làm gì?','Đi du lịch','Đi làm'],
+        iq5:['Sau enjoy, hoạt động cần đuôi gì?','I enjoy ___ music.','playing','to play'],
+        iq6:['Tìm cách vừa đồng tình vừa mời người kia chia sẻ.','“I love books.” Bạn muốn biết thêm về sở thích của họ.','Me too! What do you like to read?','Me too.']
+      };
+      const earGuide={
+        'lis-1':['send it · gửi nó','by Friday · chậm nhất vào thứ Sáu','Nghe hành động cần làm rồi nghe mốc thời gian sau by.','Please send it by Monday.','Gửi chậm nhất vào thứ Hai','Gửi sau thứ Hai'],
+        'lis-2':['hear me · nghe thấy tôi','clearly · rõ ràng','Bạn cần một động từ chỉ việc nghe, rồi một từ chỉ mức độ rõ.','Can you hear the music clearly?','Bạn nghe rõ nhạc không?','Bạn có muốn nghe nhạc không?'],
+        'lis-3':['check it out · kiểm tra','get back to you · phản hồi lại','Tìm hai hành động, một việc làm trước và một việc làm sau.','I’ll get back to you tomorrow.','Ngày mai mình sẽ phản hồi.','Ngày mai mình sẽ đi du lịch.'],
+        'lis-4':['questions · câu hỏi','this topic · chủ đề này','Chú ý âm cuối của danh từ số nhiều sau any và điều được nói đến sau about.','Any questions about the lesson?','Bạn còn thắc mắc về bài học không?','Bạn đã nộp bài tập chưa?'],
+        'lis-5':['think about · nghĩ về','in pairs · theo cặp','Nghe từ hỏi ý kiến và cụm nói cách chia nhóm.','Let’s practice in pairs.','Chúng ta luyện theo cặp nhé.','Chúng ta luyện riêng nhé.'],
+        'lis-6':['submit · nộp bài','Wednesday · thứ Tư','Before có nghĩa là trước mốc thời gian được nhắc đến.','Please submit it before Friday.','Nộp trước thứ Sáu','Nộp vào thứ Sáu'],
+        'lis-7':['for here · dùng tại chỗ','to go · mang đi','Từ or ngăn hai lựa chọn về nơi dùng món.','An iced coffee to go, please.','Một ly cà phê đá mang đi','Một ly cà phê nóng tại quán']
+      };
+      function transferBox(data,item,kind){
+        const [,prompt,good,bad]=item;
+        const answers=data.flip?[bad,good]:[good,bad];
+        return `<div class="coach-stack tea-rule" data-retry="${kind}">
+          <strong>Thử câu tương tự</strong>
+          ${kind==='ear'?dialogLine('Nghe lại trong câu mới',prompt,''):`<p>${escapeHtml(prompt)}</p>`}
+          ${answers.map((opt,i)=>`<button class="btn-secondary" data-transfer="${i}" ${data.passed?'disabled':''}>${data.passed&&opt===good?'✓ ':''}${escapeHtml(opt)}</button>`).join('')}
+          <p role="status">${data.passed?'Đúng rồi!':data.miss?'Mình thử lại nhé. '+escapeHtml(item[0]):''}</p></div>`;
+      }
+      function answerTransfer(s,button){
+        s.passed=+button.dataset.transfer===Number(s.flip);
+        s.miss=!s.passed;device?.feedback(s.passed);
+        saveState();renderMain();
+      }
+      function coachQuestion(session,q){
+        const attempt=session.effort?.[q.id];
+        if(!attempt)return '';
+        const support=quizSupport[q.id];
+        if(attempt.correct)return `<div role="status">${teaSays('Đúng rồi! '+q.explain,'t01')}</div>`;
+        if(attempt.misses<2)return `<div role="status">${teaSays('Thử lại nhé. '+support[0],'t02')}</div>`;
+        return `<div role="status">${teaSays(`<b>${q.options[q.correct]}</b><p>${q.explain}</p>`,'t02')}</div>
+          ${transferBox(attempt,support,'quiz')}`;
+      }
+      function quizReady(session,q){
+        const a=session.effort?.[q.id];
+        return a?.correct || a?.passed;
+      }
+      function warmUp(lesson){
+        const [first,last,tip]=earGuide[lesson.id];
+        return `<div class="coach-stack">
+          <h3>Trước khi nghe</h3>
+          ${teaSays(tip)}
+          ${[first,last].map(pair=>dialogLine('Cụm cần nhớ',...pair.split(' · '))).join('')}
+          ${listenBreakdown(lesson)}
+          <button class="btn-primary practice-toggle" data-listen-ready>Bắt đầu luyện nghe →</button>
+        </div>`;
+      }
+      function earRetry(lesson){
+        const guide=earGuide[lesson.id], attempt=listenSession.repair;
+        return `<div class="coach-stack">
+          ${teaSays(guide[0]+'. '+guide[1]+'. '+guide[2],'t02')}
+          ${dialogLine('Câu vừa nghe',lesson.fullText,lesson.viMeaning)}
+          ${transferBox(attempt,guide.slice(2),'ear')}
+          ${attempt.passed?'<button class="btn-primary practice-toggle" data-ear-return>Thử lại bài nghe →</button>':''}
+        </div>`;
+      }
+      function bindSkills(root){
+        const on=(selector,fn)=>root.querySelectorAll(selector).forEach(b=>b.onclick=()=>fn(b));
+        on('[data-play-lines]',playRoles);
+        on('[data-listen-ready]',()=>{
+          listenSession.ready=!listenSession.ready;saveState();renderMain();
+          root.querySelector('[data-listen-ready]')?.closest('.surface-card').scrollIntoView({block:'start'});
+        });
+        on('[data-retry=ear] [data-transfer]',b=>answerTransfer(listenSession.repair,b));
+        on('[data-ear-return]',()=>{
+          Object.assign(listenSession,{repair:null,misses:0,showXray:false,quizChoice:null,checked:false,selectedWords:[]});
+          saveState();renderMain();
+        });
+        on('[data-model-start]',b=>{
+          const session=state.activeTab==='topic'?practiceFor(getTopicProgress(state.ui.activeTopicId)):roleplaySession;
+          session.modeled ||= {};
+          const id=b.dataset.modelStart;
+          session.modeled[id]=!session.modeled[id];
+          saveState();renderMain();
+          if(state.activeTab==='topic')window.scrollTo(0,0);
+          else root.querySelector('[data-model-start]')?.closest('.surface-card').scrollIntoView({block:'start'});
+        });
+      }
+
 
       // Personal text stays in this page until the user explicitly saves a review card.
       const introDraft={name:'Linh', city:'Da Nang', role:'I’m a student.', customRole:'', hobby:'reading'};
@@ -5925,11 +6333,15 @@
         const topicQuizState = tp.quizSession || { answers: {}, submitted: false };
 
         const art=lessonPictures[topic.id];
-        let position=(tp.scene||0)+1,total=topic.cultureRules.length;
+        let position=1,total=1;
         let bodyHtml = '';
 
-        if (section === 'culture') {
-          bodyHtml = renderCulture(topic,tp);
+        if (section === 'culture' || section==='grammar') {
+          const deck=lessonDeck(tp,section);
+          const size=section==='culture'?topic.cultureRules.length:structures[topic.id].length;
+          total=2*size;
+          position=deck.at+1;
+          bodyHtml=lessonPanel(topic,section,deck,size);
         } else if (section === 'vocab') {
           const i=topic.vocab[state.ui.topicVocabIdx]?state.ui.topicVocabIdx:0;
           state.ui.topicVocabIdx=i;
@@ -5943,6 +6355,10 @@
           const index=topic.phrases[tp.line]?tp.line:Math.max(0,topic.phrases.findIndex(p=>p.ctx===state.ui.topicPhraseCtx));
           const builder=intro&&tp.builder;
           const ph=topic.phrases[index];
+          if(!builder){
+            tp.linesRead ||= {};
+            tp.linesRead[index]=true;
+          }
           total=topic.phrases.length+(intro?1:0);
           position=builder?total:index+1;
           bodyHtml = `
@@ -5951,39 +6367,26 @@
                 <div class="surface-card p-4 sm:p-5 space-y-3.5">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-[13px] font-extrabold text-[var(--primary)]">${escapeHtml(ph.situation)}</span>
-                    <button type="button" data-topic-save-phrase="${index}" class="btn-secondary min-h-[36px] px-3 rounded-xl text-[12px] font-bold shrink-0">+ Lưu đáp án</button>
+                    <button type="button" data-topic-save-phrase="${index}" class="btn-secondary min-h-[36px] px-3 rounded-xl text-[12px] font-bold shrink-0">+ Lưu câu</button>
                   </div>
 
-                  ${picture(art.phrases[index])}
-                  <div class="soft-panel p-3.5 space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-[12px] font-bold text-[var(--muted-foreground)] uppercase">Người ta nói</span>
-                      <button type="button" data-speak-text="${escapeHtml(ph.themEn)}" class="btn-secondary min-h-[38px] px-3 rounded-xl text-[13px] font-bold">▶ Nghe</button>
-                    </div>
-                    <div class="text-[15px] font-bold leading-snug">"${escapeHtml(ph.themEn)}"</div>
-                    <div class="text-[14px] text-[var(--primary)]">${escapeHtml(ph.themIpa)}</div>
-                    <div class="text-[13px] text-[var(--muted-foreground)]">${escapeHtml(ph.themVi)}</div>
+                  ${picture(art.phrases[index],ph.situation)}
+                  <div data-chat class="coach-stack">
+                    ${dialogLine('Người đối diện',ph.themEn,ph.themVi)}
+                    ${dialogLine('Bạn',ph.youEn,ph.youVi,2)}
+                    ${playDialogue()}
                   </div>
-
-                  <!-- How you reply -->
-                  <div class="p-3.5 rounded-2xl border border-[var(--primary)] bg-[var(--card)] space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-[12px] font-extrabold text-[var(--primary)] uppercase">Bạn đáp lại</span>
-                      <button type="button" data-speak-text="${escapeHtml(ph.youEn)}" class="btn-primary min-h-[38px] px-3 rounded-xl text-[13px] font-bold">▶ Nghe đáp</button>
-                    </div>
-                    <div class="text-[15px] font-extrabold leading-snug">"${escapeHtml(ph.youEn)}"</div>
-                    <div class="text-[13px] text-[var(--muted-foreground)]">${escapeHtml(ph.youVi)}</div>
-                    <button type="button" data-model-reply="${escapeHtml(ph.youEn)}" class="btn-secondary w-full rounded-xl font-bold">Luyện nói câu đáp</button>
-                  </div>
-
-                  <div class="text-[13px] text-[var(--muted-foreground)]">
-                    <strong class="text-[var(--success)]">Mẹo:</strong> ${escapeHtml(ph.tip)}
-                  </div>
+                  ${grammarMore(topic,index)}
+                  <details class="tea-more"><summary>Cách đọc và mẹo dùng</summary>
+                    <p class="ipa-text">${escapeHtml(ph.themIpa)}</p>
+                    <p>${escapeHtml(ph.tip)}</p>
+                  </details>
+                  <button type="button" data-model-reply="${escapeHtml(ph.youEn)}" class="btn-secondary w-full rounded-xl font-bold">Luyện nói câu đáp</button>
                 </div>
               `}
 
               ${lessonFooter(position<total?`<button class="btn-primary" data-line="${position}">Tiếp tục →</button>`:
-                '<button id="topic-done-phrases" class="btn-primary">Luyện nghe →</button>',
+                '<button id="topic-done-phrases" class="btn-primary">Học ngữ pháp →</button>',
                 position>1?`<button class="btn-secondary" data-line="${position-2}" aria-label="Mẫu câu trước">←</button>`:'')}
               ${intro&&!builder?'<button data-compose-jump class="tea-back">Tạo lời giới thiệu của mình</button>':''}
             </div>
@@ -5996,15 +6399,18 @@
           position=n+1;
           if(n<listen.length){
             const gl=listen[n];
-            const open=topicPracticeState.revealedListening[gl.id];
+            topicPracticeState.listenRead ||= {};
+            topicPracticeState.listenRead[n]=true;
+
             bodyHtml=`<article class="surface-card p-4 space-y-3">
               <h3>${escapeHtml(gl.title)}</h3>
-              ${picture(art.listen[n])}
+              ${picture(art.listen[n],gl.title)}
+              ${teaSays('Nghe câu mẫu, đọc nghĩa rồi chạm vào từng cụm để luyện nối âm.')}
               <div class="scene-actions">
                 <button data-speak-text="${escapeHtml(gl.en)}" class="btn-primary">▶ Nghe câu</button>
                 <button data-open-speed-sheet class="btn-secondary"><span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
               </div>
-              ${open?listenBreakdown(gl):`<button data-topic-reveal="${gl.id}" class="btn-secondary w-full">Xem giải mã nối âm</button>`}
+              ${listenBreakdown(gl)}
               ${lessonFooter(`<button class="btn-primary" data-listen-at="${n+1}">${n+1===listen.length?'Đóng vai':'Tiếp tục'} →</button>`,
                 n?`<button class="btn-secondary" data-listen-at="${n-1}" aria-label="Bài nghe trước">←</button>`:'')}
               <button class="tea-back" data-listen-at="${listen.length}">Đến phần đóng vai</button>
@@ -6016,6 +6422,7 @@
             const stepIdx = Math.min(topicPracticeState.roleplayStep || 0, rp.turns.length - 1);
             const turn = rp.turns[stepIdx];
             const pickedIdx = topicPracticeState.chosenReplies[stepIdx];
+            const modeled=topicPracticeState.modeled?.[rpIdx];
             const pickedChoice = typeof pickedIdx === 'number' ? turn.choices[pickedIdx] : null;
 
             bodyHtml = `
@@ -6034,13 +6441,17 @@
                     </div>
                   </div>
 
+                  ${!modeled?`${picture(art.roles[rpIdx],rp.title)}
+                    ${modelChat(rp)}
+                    ${lessonFooter(`<button class="btn-primary" data-model-start="${rpIdx}">Đến lượt bạn →</button>`)}`:`
+                  <button class="tea-back" data-model-start="${rpIdx}">← Xem hội thoại mẫu</button>
                   <div class="font-bold text-[var(--primary)]">${escapeHtml(rp.title)} · Lượt ${stepIdx + 1}/${rp.turns.length}</div>
 
                   ${picture(art.roles[rpIdx])}
                   <div class="soft-panel p-4 rounded-2xl rounded-tl-md space-y-2">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-[13px] font-extrabold text-[var(--primary)]">${escapeHtml(turn.partnerName)}</span>
-                      <button type="button" data-speak-text="${escapeHtml(turn.partnerEn)}" class="btn-primary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
+                      <button type="button" data-role="1" data-speak-text="${escapeHtml(turn.partnerEn)}" class="btn-primary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
                     </div>
                     <p class="text-base font-bold">"${escapeHtml(turn.partnerEn)}"</p>
                     <p class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(turn.partnerVi)}</p>
@@ -6057,7 +6468,7 @@
                             <div class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(c.vi)}</div>
                           </button>
                           <div class="flex items-center gap-2 mt-2.5">
-                            <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
+                            <button type="button" data-role="2" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
                           </div>
                           ${selected ? `
                             <div class="mt-3 pt-2.5 border-t border-[var(--border)] space-y-2 fade-in">
@@ -6078,13 +6489,26 @@
                       : `<button type="button" id="topic-done-practice" ${pickedChoice ? '' : 'disabled'} class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold ${pickedChoice ? '' : 'opacity-45 cursor-not-allowed'}">Kiểm tra →</button>`
                     }
                   </div>
+                  `}
                 </div>
               </div>
             `;
           }
         } else if (section === 'quiz') {
           const qs = topic.quiz || [];
-          const answeredCount = Object.keys(topicQuizState.answers).length;
+          const missing=topicSections(tp).find(step=>step.id!=='quiz' && !step.done);
+          if(missing && !topicQuizState.legacy && !topicQuizState.submitted && !Object.keys(topicQuizState.answers).length){
+            return `<section class="tea-studio" data-part="quiz">
+              ${lessonBar(topic,tp,section,0,qs.length)}
+              <div class="coach-stack">
+                ${picture(art.quiz[0])}
+                <h3>Chuẩn bị cho bài kiểm tra</h3>
+                ${teaSays('Mình cùng học nốt phần '+missing.label+' trước nhé. Bài kiểm tra chỉ dùng kiến thức đã học.')}
+                <button class="btn-primary" data-topic-sec="${missing.id}">Học tiếp · ${missing.label} →</button>
+              </div></section>`;
+          }
+          const current=qs[topicQuizState.index||0];
+          const ready=quizReady(topicQuizState,current);
           total=qs.length;
           position=topicQuizState.submitted?total:(topicQuizState.index||0)+1;
           let correctCount = 0;
@@ -6099,7 +6523,7 @@
                   ${picture(correctCount>=4?'s11':'t02')}
                   ${teaSays(correctCount>=4?'Bạn đã vượt qua thử thách!':'Xem lại những câu dễ nhầm nhé.',correctCount>=4?'t01':'t02')}
                   <span class="inline-block px-3 py-1 rounded-full text-[13px] font-bold ${correctCount >= 4 ? 'status-chip-success' : 'status-chip-warning'}">
-                    Kết quả: ${correctCount}/${qs.length} câu đúng
+                    Đúng ngay lần đầu · ${correctCount}/${qs.length} câu
                   </span>
                   <h3 class="text-xl font-extrabold">${correctCount >= 4 ? "Bạn đã đạt yêu cầu bài kiểm tra!" : "Xem lại lời giải rồi thử thêm một lần nhé."}</h3>
                   ${topic.id==="basic-greetings" && correctCount>=4 ? '<button type="button" class="btn-primary w-full min-h-[48px] rounded-xl font-bold" data-open-topic="basic-intro">Chủ đề 02 · Giới thiệu bản thân →</button>':""}
@@ -6109,12 +6533,14 @@
                   </div>
                 </div>
               ` : `
-                <p class="tea-hint" role="status">Đã trả lời <b>${answeredCount}/${qs.length}</b> · Cần đúng 4 câu để hoàn thành.</p>
+                <p class="tea-hint" role="status">Cần đúng 4/6 câu ở lần thử đầu. Tea sẽ giúp bạn sửa từng câu.</p>
               `}
 
               ${qs.map((q, qIdx) => {
                 if(!topicQuizState.submitted&&qIdx!==position-1)return '';
-                const picked = topicQuizState.answers[q.id];
+                const attempt=topicQuizState.effort?.[q.id];
+                const locked=topicQuizState.submitted||attempt?.correct||attempt?.misses>=2;
+                const picked=topicQuizState.submitted?topicQuizState.answers[q.id]:attempt?.pick;
                 return `
                   <div class="surface-card p-4 sm:p-5 space-y-3">
                     <div class="text-[12px] font-bold text-[var(--primary)]">Câu ${qIdx + 1}/${qs.length}</div>
@@ -6134,21 +6560,22 @@
                           if (oIdx === q.correct) cls = 'status-chip-success border border-[var(--success)] font-bold';
                           else if (picked === oIdx) cls = 'status-chip-error border border-[var(--error)]';
                         }
-                        return `<button type="button" data-topic-q="${q.id}" aria-pressed="${picked === oIdx}" ${topicQuizState.submitted ? 'disabled' : ''} data-topic-opt="${oIdx}" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl text-[14px] text-left border transition-all ${cls}">${escapeHtml(opt)}</button>`;
+                        return `<button type="button" data-topic-q="${q.id}" aria-pressed="${picked === oIdx}" ${locked ? 'disabled' : ''} data-topic-opt="${oIdx}" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl text-[14px] text-left border transition-all ${cls}">${escapeHtml(opt)}</button>`;
                       }).join('')}
                     </div>
                     ${topicQuizState.submitted ? `
                       <div class="text-[13px] p-3 rounded-xl soft-panel text-[var(--foreground)]">
-                        <strong>Giải thích:</strong> ${escapeHtml(q.explain)}
+                        <strong>Lời giải</strong> · ${escapeHtml(q.explain)}
                       </div>
-                    ` : ''}
+                    ` : coachQuestion(topicQuizState,q)}
                   </div>
                 `;
               }).join('')}
 
-              ${topicQuizState.submitted?'':lessonFooter(position<total?
+              ${topicQuizState.submitted?'':lessonFooter(!ready?
+                `<button class="btn-primary" data-check-question ${topicQuizState.effort?.[current.id]?.pick==null||topicQuizState.effort?.[current.id]?.misses>=2?'disabled':''}>${topicQuizState.effort?.[current.id]?.misses>=2?'Hoàn thành câu tương tự':'Kiểm tra'}</button>`:position<total?
                 `<button class="btn-primary" data-question="${position}" ${topicQuizState.answers[qs[position-1].id]==null?'disabled':''}>Tiếp tục →</button>`:
-                `<button class="btn-primary" id="topic-quiz-submit" ${answeredCount<total?'disabled':''}>Chấm điểm</button>`,
+                `<button class="btn-primary" id="topic-quiz-submit">Chấm điểm</button>`,
                 position>1?`<button data-question="${position-2}" class="btn-secondary" aria-label="Câu trước">←</button>`:'')}
             </div>
           `;
@@ -6478,14 +6905,15 @@
                   </div>
                 </div>
 
+                ${teaSays('Nghe một lần rồi nhìn khẩu hình. '+escapeHtml(item.mouthTip))}
                 <!-- Embedded Interactive Tongue & Airflow SVG Widget -->
                 ${renderArticulationWidget(vocabMatch, 'pron')}
 
                 <!-- Mouth Position & Vietnamese Mistake -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div class="soft-panel p-3.5 space-y-1">
-                    <div class="text-[13px] font-bold text-[var(--success)]">Đặt miệng</div>
-                    <p class="text-[14px] text-[var(--foreground)] leading-snug">${escapeHtml(item.mouthTip)}</p>
+                    <div class="text-[13px] font-bold text-[var(--success)]">Từ âm sang câu</div>
+                    <p>Nhắc lại “${escapeHtml(item.word)}” thật chậm. Khi đã rõ âm, thử đọc liền một hơi cả câu bên dưới.</p>
                   </div>
                   <div class="soft-panel p-3.5 space-y-1">
                     <div class="text-[13px] font-bold text-[var(--warning)]">Lỗi hay mắc</div>
@@ -6620,11 +7048,21 @@
         renderMain();
       }
 
-      let listenSession = { lessonId: null, selectedWords: [], checked: false, showXray: false, quizChoice: null };
+      let listenSession;
       function ensureListenSession(lesson) {
-        if (listenSession.lessonId !== lesson.id) {
-          listenSession = { lessonId: lesson.id, selectedWords: [], checked: false, showXray: false, quizChoice: null };
+        state.listenWork ||= {};
+        listenSession=state.listenWork[lesson.id] ||= {lessonId:lesson.id,selectedWords:[],checked:false,
+          ready:false,showXray:false,quizChoice:null,bank:shuffleChoices(lesson.wordBank)};
+      }
+      function coachEar(lesson,ok){
+        device?.feedback(ok);
+        if(ok)listenSession.misses=0;
+        else{
+          listenSession.misses=(listenSession.misses||0)+1;
+          if(listenSession.misses>=2)listenSession.repair={flip:Math.random()<.5};
         }
+        checkListeningProgress(lesson);
+        document.querySelector('[data-retry=ear], [data-ear-hint]')?.scrollIntoView({block:'center'});
       }
 
       function renderListening() {
@@ -6714,6 +7152,8 @@
                   <button type="button" id="lis-save-srs" class="btn-secondary min-h-[38px] px-3 rounded-xl text-[13px] font-bold shrink-0">+ Lưu</button>
                 </div>
 
+                ${!listenSession.ready?warmUp(lesson):listenSession.repair?earRetry(lesson):`
+                <button class="btn-secondary practice-toggle" data-listen-ready>← Xem lại bài học</button>
                 <!-- Step 1: Listen -->
                 <div class="space-y-2">
                   <div class="text-[14px] font-bold">1. Nghe cả câu và tìm hai từ còn thiếu</div>
@@ -6729,13 +7169,13 @@
                   <div class="text-[14px] font-bold">2. Chọn từ nghe được</div>
                   <div class="soft-panel p-4 text-base leading-loose font-semibold">${clozeHtml}</div>
                   <div class="flex flex-wrap items-center gap-2">
-                    ${lesson.wordBank.map(w => {
+                    ${listenSession.bank.map(w => {
                       const used = listenSession.selectedWords.includes(w);
                       return `<button type="button" data-pick-word="${escapeHtml(w)}" ${used ? 'disabled' : ''} class="min-h-[44px] px-4 rounded-xl text-[15px] font-bold border transition-all ${used ? 'opacity-35 bg-[var(--content)] border-transparent cursor-not-allowed' : 'btn-secondary hover:border-[var(--primary)]'}">${escapeHtml(w)}</button>`;
                     }).join('')}
                   </div>
                   <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <button type="button" id="lis-check-cloze" ${allFilled ? '' : 'disabled'} class="btn-primary focus-ring flex-1 min-h-[46px] px-4 rounded-xl text-[14px] font-bold ${allFilled ? '' : 'opacity-45 cursor-not-allowed'}">Kiểm tra</button>
+                    <button type="button" id="lis-check-cloze" ${allFilled&&!listenSession.checked ? '' : 'disabled'} class="btn-primary focus-ring flex-1 min-h-[46px] px-4 rounded-xl text-[14px] font-bold ${allFilled ? '' : 'opacity-45 cursor-not-allowed'}">Kiểm tra</button>
                     <button type="button" id="lis-reset-cloze" class="btn-secondary min-h-[46px] px-3.5 rounded-xl text-[14px] font-semibold">Làm lại</button>
                     <button type="button" id="lis-toggle-xray" class="btn-secondary min-h-[46px] px-3.5 rounded-xl text-[14px] font-bold">
                       ${listenSession.showXray ? 'Ẩn cụm âm' : 'Nghe từng cụm'}
@@ -6745,7 +7185,7 @@
                     <div class="p-3.5 rounded-xl text-[14px] font-semibold ${clozeCorrect ? 'status-chip-success' : 'status-chip-warning'}">
                       ${clozeCorrect
                         ? 'Đúng cả hai từ. Nghe từng cụm rồi chọn ý chính bên dưới.'
-                        : `Đáp án chuẩn: "${escapeHtml(lesson.wordsToBlank.join(' / '))}"`}
+                        : `<span data-ear-hint>Gợi ý · ${earGuide[lesson.id][2]} Chạm ô chưa đúng để đổi từ.</span>`}
                     </div>
                   ` : ''}
                 </div>
@@ -6755,6 +7195,7 @@
                   ${listenBreakdown(lesson)}
                 </div>` : '<p>3. Bấm “Nghe từng cụm” để xem IPA và luyện nối âm.</p>'}
 
+                ${clozeCorrect?`
                 <!-- Step 4: Quiz -->
                 <div class="pt-3 border-t border-[var(--card-border)] space-y-3">
                   <div class="text-[14px] font-bold">4. Chọn ý chính để hoàn thành bài</div>
@@ -6763,13 +7204,14 @@
                     ${lesson.options.map((opt, idx) => {
                       let cls = 'btn-secondary text-left';
                       if (listenSession.quizChoice !== null) {
-                        if (idx === lesson.correctOption) cls = 'status-chip-success border border-[var(--success)] text-left font-bold';
+                        if (idx === lesson.correctOption && idx===listenSession.quizChoice) cls = 'status-chip-success border border-[var(--success)] text-left font-bold';
                         else if (idx === listenSession.quizChoice) cls = 'status-chip-error border border-[var(--error)] text-left';
                       }
                       return `<button type="button" data-lis-quiz="${idx}" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl text-[14px] font-medium ${cls}">${escapeHtml(opt)}</button>`;
                     }).join('')}
                   </div>
-                  ${listenSession.quizChoice !== null ? `
+                  ${listenSession.quizChoice != null && listenSession.quizChoice!==lesson.correctOption?`<div role="status" data-ear-hint>${teaSays('Nghe lại nhé. '+earGuide[lesson.id][2],'t02')}</div>`:''}
+                  ${listenSession.quizChoice === lesson.correctOption ? `
                     <div class="soft-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
                       <div class="space-y-0.5">
                         <div class="text-[12px] font-bold text-[var(--success)] uppercase tracking-wide">Gợi ý đáp lại</div>
@@ -6780,6 +7222,8 @@
                     </div>
                   ` : ''}
                 </div>
+                `:''}
+                `}
               </div>
             </div>
           </section>
@@ -6789,11 +7233,10 @@
       // ============================================================
       // 12. TAB 5: REAL-WORLD SPEAKING ROLEPLAY
       // ============================================================
-      let roleplaySession = { scenarioId: null, stepIndex: 0, chosenReplies: {} };
-      function ensureRoleplaySession(sc) {
-        if (roleplaySession.scenarioId !== sc.id) {
-          roleplaySession = { scenarioId: sc.id, stepIndex: 0, chosenReplies: {} };
-        }
+      let roleplaySession;
+      function ensureRoleplaySession(sc){
+        state.speakingWork ||= {};
+        roleplaySession=state.speakingWork[sc.id] ||= {scenarioId:sc.id,stepIndex:0,chosenReplies:{}};
       }
 
       function renderSpeaking() {
@@ -6856,6 +7299,10 @@
 
               <!-- Active Chat Roleplay Card -->
               <div class="md:col-span-8 surface-card p-4 sm:p-6 space-y-4">
+                ${!roleplaySession.modeled?.[sc.id]?`
+                  ${modelChat(sc)}
+                  <button class="btn-primary practice-toggle" data-model-start="${sc.id}">Thử đóng vai →</button>`:`
+                <button class="btn-secondary practice-toggle" data-model-start="${sc.id}">← Xem hội thoại mẫu</button>
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span class="text-[12px] font-bold text-[var(--primary)]">Lượt ${roleplaySession.stepIndex + 1}/${sc.turns.length}</span>
@@ -6879,7 +7326,7 @@
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-[13px] font-extrabold text-[var(--primary)]">${escapeHtml(turn.partnerName)}</span>
                     <div class="flex items-center gap-1.5">
-                      <button type="button" data-speak-text="${escapeHtml(turn.partnerEn)}" class="btn-primary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
+                      <button type="button" data-role="1" data-speak-text="${escapeHtml(turn.partnerEn)}" class="btn-primary min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
                       <button type="button" data-open-speed-sheet class="btn-secondary min-h-[40px] px-2.5 rounded-xl text-[12px] font-bold tabular-nums"><span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
                     </div>
                   </div>
@@ -6904,7 +7351,7 @@
                             <div class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(c.vi)}</div>
                           </button>
                           <div class="flex items-center gap-2 mt-3">
-                            <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary min-h-[42px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
+                            <button type="button" data-role="2" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary min-h-[42px] px-3.5 rounded-xl text-[13px] font-bold">▶ Nghe</button>
                             <button type="button" data-save-choice="${idx}" class="btn-secondary min-h-[42px] px-3.5 rounded-xl text-[13px] font-semibold">+ Lưu</button>
                           </div>
                           ${selected ? `
@@ -6926,6 +7373,7 @@
                     : `<button type="button" id="rp-finish" ${pickedChoice ? '' : 'disabled'} class="btn-primary flex-1 min-h-[48px] px-4 rounded-xl text-[15px] font-bold ${pickedChoice ? '' : 'opacity-45 cursor-not-allowed'}">Hoàn thành ✓</button>`
                   }
                 </div>
+                `}
               </div>
             </div>
           </section>
@@ -6955,7 +7403,15 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
               <!-- Flashcard -->
               <div class="lg:col-span-7 surface-card p-5 space-y-4">
-                ${currentCard ? `
+                ${currentCard && !currentCard.introduced && currentCard.box===1?`
+                  <div class="coach-stack">
+                    <h3>Làm quen với thẻ mới</h3>
+                    ${dialogLine('Nghe và đọc theo',currentCard.en,currentCard.vi)}
+                    <p>${escapeHtml(currentCard.ipa)}</p>
+                    ${teaSays(escapeHtml(currentCard.tip || 'Nghe câu mẫu và nhắc lại trước khi tự nhớ.'))}
+                    <button id="srs-learned" class="btn-primary">Mình đã học · Thử nhớ →</button>
+                  </div>
+                `:currentCard ? `
                   <div class="space-y-4 min-h-[200px] flex flex-col justify-between">
                     <div class="space-y-2.5">
                       <div class="flex items-center justify-between text-[12px]">
@@ -7065,7 +7521,7 @@
                         <div class="text-[13px] text-[var(--muted-foreground)]">${escapeHtml(c.vi)}</div>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary min-w-[44px] min-h-[44px] rounded-xl text-[14px] font-bold flex items-center justify-center" aria-label="Nghe">▶</button>
+                        <button type="button" data-role="2" data-speak-text="${escapeHtml(c.en)}" class="btn-secondary min-w-[44px] min-h-[44px] rounded-xl text-[14px] font-bold flex items-center justify-center" aria-label="Nghe">▶</button>
                         <button type="button" data-delete-srs="${c.id}" class="min-h-[44px] px-2.5 text-[13px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--error)]">Xóa</button>
                       </div>
                     </div>
@@ -7301,13 +7757,15 @@
 
       function bindDynamicEvents(root) {
         bindHearing(root);
+        bindSkills(root);
         // Generic speak buttons — ALWAYS use global state.settings.speed
         root.querySelectorAll('[data-speak-text]').forEach(btn => {
           btn.onclick = () => {
             hasUserInteracted = true;
             PhonemeAudio.unlock();
             const txt = btn.getAttribute('data-speak-text');
-            VoiceEngine.speak(txt, { rate: state.settings.speed, buttonEl: btn });
+            VoiceEngine.speak(txt, { rate: state.settings.speed, role:Number(btn.dataset.role)||0,
+              buttonEl: btn.closest('.tea-line')?null:btn });
           };
         });
 
@@ -7343,7 +7801,7 @@
           const tp = getTopicProgress(topic.id);
           const topicPracticeState=practiceFor(tp);
           bindStudy(root,topic,tp);
-          bindCulture(root,tp);
+          bindCoach(root,topic,tp);
           bindIntroBuilder(root);
 
           root.querySelectorAll('[data-topic-sec]').forEach(btn => {
@@ -7358,22 +7816,6 @@
               try { window.scrollTo(0, 0); } catch (e) {}
             };
           });
-
-          const doneCulture = root.querySelector('#topic-done-culture');
-          if (doneCulture) {
-            doneCulture.onclick = () => {
-              if(!tp.culture && topic.cultureRules.every((card,i)=>card.options[tp.sceneAnswers?.[i]]!==undefined)){
-                tp.culture=true;
-                addXp(10,'speaking');
-              }
-              state.ui.topicSection = 'vocab';
-              state.ui.topicArtStep = 0;
-              ArticulationPlayer.lastKey = null;
-              saveState();
-              renderMain({ forceArt: state.settings.autoPlayArt !== false });
-              try { window.scrollTo(0, 0); } catch (e) {}
-            };
-          }
 
           if ((state.ui.topicSection || 'culture') === 'vocab') {
             const vocabList = topic.vocab || [];
@@ -7430,21 +7872,21 @@
           const donePhrases = root.querySelector('#topic-done-phrases');
           if (donePhrases) {
             donePhrases.onclick = () => {
-              if (!tp.phrases) { tp.phrases = true; addXp(10, 'speaking'); }
-              state.ui.topicSection = 'practice';
+              if(!tp.phrases){
+                const missing=topic.phrases.findIndex((_,i)=>!tp.linesRead?.[i]);
+                if(missing>=0){
+                  tp.builder=false;tp.line=missing;
+                  lessonStep();showToast('Mình xem nốt các mẫu câu đã bỏ qua nhé.');return;
+                }
+                tp.phrases=true;addXp(5,'speaking');
+              }
+              state.ui.topicSection = 'grammar';
               saveState();
               renderMain();
               try { window.scrollTo(0, 0); } catch (e) {}
             };
           }
 
-          root.querySelectorAll('[data-topic-reveal]').forEach(btn => {
-            btn.onclick = () => {
-              topicPracticeState.revealedListening[btn.getAttribute('data-topic-reveal')] = true;
-              saveState();
-              renderMain();
-            };
-          });
           root.querySelectorAll('[data-topic-rp]').forEach(btn => {
             btn.onclick = () => {
               const target=Number(btn.dataset.topicRp);
@@ -7461,11 +7903,15 @@
               const rp = topic.roleplays[state.ui.topicRoleplayIdx || 0] || topic.roleplays[0];
               const stepIdx = Math.min(topicPracticeState.roleplayStep || 0, rp.turns.length - 1);
               topicPracticeState.chosenReplies[stepIdx] = idx;
+              if(stepIdx===rp.turns.length-1){
+                topicPracticeState.rolesDone ||= {};
+                topicPracticeState.rolesDone[state.ui.topicRoleplayIdx||0]=true;
+              }
               hasUserInteracted = true;
               PhonemeAudio.unlock();
               saveState();
               renderMain();
-              if(!state.settings.topicQuiet)VoiceEngine.speak(rp.turns[stepIdx].choices[idx].en, { rate: state.settings.speed });
+              if(!state.settings.topicQuiet)VoiceEngine.speak(rp.turns[stepIdx].choices[idx].en, { rate: state.settings.speed, role:2 });
             };
           });
           const tRpMic = root.querySelector('#topic-rp-mic');
@@ -7490,7 +7936,19 @@
           if (donePractice) {
             donePractice.onclick = () => {
               dailyProgress(state).speak = true;
-              if (!tp.practice) { tp.practice = true; addXp(15, 'speaking'); }
+              if(!tp.practice){
+                const gap=topic.connectedListening.findIndex((_,i)=>!topicPracticeState.listenRead?.[i]);
+                const role=topic.roleplays.findIndex((_,i)=>!topicPracticeState.rolesDone?.[i]);
+                if(gap>=0||role>=0){
+                  topicPracticeState.listenIndex=gap>=0?gap:topic.connectedListening.length;
+                  if(role>=0){
+                    state.ui.topicRoleplayIdx=role;
+                    topicPracticeState.roleplayStep=0;topicPracticeState.chosenReplies={};
+                  }
+                  lessonStep();showToast('Mình luyện nốt các tình huống đã bỏ qua nhé.');return;
+                }
+                tp.practice=true;addXp(15,'speaking');
+              }
               state.ui.topicSection = 'quiz';
               saveState();
               renderMain();
@@ -7499,6 +7957,22 @@
           }
 
           const topicQuizState = tp.quizSession || { answers: {}, submitted: false };
+          const current=topic.quiz[topicQuizState.index||0];
+          const checkBtn=root.querySelector('[data-check-question]');
+          if(checkBtn)checkBtn.onclick=()=>{
+            const a=topicQuizState.effort?.[current.id];
+            if(a?.pick==null||a.misses>=2)return;
+            if(a.misses===0)topicQuizState.answers[current.id]=a.pick;
+            a.correct=a.pick===current.correct;
+            if(!a.correct){a.misses++;a.pick=null;}
+            device?.feedback(a.correct);
+            saveState();renderMain();
+            const feedback=root.querySelector('[data-retry=quiz], .surface-card [role=status]');
+            feedback?.scrollIntoView({block:'center'});
+          };
+          root.querySelectorAll('[data-retry=quiz] [data-transfer]').forEach(button=>{
+            button.onclick=()=>answerTransfer(topicQuizState.effort[current.id],button);
+          });
           root.querySelectorAll('[data-question]').forEach(btn=>btn.onclick=()=>{
             topicQuizState.index=Number(btn.dataset.question);
             tp.quizSession=topicQuizState;
@@ -7507,7 +7981,9 @@
           root.querySelectorAll('[data-topic-q]').forEach(btn => {
             btn.onclick = () => {
               if (topicQuizState.submitted) return;
-              topicQuizState.answers[btn.dataset.topicQ] = Number(btn.dataset.topicOpt);
+              topicQuizState.effort ||= {};
+              const a=topicQuizState.effort[current.id] ||= {misses:0,flip:Math.random()<.5};
+              a.pick=Number(btn.dataset.topicOpt);
               tp.quizSession = topicQuizState;
               saveState();
               renderMain();
@@ -7517,6 +7993,8 @@
           const quizSubmit = root.querySelector('#topic-quiz-submit');
           if (quizSubmit) {
             quizSubmit.onclick = () => {
+              const pending=topic.quiz.findIndex(q=>!quizReady(topicQuizState,q));
+              if(pending>=0){topicQuizState.index=pending;lessonStep();return;}
               topicQuizState.submitted = true;
               const qs = topic.quiz || [];
               let score = 0;
@@ -7764,23 +8242,28 @@
               const emptyIdx = listenSession.selectedWords.findIndex(x => !x);
               if (emptyIdx !== -1) listenSession.selectedWords[emptyIdx] = w;
               else if (listenSession.selectedWords.length < activeLesson.wordsToBlank.length) listenSession.selectedWords.push(w);
-              listenSession.checked = false;
+              listenSession.checked = false;listenSession.quizChoice=null;saveState();
               renderMain();
             };
           });
           root.querySelectorAll('[data-clear-blank]').forEach(btn => {
-            btn.onclick = () => { listenSession.selectedWords[Number(btn.getAttribute('data-clear-blank'))] = ''; listenSession.checked = false; renderMain(); };
+            btn.onclick = () => { listenSession.selectedWords[Number(btn.getAttribute('data-clear-blank'))] = ''; listenSession.checked = false;listenSession.quizChoice=null;saveState(); renderMain(); };
           });
           const lisCheck = root.querySelector('#lis-check-cloze');
-          if (lisCheck) lisCheck.onclick = () => { listenSession.checked=true;listenSession.showXray=true;checkListeningProgress(activeLesson); };
+          if (lisCheck) lisCheck.onclick = () => { if(listenSession.checked)return;
+            listenSession.checked=true;
+            const correct=activeLesson.wordsToBlank.every((w,i)=>listenSession.selectedWords[i]===w);
+            listenSession.showXray=correct;
+            coachEar(activeLesson,correct); };
           const lisReset = root.querySelector('#lis-reset-cloze');
-          if (lisReset) lisReset.onclick = () => { listenSession.lessonId=null; renderMain(); };
+          if (lisReset) lisReset.onclick = () => { delete state.listenWork[activeLesson.id];
+            ensureListenSession(activeLesson);listenSession.ready=true;saveState();renderMain(); };
           const lisXray = root.querySelector('#lis-toggle-xray');
-          if (lisXray) lisXray.onclick = () => { listenSession.showXray = !listenSession.showXray; renderMain(); };
+          if (lisXray) lisXray.onclick = () => { listenSession.showXray = !listenSession.showXray; saveState();renderMain(); };
           root.querySelectorAll('[data-lis-quiz]').forEach(btn => {
             btn.onclick = () => {
               listenSession.quizChoice = Number(btn.getAttribute('data-lis-quiz'));
-              checkListeningProgress(activeLesson);
+              coachEar(activeLesson,listenSession.quizChoice===activeLesson.correctOption);
             };
           });
           const lisSave = root.querySelector('#lis-save-srs');
@@ -7812,8 +8295,8 @@
             btn.onclick = () => {
               const idx = Number(btn.getAttribute('data-choose-reply'));
               roleplaySession.chosenReplies[roleplaySession.stepIndex] = idx;
-              VoiceEngine.speak(activeTurn.choices[idx].en, { rate: state.settings.speed });
-              renderMain();
+              saveState();renderMain();
+              if(!state.settings.topicQuiet)VoiceEngine.speak(activeTurn.choices[idx].en, { rate: state.settings.speed, role:2 });
             };
           });
           root.querySelectorAll('[data-save-choice]').forEach(btn => {
@@ -7830,21 +8313,31 @@
             };
           }
           const rpPrev = root.querySelector('#rp-prev-turn');
-          if (rpPrev) rpPrev.onclick = () => { if (roleplaySession.stepIndex > 0) { roleplaySession.stepIndex--; renderMain(); } };
+          if (rpPrev) rpPrev.onclick = () => { if (roleplaySession.stepIndex > 0) { roleplaySession.stepIndex--; saveState();renderMain(); } };
           const rpNext = root.querySelector('#rp-next-turn');
-          if (rpNext) rpNext.onclick = () => { if (roleplaySession.stepIndex < activeSc.turns.length - 1) { roleplaySession.stepIndex++; renderMain(); } };
+          if (rpNext) rpNext.onclick = () => { if (roleplaySession.stepIndex < activeSc.turns.length - 1) { roleplaySession.stepIndex++; saveState();renderMain(); } };
           const rpFinish = root.querySelector('#rp-finish');
-          if (rpFinish) rpFinish.onclick = () => { state.speakingDone[activeSc.id] = true; dailyProgress(state).speak = true; addXp(15, 'speaking'); showToast('Hoàn thành tình huống giao tiếp! +15 XP', 'success'); renderMain(); };
+          if (rpFinish) rpFinish.onclick = () => { const first=!state.speakingDone[activeSc.id];
+            state.speakingDone[activeSc.id]=true;dailyProgress(state).speak=true;
+            delete state.speakingWork[activeSc.id];
+            if(first)addXp(15,'speaking');else saveState();
+            showToast('Hoàn thành tình huống giao tiếp!'+(first?' +15 XP':''),'success');renderMain(); };
         }
 
         // SRS Review events
+        const learnCard=root.querySelector('#srs-learned');
+        if(learnCard)learnCard.onclick=()=>{
+          const card=getDueCards()[0];
+          if(card)card.introduced=true;
+          srsCardFlipped=false;saveState();renderMain();
+        };
         const flipBtn = root.querySelector('#srs-flip-btn');
         if (flipBtn) {
           flipBtn.onclick = () => {
             srsCardFlipped = true;
             const due = getDueCards();
-            if (due[0]) VoiceEngine.speak(due[0].en, { rate: state.settings.speed });
             renderMain();
+            if (due[0]&&!state.settings.topicQuiet) VoiceEngine.speak(due[0].en, { rate: state.settings.speed });
           };
         }
         root.querySelectorAll('[data-srs-rate]').forEach(btn => {
@@ -7853,7 +8346,7 @@
             const card = getDueCards()[0];
             if (!card) return;
             const DAY = 24 * 60 * 60 * 1000;
-            if (rating === 'again') { card.box = 1; card.nextDue = Date.now() + 60 * 1000; }
+            if (rating === 'again') { card.introduced=false;card.box = 1; card.nextDue = Date.now() + 60 * 1000; }
             else if (rating === 'good') { card.box = Math.min(4, (card.box || 1) + 1); card.nextDue = Date.now() + DAY; }
             else { card.box = Math.min(4, (card.box || 1) + 2); card.nextDue = Date.now() + 3 * DAY; }
             srsCardFlipped = false;
@@ -7979,7 +8472,14 @@
       const lessonLink=landingURL.searchParams.get('topic');
       if(lessonLink && Object.hasOwn(TOPIC_CURRICULUM,lessonLink)){
         const part=landingURL.searchParams.get('part');
-        const valid=topicSections(getTopicProgress(lessonLink)).some(s=>s.id===part);
+        const lessonProgress=getTopicProgress(lessonLink);
+        const valid=topicSections(lessonProgress).some(s=>s.id===part);
+        const scene=Number(landingURL.searchParams.get('scene'));
+        if((!part||part==='culture') && Number.isInteger(scene) && scene>=1 &&
+            scene<=TOPIC_CURRICULUM[lessonLink].cultureRules.length){
+          lessonDeck(lessonProgress,'culture').at=scene-1;
+          landingURL.searchParams.delete('scene');
+        }
         openTopic(lessonLink,valid?part:'culture');
         if(valid)landingURL.searchParams.delete('part');
         landingURL.searchParams.delete('topic');

@@ -295,8 +295,11 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void say(int id,String text,String locale,double rate){
+            sayRole(id,text,locale,rate,0);
+        }
+        @JavascriptInterface public void sayRole(int id,String text,String locale,double rate,int role){
             if(text==null||text.length()>4000)return;
-            main.post(()->{if(foreground)voice.say(id,text,locale,(float)rate);});
+            main.post(()->{if(foreground)voice.say(id,text,locale,(float)rate,role);});
         }
         @JavascriptInterface public void quiet(){main.post(()->voice.quiet());}
         @JavascriptInterface public boolean canRecognize(){return voice.available;}

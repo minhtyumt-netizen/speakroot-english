@@ -37,12 +37,54 @@ final class Voice {
     private void speechEnd(String id,boolean ok){
         eval.accept("window.TeaDevice?.speechEnd("+JSONObject.quote(id)+","+ok+")");
     }
-    void say(int id,String text,String language,float speed){
-        if(!initialized){queued=()->say(id,text,language,speed);return;}
+    // Android exposes no standard gender field. Prefer explicit engine labels and
+    // otherwise use two distinct installed voices with the chosen accent.
+    private final Map<Locale,List<android.speech.tts.Voice>> pairs=new HashMap<>();
+    private int label(android.speech.tts.Voice v){
+        String name=v.getName().toLowerCase(Locale.ROOT);
+        if(name.matches(".*(^|[^a-z])(female|woman|samantha|karen|susan|fiona|serena|zira)([^a-z]|$).*"))return 1;
+        if(name.matches(".*(^|[^a-z])(male|man|daniel|david|alex|james|ryan|mark)([^a-z]|$).*"))return 2;
+        return 0;
+    }
+    private void selectRole(Locale locale,int role){
+        if(role!=1 && role!=2)return;
+        try{
+            List<android.speech.tts.Voice> pair=pairs.get(locale);
+            if(pair==null){
+                pair=new ArrayList<>();
+                Set<android.speech.tts.Voice> installed=tts.getVoices();
+                if(installed==null)return;
+                for(android.speech.tts.Voice v:installed){
+                    if(!locale.getCountry().equals(v.getLocale().getCountry()) ||
+                        !"en".equals(v.getLocale().getLanguage()) || v.isNetworkConnectionRequired() ||
+                        v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED))continue;
+                    pair.add(v);
+                }
+                pair.sort(Comparator.comparingInt(android.speech.tts.Voice::getQuality).reversed()
+                        .thenComparing(android.speech.tts.Voice::getName));
+                pairs.put(locale,pair);
+            }
+            if(pair.size()<2)return;
+            android.speech.tts.Voice first=null,second=null;
+            for(android.speech.tts.Voice v:pair){
+                if(label(v)==1 && first==null)first=v;
+                if(label(v)==2 && second==null)second=v;
+            }
+            for(android.speech.tts.Voice v:pair){
+                if(first==null && v!=second)first=v;
+                else if(second==null && v!=first)second=v;
+            }
+            tts.setVoice(role==1?first:second);
+        }catch(RuntimeException ignored){/* Retain the system voice on unsupported engines. */}
+    }
+    void say(int id,String text,String language,float speed,int role){
+        if(!initialized){queued=()->say(id,text,language,speed,role);return;}
         String token=String.valueOf(id);
-        if(failed||tts.setLanguage("en-GB".equals(language)?Locale.UK:Locale.US)<0){
+        Locale locale="en-GB".equals(language)?Locale.UK:Locale.US;
+        if(failed||tts.setLanguage(locale)<0){
             speechEnd(token,false);return;
         }
+        selectRole(locale,role);
         tts.setSpeechRate(Math.min(1.5f,Math.max(.5f,speed)));
         if(tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,token)==TextToSpeech.ERROR)speechEnd(token,false);
     }
