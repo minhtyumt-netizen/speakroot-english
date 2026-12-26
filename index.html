@@ -634,6 +634,39 @@
     @media(max-width:400px){
       .ipa-box .ipa-row button,.ipa-listen .ipa-row button{padding-inline:7px;font-size:14px}
     }
+    .tea-culture,.scene-body,.scene-feedback,.intro-maker,.intro-fields {display:grid;gap:12px;grid-template-columns:minmax(0,1fr);font-size:15px;line-height:1.55}
+    .tea-culture{scroll-margin-top:calc(var(--bar-height) + 78px)}
+    @media(max-height:560px){.tea-culture{scroll-margin-top:calc(var(--bar-height) + 10px)}}
+    .scene-tabs,.scene-actions,.scene-choice,.scene-lead,.scene-speech{display:flex;gap:8px;align-items:center}
+    .scene-tabs button{flex:1 0 auto;padding:8px 13px;font-size:14px}
+    .tea-culture button,.intro-maker button{min-height:46px;font-weight:700;border-radius:13px}
+    .scene-card{overflow:hidden}
+    .scene-lead{justify-content:space-between;background:linear-gradient(110deg,#09483f,#167662);color:white;padding:16px 18px 0}
+    .scene-lead>div{padding-bottom:17px}
+    .scene-lead span{font-size:13px;font-weight:700;color:#cbf5db}
+    .scene-lead svg{width:clamp(76px,22vw,125px);align-self:flex-end;flex:none}
+    .scene-lead h3,.intro-maker h3{font-size:clamp(18px,3vw,22px);line-height:1.32;font-weight:800;margin-top:4px}
+    .scene-body,.intro-maker{padding:clamp(14px,3vw,24px)}
+    .scene-speech,.scene-feedback,.intro-maker blockquote{padding:14px;background:var(--content);border-radius:16px}
+    .scene-speech{justify-content:space-between;border-top-left-radius:3px}
+    .scene-speech b,.intro-maker blockquote{font-weight:700;font-size:17px}
+    .scene-speech p,.intro-maker small,.intro-maker>p{font-size:14px;color:var(--muted-foreground)}
+    .scene-speech button{width:46px;display:grid;place-items:center;flex:none}
+    .scene-choice{padding:10px 13px;text-align:left;justify-content:flex-start;gap:12px;white-space:normal}
+    .scene-choice span:first-child{border-radius:50%;height:30px;min-width:30px;background:var(--content);color:var(--primary);display:grid;place-items:center}
+    .scene-choice[aria-pressed=true]{border:2px solid currentColor}
+    .scene-actions:empty{display:none}
+    .scene-actions button{display:flex;gap:6px;align-items:center;justify-content:center;flex:auto;padding:6px 10px;font-size:14px}
+    .scene-feedback{gap:8px}
+    .scene-feedback summary,.scene-example{color:var(--primary);cursor:pointer;min-height:44px;font-weight:700;text-align:left;padding:10px 0}
+    .intro-fields label{font-weight:700;font-size:14px;min-width:0}
+    .intro-fields :is(input,select){width:100%;min-height:46px;padding:9px 11px;margin-top:5px;border-radius:12px;background:var(--content);color:var(--foreground);font-weight:500;border:1px solid var(--border)}
+    .intro-maker blockquote{border-left:4px solid var(--primary)}
+    .tea-studio .topic-contexts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    .tea-studio :is([data-topic-ctx],[data-topic-rp],[data-model-reply]){min-height:44px}
+    @media(min-width:550px){.intro-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:450px){.tea-studio .topic-contexts{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-actions{flex-wrap:wrap}}
+
     /* First paint while the inline lessons and scripts are in transit. */
     .tea-loading > :not(#tea-startup) { display: none !important; }
     #tea-startup { display: grid; justify-items: center; gap: 12px; padding: 22vh 20px 0; font: 15px/1.5 system-ui,sans-serif; color: var(--muted-foreground); }
@@ -1137,6 +1170,16 @@
         "ɝː": "audio/ipa-25d-2d0.mp3"
       };
       const wordModels = {
+        "from": {"marks":[213,353,453,653,818],"audio":"audio/word-from.mp3"},
+        "music": {"marks":[213,288,358,418,498,698,813],"audio":"audio/word-music.mp3"},
+        "live": {"marks":[213,283,483,683],"audio":"audio/word-live.mp3"},
+        "also": {"marks":[213,278,353,553,753],"audio":"audio/word-also.mp3"},
+        "study": {"marks":[213,343,403,478,518,718],"audio":"audio/word-study.mp3"},
+        "reading": {"marks":[213,288,388,428,628,793],"audio":"audio/word-reading.mp3"},
+        "designer": {"marks":[213,248,298,373,528,573,633,798],"audio":"audio/word-designer.mp3"},
+        "name": {"marks":[213,323,523,693],"audio":"audio/word-name.mp3"},
+        "hobby": {"marks":[213,293,413,468,668],"audio":"audio/word-hobby.mp3"},
+        "english": {"marks":[213,308,398,443,508,708,908],"audio":"audio/word-english.mp3"},
         "approve": {"marks":[213,293,398,483,683,883],"audio":"audio/word-approve.mp3"},
         "assignment": {"marks":[213,278,403,558,613,678,833,893,988],"audio":"audio/word-assignment.mp3"},
         "banana": {"marks":[213,253,298,353,468,513,678],"audio":"audio/word-banana.mp3"},
@@ -2283,7 +2326,7 @@
 
         // 1. Exact hit in main VOCAB_LIBRARY (when pure ASCII input)
         if (!hasNonAscii) {
-          const exact = getVocabByWord(lower) || TOPIC_CURRICULUM['basic-greetings'].vocab.find(v => v.word.toLowerCase() === lower);
+          const exact = getVocabByWord(lower) || findTopicWord(lower);
           if (exact) return Object.assign({}, exact, { isCustom: false, isHint: false });
         }
 
@@ -2628,9 +2671,9 @@
               id: 'basic-intro',
               num: '02',
               title: 'Giới thiệu bản thân & công việc',
-              summary: 'Tên, nghề nghiệp, nơi làm việc, học tập & sở thích',
-              tag: 'Sắp xây dựng',
-              status: 'planned'
+              summary: 'Tự tạo lời giới thiệu · Công việc, học tập và sở thích',
+              tag: '5 phần · Đầy đủ',
+              status: 'ready'
             },
             {
               id: 'basic-polite',
@@ -2740,49 +2783,106 @@
           title: 'Văn hóa chào hỏi',
           cultureRules: [
             {
-              id: 'cr-time',
-              badge: 'Quy tắc 1',
-              title: 'Chào theo khung giờ (và bẫy "Good night")',
-              note: 'Người Việt hay nhầm dùng "Good night" để chào buổi tối. Trong tiếng Anh, "Good night" CHỈ dùng lúc chia tay về ngủ.',
-              rows: [
-                { tag: '05h – 12h', en: 'Good morning', viSound: 'gút MÓ(r)-nình', vi: 'Chào buổi sáng (lúc gặp)' },
-                { tag: '12h – 18h', en: 'Good afternoon', viSound: 'gút ép-tờ-NUN', vi: 'Chào buổi chiều (lúc gặp)' },
-                { tag: 'Sau 18h', en: 'Good evening', viSound: 'gút ÍI(v)-nình', vi: 'Chào buổi tối (lúc mới gặp)' },
-                { tag: '⚠️ Chia tay', en: 'Good night', viSound: 'gút NAI(t)', vi: 'Chúc ngủ ngon / Tạm biệt tối muộn' }
-              ]
+              "label": "Buổi tối",
+              "title": "Bạn vừa vào lớp lúc 7 giờ tối",
+              "context": "Cô Lee mỉm cười chào bạn. Bạn muốn đáp lại trước khi buổi học bắt đầu.",
+              "en": "Good evening! Come on in.",
+              "vi": "Chào buổi tối! Em vào đi.",
+              "options": [
+                "Good night, Ms. Lee!",
+                "Good evening, Ms. Lee!"
+              ],
+              "correct": 1,
+              "note": "“Good evening” mở đầu cuộc gặp. “Good night” thường dùng khi tạm biệt buổi tối hoặc trước khi đi ngủ.",
+              "example": "Good night, Ms. Lee. See you tomorrow!",
+              "change": "Lúc tan lớp, bạn có thể chào cô và hẹn gặp ngày mai.",
+              "extra": "Buổi sáng dùng “Good morning”, buổi chiều dùng “Good afternoon”. Khi không chắc nên chọn buổi nào, “Hello” là cách chào đơn giản.",
+              "replyVi": "Em chào cô Lee ạ!"
             },
             {
-              id: 'cr-howareyou',
-              badge: 'Quy tắc 2',
-              title: '"How are you?" là câu chào, không phải hỏi bệnh',
-              note: 'Giống người Việt hỏi "Ăn cơm chưa?", đối phương chỉ chào xã giao. Đáp ngắn gọn, tích cực rồi hỏi lại — tránh câu sách cũ cứng nhắc "I am fine, thank you, and you?".',
-              rows: [
-                { tag: 'Họ hỏi', en: 'How are you?', viSound: 'HAO a du?', vi: 'Chào bạn, khỏe không?' },
-                { tag: 'Đáp tự nhiên', en: "I'm good, thanks. And you?", viSound: 'aim GÚT, (th)enk(s). èn DIU?', vi: 'Mình ổn, cảm ơn. Còn bạn?' },
-                { tag: 'Công sở', en: 'Doing well, thank you. How about you?', viSound: 'ĐU-ình weo, (th)enk diu. HAO ờ-bao diu?', vi: 'Tôi vẫn tốt, cảm ơn. Còn anh/chị?' }
-              ]
+              "label": "Lần đầu",
+              "title": "Bạn gặp người chỉ mới biết qua email",
+              "context": "Đây là lần đầu bạn và Alex gặp trực tiếp. Bạn muốn nhắc đến những lần đã trao đổi qua thư.",
+              "en": "Hi, I’m Alex. We’ve been emailing.",
+              "vi": "Chào bạn, mình là Alex. Mình với bạn đã trao đổi qua email.",
+              "options": [
+                "Nice to finally meet you in person!",
+                "Nice to see you again!"
+              ],
+              "correct": 0,
+              "note": "“Finally” thể hiện bạn đã mong đến lúc gặp mặt. “In person” làm rõ đây là lần đầu gặp trực tiếp.",
+              "example": "Good to see you again, Alex!",
+              "change": "Dùng khi hai người gặp lại vào lần sau.",
+              "extra": "Nếu quên tên người từng gặp, bạn có thể nói “Sorry, could you remind me of your name?” thay vì giả vờ nhớ.",
+              "replyVi": "Cuối cùng cũng được gặp bạn trực tiếp, vui quá!"
             },
             {
-              id: 'cr-meet-see',
-              badge: 'Quy tắc 3',
-              title: 'Gặp lần đầu khác hoàn toàn Gặp lại người quen',
-              note: 'Rất nhiều người Việt nói "Nice to meet you" với cả đồng nghiệp đã làm chung lâu năm — người bản xứ sẽ thấy lạ!',
-              rows: [
-                { tag: 'Lần đầu gặp', en: 'Nice to meet you!', viSound: 'NAI(s) tờ MÍT-du!', vi: 'Rất vui được làm quen với bạn!' },
-                { tag: 'Đã quen rồi', en: 'Nice to see you again!', viSound: 'NAI(s) tờ XÍ-du ờ-GHEN!', vi: 'Rất vui được gặp lại bạn!' },
-                { tag: 'Xưng hô', en: 'Good morning, Professor. / Hi Alex!', viSound: 'gút MÓ(r)-nình prờ-FÉ-xờ(r) / hai É-lệk(s)', vi: 'Lớp học: Professor/Teacher · Đồng nghiệp: gọi tên riêng' }
-              ]
+              "label": "Hỏi thăm",
+              "title": "Một đồng nghiệp đang vội",
+              "context": "Sam vừa đi về phía thang máy vừa chào bạn. Bạn cũng đang bận. Hãy đáp gọn mà vẫn thân thiện.",
+              "en": "Hey, how’s it going?",
+              "vi": "Chào bạn, dạo này sao rồi?",
+              "options": [
+                "I’m going to the third floor.",
+                "Busy, but good! You?"
+              ],
+              "correct": 1,
+              "note": "“How’s it going?” hỏi tình hình của bạn. “Where are you going?” mới là câu hỏi về nơi bạn sắp đến.",
+              "example": "A bit tired, actually. Do you have a minute?",
+              "change": "Nếu bạn muốn tâm sự với người bạn thân và họ có thời gian, hãy hỏi xem họ có thể lắng nghe không.",
+              "extra": "Bạn có thể trả lời thật. Độ dài câu trả lời tùy vào mức độ thân thiết và thời gian cả hai đang có.",
+              "replyVi": "Bận nhưng vẫn ổn! Còn bạn?"
             },
             {
-              id: 'cr-register',
-              badge: 'Quy tắc 4',
-              title: 'Chọn đúng mức độ: Trang trọng vs Thân mật',
-              note: 'Không dùng "Hey!" hay "What\'s up?" với sếp, khách hàng hoặc giảng viên lần đầu gặp. An toàn nhất cho mọi hoàn cảnh là "Hello" hoặc "Good morning/afternoon".',
-              rows: [
-                { tag: 'Trang trọng', en: 'Hello, pleased to meet you.', viSound: 'hờ-LÔU, plii(z)d tờ MÍT-du', vi: 'Sếp, khách hàng, phỏng vấn, giảng viên' },
-                { tag: 'Tự nhiên', en: "Hi! How's it going?", viSound: 'hai! hao-zịt GÔ-ình?', vi: 'Đồng nghiệp, bạn học cùng lớp' },
-                { tag: 'Thân mật', en: "Hey, what's up?", viSound: 'hây, WẮT-xắp?', vi: 'Chỉ dùng với bạn thân / đồng nghiệp rất thân' }
-              ]
+              "label": "Xưng hô",
+              "title": "Một người mới cho bạn biết cách gọi",
+              "context": "Bạn đang trong buổi họp đầu tiên. Người đối diện vừa cho biết họ muốn được gọi bằng tên nào.",
+              "en": "I’m Dr. Patel. Please call me Maya.",
+              "vi": "Tôi là Tiến sĩ Patel. Cứ gọi tôi là Maya nhé.",
+              "options": [
+                "Nice to meet you, Maya.",
+                "Nice to meet you, Mrs. Patel."
+              ],
+              "correct": 0,
+              "note": "Maya đã mời bạn dùng tên riêng. Bạn cũng không cần đoán tình trạng hôn nhân của người đối diện để chọn cách xưng hô.",
+              "example": "How would you like me to address you?",
+              "change": "Một cách hỏi lịch sự khi bạn chưa rõ nên xưng hô thế nào.",
+              "extra": "Khi chưa được mời gọi tên riêng, có thể dùng chức danh và họ mà người đó vừa giới thiệu, chẳng hạn “Dr. Patel”.",
+              "replyVi": "Rất vui được gặp bạn, Maya."
+            },
+            {
+              "label": "Tạm biệt",
+              "title": "Bạn phải quay lại làm việc",
+              "context": "Cuộc trò chuyện đang vui nhưng bạn sắp vào họp. Hãy báo trước khi rời đi.",
+              "en": "So, how was your weekend?",
+              "vi": "Cuối tuần của bạn thế nào?",
+              "options": [
+                "Fine. What about yours?",
+                "Great, thanks! I have a meeting. Can we catch up later?"
+              ],
+              "correct": 1,
+              "note": "Câu hỏi “What about yours?” mời người kia kể tiếp. Khi sắp phải đi, bạn có thể trả lời ngắn, nói lý do rồi hẹn dịp khác.",
+              "example": "It was great. How was yours?",
+              "change": "Khi có thời gian, hỏi ngược lại để người kia chia sẻ.",
+              "extra": "Nếu cả hai có cùng kỳ nghỉ, đáp “Thanks, you too!” khi nghe “Have a great weekend!” là vừa đủ.",
+              "replyVi": "Vui lắm, cảm ơn nhé! Mình có cuộc họp. Lát nữa mình nói chuyện tiếp nhé?"
+            },
+            {
+              "label": "Thân mật",
+              "title": "Gặp bạn thân ở quán cà phê",
+              "context": "Jamie vừa vẫy tay với bạn. Hai người thường trò chuyện rất thoải mái, hôm nay bạn không có tin gì đặc biệt.",
+              "en": "Hey! What’s up?",
+              "vi": "Chào bạn! Có gì mới không?",
+              "options": [
+                "Not much. How about you?",
+                "It’s a pleasure to meet you."
+              ],
+              "correct": 0,
+              "note": "“What’s up?” thường là một lời chào thân mật. “Not much” có nghĩa là không có gì mới, còn lời chào với “meet” dễ khiến Jamie tưởng bạn quên mất hai người đã quen.",
+              "example": "Hello, I’m Linh. It’s a pleasure to meet you.",
+              "change": "Khi được giới thiệu với khách hàng mới, bạn có thể dùng lời chào trang trọng hơn.",
+              "extra": "Hãy nghe cách người kia mở lời. Nếu họ mời bạn gọi tên riêng hoặc chào bằng “Hi”, bạn có thể đáp lại với mức độ thân mật tương tự.",
+              "replyVi": "Không có gì mới lắm. Còn bạn?"
             }
           ],
           vocab: [
@@ -2800,13 +2900,13 @@
                 core: 'Xin chào',
                 howToUnderstand: 'Lời chào lịch sự, chuẩn mực nhất — dùng được cả khi gọi điện, mở đầu họp online, gặp sếp hay thầy cô.',
                 example: { en: 'Hello everyone, welcome to the meeting.', vi: 'Xin chào mọi người, chào mừng đến với buổi họp.' },
-                confusable: 'Đừng đọc ngang "hê lô" bằng nhau — nhấn cao lên ở "LÔU" (hờ-LÔU) sẽ nghe Tây hơn hẳn.'
+                confusable: "Hai âm tiết có độ nổi khác nhau. Hãy nhấn âm tiết thứ hai trong “hello”."
               }
             },
             {
               word: 'good morning',
               track: 'work',
-              level: '05h – 12h',
+              level: "Buổi sáng",
               ipa: '/ɡʊd ˈmɔːr.nɪŋ/',
               viSound: 'gút MÓ(r)-nình',
               viSoundNote: 'Trọng âm rơi vào "MÓ(r)". Khi nói tự nhiên, âm /d/ ở "good" chỉ chặn nhẹ lưỡi chứ không đọc rõ "gút-đờ".',
@@ -2814,16 +2914,16 @@
               get artSteps() { return splitIPA(this.ipa); },
               meaning: {
                 pos: 'Chào buổi sáng',
-                core: 'Chào buổi sáng (trước 12h trưa)',
+                core: "Chào buổi sáng",
                 howToUnderstand: 'Câu chào công sở & lớp học chuẩn nhất vào buổi sáng. Có thể thêm tên người nghe phía sau: "Good morning, Minh!"',
                 example: { en: 'Good morning, team! Ready to start?', vi: 'Chào buổi sáng cả nhóm! Sẵn sàng bắt đầu chưa?' },
-                confusable: 'Chỉ dùng trước 12 giờ trưa. Sau 12 giờ chuyển ngay sang "Good afternoon".'
+                confusable: "Cách chào có thể linh hoạt vào khoảng giữa trưa. Bạn cũng có thể dùng “Hello”."
               }
             },
             {
               word: 'good afternoon',
               track: 'work',
-              level: '12h – 18h',
+              level: "Buổi chiều",
               ipa: '/ɡʊd ˌæf.tərˈnuːn/',
               viSound: 'gút ép-tờ-NUN',
               viSoundNote: 'Nhấn mạnh nhất ở cuối "NUN" (kéo dài nhẹ âm u) và nhớ chạm răng trên lên môi dưới ở âm /f/ của "af-".',
@@ -2831,7 +2931,7 @@
               get artSteps() { return splitIPA(this.ipa); },
               meaning: {
                 pos: 'Chào buổi chiều',
-                core: 'Chào buổi chiều (12h – 18h)',
+                core: "Chào buổi chiều",
                 howToUnderstand: 'Dùng rất nhiều trong họp chiều với khách hàng, sếp hoặc giảng viên lớp ca chiều.',
                 example: { en: 'Good afternoon, Ms. Lan. Thanks for joining.', vi: 'Chào buổi chiều chị Lan. Cảm ơn chị đã tham gia.' },
                 confusable: 'Đừng quên âm /f/ trong "afternoon" — đừng đọc thành "áp-tơ-nun" kiểu tiếng Việt.'
@@ -2840,7 +2940,7 @@
             {
               word: 'good evening',
               track: 'education',
-              level: 'Sau 18h (lúc gặp)',
+              level: "Gặp buổi tối",
               ipa: '/ɡʊd ˈiːv.nɪŋ/',
               viSound: 'gút ÍI(v)-nình',
               viSoundNote: 'Chỉ có 2 nhịp "ÍV - nình" (KHÔNG đọc 3 tiếng "i-vơ-ninh"!). Kéo dài "Í" rồi chạm răng trên lên môi dưới rung nhẹ âm /v/.',
@@ -2848,16 +2948,16 @@
               get artSteps() { return splitIPA(this.ipa); },
               meaning: {
                 pos: 'Chào buổi tối',
-                core: 'Chào buổi tối (dùng khi mới gặp sau 18h)',
-                howToUnderstand: 'Vào lớp học tối, gặp đối tác ăn tối hoặc họp muộn, luôn mở lời bằng "Good evening" (chứ KHÔNG dùng Good night).',
+                core: "Chào buổi tối",
+                howToUnderstand: "Dùng khi mở đầu một cuộc gặp buổi tối. Khi nào chuyển từ “afternoon” sang “evening” còn tùy lịch sinh hoạt và hoàn cảnh.",
                 example: { en: 'Good evening, class! How was your day?', vi: 'Chào buổi tối cả lớp! Hôm nay của mọi người thế nào?' },
-                confusable: 'Lúc GẶP buổi tối: Good evening · Lúc CHIA TAY đi ngủ: Good night.'
+                confusable: "“Good evening” mở đầu cuộc gặp. “Good night” thường dùng khi chia tay vào buổi tối."
               }
             },
             {
               word: 'good night',
               track: 'daily',
-              level: '⚠️ Chỉ lúc chia tay',
+              level: "Cuối buổi tối",
               ipa: '/ɡʊd naɪt/',
               viSound: 'gút NAI(t)',
               viSoundNote: 'Bật nhẹ âm /t/ ở cuối "NAI(t)". Nhớ kỹ: KHÔNG dùng khi mới gặp nhau buổi tối!',
@@ -2866,9 +2966,9 @@
               meaning: {
                 pos: 'Lời chúc ngủ ngon / Tạm biệt tối',
                 core: 'Chúc ngủ ngon / Tạm biệt buổi tối',
-                howToUnderstand: 'Chỉ nói khi kết thúc buổi học tối, kết thúc cuộc gọi tối muộn hoặc trước khi đi ngủ.',
+                howToUnderstand: "Dùng khi tạm biệt vào buổi tối, kết thúc cuộc gọi muộn hoặc trước khi đi ngủ.",
                 example: { en: 'Good night! See you tomorrow morning.', vi: 'Chúc ngủ ngon / Chào tạm biệt tối nhé! Hẹn sáng mai gặp.' },
-                confusable: 'Gặp thầy cô lúc 8h tối mà nói "Good night, teacher!" là giống như đuổi thầy đi ngủ vậy — hãy nói "Good evening"!'
+                confusable: "Khi vừa vào lớp tối, bạn có thể nói “Good evening, everyone!”"
               }
             },
             {
@@ -2917,9 +3017,9 @@
               meaning: {
                 pos: 'Câu hỏi thăm xã giao',
                 core: 'Bạn khỏe không? / Dạo này sao rồi?',
-                howToUnderstand: 'Gần như mọi cuộc nói chuyện tiếng Anh đều mở đầu bằng câu này (hoặc "How are you doing?" / "How\'s it going?"). Đáp nhanh: "I\'m good, thanks. And you?"',
+                howToUnderstand: "Trong lời chào nhanh, “I’m good, thanks. And you?” là một cách đáp ngắn. Nếu bạn bè hỏi thăm, bạn có thể kể thêm.",
                 example: { en: 'Hi Minh, how are you doing today?', vi: 'Chào Minh, hôm nay bạn thế nào?' },
-                confusable: 'Đừng đứng im suy nghĩ kể chuyện sức khỏe thật — chỉ cần đáp ngắn "I\'m good, thanks!" là chuẩn văn hóa.'
+                confusable: "Hãy để ý xem người kia đang đi vội hay dừng lại chờ câu trả lời."
               }
             },
             {
@@ -3002,7 +3102,7 @@
               youEn: 'Good morning! Yes, I can hear you clearly.',
               youViSound: 'gút MÓ(r)-nình! DÉS(s), ai kèn HIA diu KLIA-li.',
               youVi: 'Chào buổi sáng! Vâng, tôi nghe bạn rất rõ.',
-              tip: 'Bật rõ âm /s/ ở "Yes" và nhấn "KLIA-li" (clearly).'
+              tip: "Đáp “Yes” trước rồi nói thêm “I can hear you clearly” để người chủ trì yên tâm."
             },
             {
               ctx: 'work',
@@ -3026,7 +3126,7 @@
               youEn: "Pretty good, thanks! How about you?",
               youViSound: 'PRÍ-đi GÚT, (th)enk(s)! HAO ờ-bao diu?',
               youVi: 'Khá ổn, cảm ơn bạn! Còn bạn thì sao?',
-              tip: 'Nối "How\'s it" nghe như "hao-zịt". Đáp gọn "Pretty good, thanks!" cực tự nhiên.'
+              tip: "“How’s it” có /z/ nối sang /ɪ/. Bạn cũng có thể đáp “A little busy, but good.”"
             },
             {
               ctx: 'work',
@@ -3038,7 +3138,7 @@
               youEn: 'Good afternoon! Happy to be here.',
               youViSound: 'gút ép-tờ-NUN! HÉP-pi tờ bi HIA.',
               youVi: 'Chào buổi chiều ạ! Rất vui được có mặt hôm nay.',
-              tip: 'Cụm "Happy to be here" ngắn, dễ đọc nhưng cực kỳ chuyên nghiệp.'
+              tip: "“Happy to be here” bày tỏ bạn vui vì được tham dự."
             },
             {
               ctx: 'education',
@@ -3047,10 +3147,9 @@
               themIpa: '/ɡʊd ˈiːv.nɪŋ ˈev.ri.wʌn | ˈred.i fɔːr təˈdeɪz ˈles.ən/',
               themViSound: 'gút ÍI(v)-nình É(v)-ri-wăn! RÉ-đi fò tờ-ĐÂY(z) LÉ-xừn?',
               themVi: 'Chào buổi tối cả lớp! Sẵn sàng cho bài học hôm nay chưa?',
-              youEn: 'Good evening, teacher! Yes, I am ready.',
-              youViSound: 'gút ÍI(v)-nình, TÍ-chờ(r)! DÉS(s), ai èm RÉ-đi.',
+              youEn: "Good evening! Yes, I’m ready.",
               youVi: 'Chào buổi tối thầy/cô ạ! Vâng, em sẵn sàng rồi ạ.',
-              tip: 'Nhớ dùng "Good evening" (2 âm tiết Ív-nình), KHÔNG dùng Good night.'
+              tip: "Nếu cả lớp đang cùng chào, bạn có thể đáp “Good evening!” mà không cần xưng hô."
             },
             {
               ctx: 'education',
@@ -3074,7 +3173,7 @@
               youEn: 'Nice to see you too! It was busy, but good.',
               youViSound: 'NAI(s) tờ XÍ-du TUU! ít wơ(z) BÍ-zi, băt GÚT.',
               youVi: 'Cũng vui được gặp lại bạn! Hơi bận nhưng vẫn ổn.',
-              tip: 'Đã học chung lớp là người quen → dùng "Nice to SEE you", không dùng "meet".'
+              tip: "“See you again” gợi rằng hai bạn đã từng gặp nhau."
             },
             {
               ctx: 'daily',
@@ -3086,7 +3185,7 @@
               youEn: 'Not much! Just finished work. How about you?',
               youViSound: 'nát MẮ(ch)! dớt FÍ-nish(t) WỚK. HAO ờ-bao diu?',
               youVi: 'Cũng không có gì nhiều! Mình mới xong việc. Bạn sao rồi?',
-              tip: 'Khi ai hỏi "What\'s up?", đáp "Not much!" (Không có gì mới) là chuẩn bản xứ nhất.'
+              tip: "“Not much” nghĩa là không có gì mới. Nếu vừa có tin vui, bạn cũng có thể kể luôn."
             },
             {
               ctx: 'daily',
@@ -3110,7 +3209,7 @@
               youEn: 'You too! See you tomorrow.',
               youViSound: 'DIU TUU! xí du tờ-MÓ-râu.',
               youVi: 'Bạn cũng vậy nhé! Hẹn mai gặp.',
-              tip: '"You too!" là câu đáp lại mọi lời chúc ngắn gọn và chuẩn xác nhất.'
+              tip: "Bạn có thể chúc lại “You too!” khi lời chúc cũng phù hợp với người kia."
             },
             {
               ctx: 'bye',
@@ -3119,10 +3218,9 @@
               themIpa: '/ɡreɪt wɝːk təˈdeɪ ˈev.ri.wʌn | ɡʊd naɪt/',
               themViSound: 'GRÂY(t) wớk tờ-ĐÂY É(v)-ri-wăn! gút NAI(t).',
               themVi: 'Hôm nay cả lớp làm tốt lắm! Chúc ngủ ngon nhé.',
-              youEn: 'Thank you, teacher! Good night and see you next class.',
-              youViSound: '(th)enk diu TÍ-chờ(r)! gút NAI(t) èn xí du nék(st) KLÁS(s).',
+              youEn: "Thank you! Good night. See you next time.",
               youVi: 'Em cảm ơn thầy/cô! Chúc thầy/cô ngủ ngon, hẹn buổi sau ạ.',
-              tip: 'Lúc tan lớp tối về ngủ thì dùng "Good night" là hoàn toàn chính xác!'
+              tip: "Buổi tối, bạn có thể nói “Good night” khi chào ra về."
             },
             {
               ctx: 'bye',
@@ -3134,7 +3232,7 @@
               youEn: 'Thanks, you too! See you on Monday.',
               youViSound: '(th)enk(s), DIU TUU! xí du on MĂN-đây.',
               youVi: 'Cảm ơn, bạn cũng vậy nhé! Hẹn gặp thứ Hai.',
-              tip: 'Chiều thứ Sáu nói "Have a great weekend!" cực kỳ ghi điểm ở công sở.'
+              tip: "“See you on Monday” hợp khi hai người dự định gặp lại vào thứ Hai."
             }
           ],
           connectedListening: [
@@ -3220,17 +3318,17 @@
                   partnerVi: 'Chào buổi tối! Chào mừng trở lại lớp học.',
                   promptVi: 'Chào lại giảng viên lúc 19:30 (lúc mới vào lớp):',
                   choices: [
-                    { en: 'Good evening, teacher! Nice to see you again.', viSound: 'gút ÍI(v)-nình TÍ-chờ(r)! NAI(s) tờ XÍ-du ờ-GHEN.', vi: 'Chào buổi tối thầy/cô! Rất vui được gặp lại thầy/cô ạ.', tip: 'Chuẩn 100%: dùng Good evening (lúc gặp) + Nice to SEE you (đã quen).' },
-                    { en: 'Good evening, Professor! How are you today?', viSound: 'gút ÍI(v)-nình prờ-FÉ-xờ(r)! HAO a du tờ-ĐÂY?', vi: 'Chào buổi tối giáo sư/giảng viên! Hôm nay thầy/cô khỏe không ạ?', tip: 'Rất lịch sự trong môi trường đại học.' }
+                    { en: 'Good evening! Nice to see you again.', vi:'Em chào cô! Em rất vui được gặp lại cô.', tip:'“Again” gợi rằng hai người đã gặp trước đó.' },
+                    { en: 'Good evening! I’m happy to be back.', vi:'Em chào cô! Em rất vui được quay lại lớp.', tip:'“Happy to be back” đáp lại “Welcome back”.' }
                   ]
                 },
                 {
                   partnerName: 'Giảng viên',
-                  partnerEn: 'I am doing great, thank you. Any questions before we start?',
-                  partnerVi: 'Thầy/cô rất ổn, cảm ơn em. Có câu hỏi nào trước khi bắt đầu không?',
-                  promptVi: 'Xin phép mở lời hỏi lịch sự:',
+                  partnerEn: 'Any questions before we start?',
+                  partnerVi: 'Các em có câu hỏi nào trước khi bắt đầu không?',
+                  promptVi: 'Hỏi một câu hoặc cho biết bạn đã sẵn sàng.',
                   choices: [
-                    { en: 'Excuse me, teacher. Could I ask a quick question?', viSound: 'ịk-XKIU(z) mi TÍ-chờ(r). cút-ai ÁSK ờ kwik KWÉ(s)-chừn?', vi: 'Thưa thầy/cô cho em xin phép hỏi nhanh một câu ạ?', tip: 'Mở đầu bằng "Excuse me" rất lịch sự.' },
+                    { en: 'Yes, could I ask a quick question?', vi:'Dạ có, em có thể hỏi nhanh một câu được không ạ?', tip:'“Could I” là cách nhẹ nhàng để xin phép.' },
                     { en: 'No questions for now, thank you!', viSound: 'nâu KWÉ(s)-chừn(z) fò nao, (th)enk diu!', vi: 'Hiện tại em chưa có câu hỏi ạ, cảm ơn thầy/cô!', tip: 'Trả lời gọn, rõ ràng.' }
                   ]
                 },
@@ -3240,8 +3338,8 @@
                   partnerVi: 'Lớp học kết thúc rồi. Chúc cả lớp ngủ ngon nhé!',
                   promptVi: 'Chào tạm biệt giảng viên khi tan lớp tối (21:00):',
                   choices: [
-                    { en: 'Thank you, teacher! Good night and see you next class.', viSound: '(th)enk diu TÍ-chờ(r)! gút NAI(t) èn xí du nék(st) KLÁS(s).', vi: 'Em cảm ơn thầy/cô! Chúc thầy/cô ngủ ngon, hẹn buổi sau ạ.', tip: 'Tan lớp tối về nhà nghỉ → dùng "Good night" là chuẩn xác!' },
-                    { en: 'Good night! Have a nice evening.', viSound: 'gút NAI(t)! hép-vờ NAI(s) ÍI(v)-nình.', vi: 'Chúc ngủ ngon ạ! Chúc thầy/cô buổi tối vui vẻ.', tip: 'Ngắn gọn và lịch sự.' }
+                    { en: 'Thank you! Good night. See you next time.', vi:'Em cảm ơn cô! Chúc cô ngủ ngon, hẹn cô lần sau.', tip:'Cảm ơn rồi chào khi ra về.' },
+                    { en: 'Thanks for the lesson. Have a nice evening!', vi:'Em cảm ơn buổi học. Chúc cô buổi tối vui vẻ!', tip:'Câu chúc phù hợp khi buổi tối vẫn còn dài.' }
                   ]
                 }
               ]
@@ -3251,10 +3349,10 @@
             {
               id: 'gq1',
               type: 'text',
-              prompt: '20:00 tối bạn mới bước vào lớp học online và chào giảng viên. Câu nào ĐÚNG văn hóa?',
-              options: ['Good night, teacher!', 'Good evening, teacher!', 'Goodbye, teacher!'],
+              prompt: "Bạn vừa vào lớp học buổi tối. Bạn chào cả lớp thế nào?",
+              options: ['Good night, everyone!', 'Good evening, everyone!', 'Goodbye, everyone!'],
               correct: 1,
-              explain: 'Lúc MỚI GẶP buổi tối luôn dùng "Good evening". "Good night" chỉ dùng lúc chia tay đi ngủ.'
+              explain: "“Good evening” là lời chào khi gặp nhau buổi tối. “Good night” thường dùng khi tạm biệt hoặc trước khi ngủ."
             },
             {
               id: 'gq2',
@@ -3262,7 +3360,7 @@
               prompt: 'Đồng nghiệp Mỹ gặp bạn ở hành lang và nói "How\'s it going?". Bạn đáp thế nào cho tự nhiên nhất?',
               options: ["I'm good, thanks! How about you?", 'My health is normal, I slept 7 hours.', 'Yes, I am going to the office.'],
               correct: 0,
-              explain: '"How\'s it going?" là lời chào xã giao giống "How are you?" — đáp ngắn gọn tích cực rồi hỏi lại.'
+              explain: "Một câu trả lời ngắn và lời hỏi lại phù hợp với cuộc gặp nhanh ở hành lang."
             },
             {
               id: 'gq3',
@@ -3270,7 +3368,7 @@
               prompt: 'Bạn gặp lại một đồng nghiệp đã làm chung 1 năm nay. Bạn nên nói câu nào?',
               options: ['Nice to meet you!', 'Nice to see you again!', 'Good night!'],
               correct: 1,
-              explain: '"Nice to meet you" chỉ dùng khi gặp LẦN ĐẦU. Gặp lại người quen phải dùng "Nice to see you".'
+              explain: "“Nice to see you again” thể hiện bạn nhớ lần gặp trước."
             },
             {
               id: 'gq4',
@@ -3295,7 +3393,734 @@
               prompt: 'Đồng nghiệp chúc bạn cuối giờ làm: "Have a good day!". Bạn đáp nhanh thế nào?',
               options: ['Thanks, you too!', 'Nice to meet you!', 'Excuse me!'],
               correct: 0,
-              explain: '"Thanks, you too!" (Cảm ơn, bạn cũng vậy nhé!) dùng để đáp lại mọi lời chúc tốt đẹp.'
+              explain: "“You too” đáp lại lời chúc khi cả hai đều có thể dành cho nhau lời chúc ấy."
+            }
+          ]
+        },
+        'basic-intro': {
+          "id": "basic-intro",
+          "num": "02",
+          "levelLabel": "Cơ bản · Chủ đề 2",
+          "title": "Giới thiệu bản thân & công việc",
+          "cultureRules": [
+            {
+              "label": "Tên gọi",
+              "title": "Bạn tham gia một nhóm mới",
+              "context": "Mọi người đang ghi tên lên thẻ. Bạn muốn được gọi là Linh.",
+              "en": "Hi! What should I call you?",
+              "vi": "Chào bạn! Mình nên gọi bạn là gì?",
+              "options": [
+                "I’m from Hanoi.",
+                "You can call me Linh."
+              ],
+              "correct": 1,
+              "note": "“What should I call you?” hỏi tên bạn muốn dùng. Bạn có thể chọn tên thật, tên thường gọi hoặc biệt danh.",
+              "example": "I’m Linh. Nice to meet you!",
+              "change": "Mẫu ngắn khi bạn chủ động làm quen.",
+              "extra": "Nói tên chậm hơn một chút rồi dừng. Nếu nghe chưa rõ tên người kia, hãy hỏi “Could you say that again?”",
+              "replyVi": "Cứ gọi mình là Linh."
+            },
+            {
+              "label": "Quê quán",
+              "title": "Bạn sống xa quê",
+              "context": "Bạn quê ở Huế và đang sống tại Đà Nẵng. Người bạn mới muốn biết hiện tại hai người có ở gần nhau không.",
+              "en": "Where do you live now?",
+              "vi": "Bây giờ bạn sống ở đâu?",
+              "options": [
+                "I live in Da Nang.",
+                "I’m from Hue."
+              ],
+              "correct": 0,
+              "note": "“Live in” cho biết nơi bạn sống hiện tại. “Be from” thường nói về quê quán hoặc xuất xứ.",
+              "example": "I’m from Hue, but I live in Da Nang now.",
+              "change": "Khi muốn nói cả hai, dùng “but” để nối hai ý.",
+              "extra": "Chỉ cần chia sẻ ở mức bạn thấy thoải mái. Tên thành phố hoặc quốc gia thường đã đủ cho một cuộc làm quen.",
+              "replyVi": "Mình sống ở Đà Nẵng."
+            },
+            {
+              "label": "Vai trò",
+              "title": "Bạn đang dự buổi giao lưu nghề nghiệp",
+              "context": "Bạn là nhà thiết kế. Người đối diện vừa kể về công việc của họ và muốn biết bạn làm nghề gì.",
+              "en": "I’m a teacher. What do you do?",
+              "vi": "Mình là giáo viên. Còn bạn làm nghề gì?",
+              "options": [
+                "I’m talking to you.",
+                "I’m a designer."
+              ],
+              "correct": 1,
+              "note": "Trong ngữ cảnh này, “What do you do?” hỏi về nghề nghiệp. Nếu đang đi học, bạn có thể nói “I’m a student.”",
+              "example": "I work as a designer at a small studio.",
+              "change": "Nói thêm nơi làm việc khi thấy phù hợp.",
+              "extra": "“What are you doing?” thường hỏi việc bạn đang làm lúc này. Hãy nghe cả ngữ cảnh trước khi trả lời.",
+              "replyVi": "Mình là nhà thiết kế."
+            },
+            {
+              "label": "Sở thích",
+              "title": "Đến lượt bạn gợi chuyện",
+              "context": "Bạn cũng thích đọc sách. Hãy tìm điểm chung rồi mời người kia nói thêm.",
+              "en": "I love reading. How about you?",
+              "vi": "Mình thích đọc sách. Còn bạn thì sao?",
+              "options": [
+                "Me too! What do you like to read?",
+                "I like reading."
+              ],
+              "correct": 0,
+              "note": "Cả hai câu đều đúng. Câu đầu vừa xác nhận điểm chung, vừa mở ra một câu chuyện về sách.",
+              "example": "I prefer music. What kind of books do you like?",
+              "change": "Bạn vẫn có thể quan tâm đến sở thích của họ dù hai người thích những thứ khác nhau.",
+              "extra": "Một lời giới thiệu ngắn có thể kết thúc bằng câu hỏi nhẹ nhàng. Hãy để người kia có lượt nói.",
+              "replyVi": "Mình cũng vậy! Bạn thích đọc gì?"
+            }
+          ],
+          "vocab": [
+            {
+              "word": "name",
+              "track": "daily",
+              "level": "Tên",
+              "ipa": "/neɪm/",
+              get artSteps() { return splitIPA(this.ipa); },
+              "viSoundNote": "Khép hai môi để ngân /m/ cuối từ.",
+              "meaning": {
+                "pos": "Tên",
+                "core": "tên",
+                "howToUnderstand": "Dùng “My name is…” khi giới thiệu tên. Khi nói chuyện, “I’m…” cũng rất tự nhiên.",
+                "example": {
+                  "en": "My name is Linh.",
+                  "vi": "Tên mình là Linh."
+                },
+                "confusable": "Khép hai môi để ngân /m/ cuối từ."
+              }
+            },
+            {
+              "word": "from",
+              "track": "daily",
+              "level": "Quê quán",
+              "ipa": "/frʌm/",
+              get artSteps() { return splitIPA(this.ipa); },
+              "viSoundNote": "Trong câu, “from” thường được đọc nhẹ thành /frəm/.",
+              "meaning": {
+                "pos": "Quê quán",
+                "core": "đến từ",
+                "howToUnderstand": "Đặt sau động từ be để nói về nơi mình đến từ.",
+                "example": {
+                  "en": "I’m from Vietnam.",
+                  "vi": "Mình đến từ Việt Nam."
+                },
+                "confusable": "Trong câu, “from” thường được đọc nhẹ thành /frəm/."
+              }
+            },
+            {
+              "word": "live",
+              "track": "daily",
+              "level": "Nơi ở",
+              "ipa": "/lɪv/",
+              get artSteps() { return splitIPA(this.ipa); },
+              "viSoundNote": "Động từ này đọc /lɪv/. “Live” trong “live music” đọc /laɪv/.",
+              "meaning": {
+                "pos": "Nơi ở",
+                "core": "sống, sinh sống",
+                "howToUnderstand": "Dùng “live in” trước tên thành phố hoặc quốc gia.",
+                "example": {
+                  "en": "I live in Hanoi.",
+                  "vi": "Mình sống ở Hà Nội."
+                },
+                "confusable": "Động từ này đọc /lɪv/. “Live” trong “live music” đọc /laɪv/."
+              }
+            },
+            {
+              "word": "work",
+              "track": "work",
+              "level": "Nghề nghiệp",
+              "ipa": "/wɝːk/",
+              get artSteps() { return splitIPA(this.ipa); },
+              "viSoundNote": "Trong “I work”, động từ work đứng ngay sau chủ ngữ I.",
+              "meaning": {
+                "pos": "Nghề nghiệp",
+                "core": "làm việc",
+                "howToUnderstand": "Nói “work as” trước nghề, “work for” trước tổ chức và “work in” trước lĩnh vực.",
+                "example": {
+                  "en": "I work in sales.",
+                  "vi": "Mình làm trong lĩnh vực bán hàng."
+                },
+                "confusable": "Trong “I work”, động từ work đứng ngay sau chủ ngữ I."
+              }
+            },
+            {
+              "word": "designer",
+              "track": "work",
+              "level": "Nghề nghiệp",
+              "ipa": "/dɪˈzaɪ.nər/",
+              get artSteps() { return splitIPA(this.ipa); },
+              "viSoundNote": "Nhấn /zaɪ/ và giữ tiếng rung ở /z/. Nhớ mạo từ “a” trước designer.",
+              "meaning": {
+                "pos": "Nghề nghiệp",
+                "core": "nhà thiết kế",
+                "howToUnderstand": "Bạn có thể nói “I’m a designer” hoặc “I work as a designer”.",
+                "example": {
+                  "en": "I’m a designer.",
+                  "vi": "Mình là nhà thiết kế."
+                },
+                "confusable": "Nhấn /zaɪ/ và giữ tiếng rung ở /z/. Nhớ mạo từ “a” trước designer."
+              }
+            },
+            {
+              "word": "student",
+              "track": "education",
+              "level": "Học tập",
+              "ipa": "/ˈstuː.dənt/",
+              get artSteps() { return splitIPA(this.ipa); },
+              "viSoundNote": "Ghép /s/ và /t/ liền nhau, tránh thêm một nguyên âm ở giữa.",
+              "meaning": {
+                "pos": "Học tập",
+                "core": "học sinh, sinh viên",
+                "howToUnderstand": "Từ này dùng được cho người đang đi học ở nhiều cấp học.",
+                "example": {
+                  "en": "I’m a student here.",
+                  "vi": "Mình là sinh viên ở đây."
+                },
+                "confusable": "Ghép /s/ và /t/ liền nhau, tránh thêm một nguyên âm ở giữa."
+              }
+            },
+            {
+              "word": "study",
+              "track": "education",
+              "level": "Học tập",
+              "ipa": "/ˈstʌd.i/",
+              get artSteps() { return splitIPA(this.ipa); },
+              "viSoundNote": "“I study” kể về việc học nói chung. “I’m studying” có thể nhấn mạnh giai đoạn hiện tại.",
+              "meaning": {
+                "pos": "Học tập",
+                "core": "học",
+                "howToUnderstand": "Sau study có thể là tên môn học hoặc lĩnh vực bạn theo đuổi.",
+                "example": {
+                  "en": "I study design.",
+                  "vi": "Mình học thiết kế."
+                },
+                "confusable": "“I study” kể về việc học nói chung. “I’m studying” có thể nhấn mạnh giai đoạn hiện tại."
+              }
+            },
+            {
+              "word": "English",
+              "track": "education",
+              "level": "Ngôn ngữ",
+              "ipa": "/ˈɪŋ.ɡlɪʃ/",
+              get artSteps() { return splitIPA(this.ipa); },
+              "viSoundNote": "Sau âm mũi /ŋ/ còn có /ɡ/. Giữ một chút hơi ở âm cuối /ʃ/.",
+              "meaning": {
+                "pos": "Ngôn ngữ",
+                "core": "tiếng Anh",
+                "howToUnderstand": "Ghép với learn, study hoặc speak để nói điều bạn đang học hoặc làm.",
+                "example": {
+                  "en": "I’m learning English.",
+                  "vi": "Mình đang học tiếng Anh."
+                },
+                "confusable": "Sau âm mũi /ŋ/ còn có /ɡ/. Giữ một chút hơi ở âm cuối /ʃ/."
+              }
+            },
+            {
+              "word": "hobby",
+              "track": "daily",
+              "level": "Sở thích",
+              "ipa": "/ˈhɑː.bi/",
+              get artSteps() { return splitIPA(this.ipa); },
+              "viSoundNote": "Một sở thích là “a hobby”. Nhiều sở thích là “hobbies”.",
+              "meaning": {
+                "pos": "Sở thích",
+                "core": "sở thích",
+                "howToUnderstand": "Dùng “My hobby is…” hoặc hỏi “What do you do for fun?” để bắt đầu câu chuyện.",
+                "example": {
+                  "en": "My hobby is reading.",
+                  "vi": "Sở thích của mình là đọc sách."
+                },
+                "confusable": "Một sở thích là “a hobby”. Nhiều sở thích là “hobbies”."
+              }
+            },
+            {
+              "word": "reading",
+              "track": "daily",
+              "level": "Sở thích",
+              "ipa": "/ˈriː.dɪŋ/",
+              get artSteps() { return splitIPA(this.ipa); },
+              "viSoundNote": "Sau “enjoy” dùng “reading”. Với “like”, bạn có thể dùng “reading” hoặc “to read”.",
+              "meaning": {
+                "pos": "Sở thích",
+                "core": "việc đọc sách",
+                "howToUnderstand": "Dùng dạng động từ thêm -ing khi kể điều bạn thích làm với enjoy.",
+                "example": {
+                  "en": "I enjoy reading.",
+                  "vi": "Mình thích đọc sách."
+                },
+                "confusable": "Sau “enjoy” dùng “reading”. Với “like”, bạn có thể dùng “reading” hoặc “to read”."
+              }
+            },
+            {
+              "word": "music",
+              "track": "daily",
+              "level": "Sở thích",
+              "ipa": "/ˈmjuː.zɪk/",
+              get artSteps() { return splitIPA(this.ipa); },
+              "viSoundNote": "Nhớ “to” sau listen và âm /z/ ở giữa music.",
+              "meaning": {
+                "pos": "Sở thích",
+                "core": "âm nhạc",
+                "howToUnderstand": "Nói “listen to music” khi kể về việc nghe nhạc.",
+                "example": {
+                  "en": "I like listening to music.",
+                  "vi": "Mình thích nghe nhạc."
+                },
+                "confusable": "Nhớ “to” sau listen và âm /z/ ở giữa music."
+              }
+            },
+            {
+              "word": "also",
+              "track": "daily",
+              "level": "Nối ý",
+              "ipa": "/ˈɔːl.soʊ/",
+              get artSteps() { return splitIPA(this.ipa); },
+              "viSoundNote": "Đặt also trước động từ thường như “like” và sau be như trong “I’m also a student”.",
+              "meaning": {
+                "pos": "Nối ý",
+                "core": "cũng, còn",
+                "howToUnderstand": "Dùng also để thêm một điều về bạn hoặc nhắc đến một điểm chung.",
+                "example": {
+                  "en": "I also like music.",
+                  "vi": "Mình cũng thích âm nhạc."
+                },
+                "confusable": "Đặt also trước động từ thường như “like” và sau be như trong “I’m also a student”."
+              }
+            }
+          ],
+          "phrases": [
+            {
+              "ctx": "work",
+              "situation": "Gặp đồng nghiệp mới",
+              "themEn": "What’s your name?",
+              "themIpa": "/wʌts jʊr neɪm/",
+              "themVi": "Bạn tên gì?",
+              "youEn": "I’m Linh. Nice to meet you!",
+              "youVi": "Mình là Linh. Rất vui được làm quen!",
+              "tip": "Ngắt một nhịp sau tên để người kia kịp nghe."
+            },
+            {
+              "ctx": "work",
+              "situation": "Nói về nghề của bạn",
+              "themEn": "What do you do?",
+              "themIpa": "/wʌt də juː duː/",
+              "themVi": "Bạn làm nghề gì?",
+              "youEn": "I work as a designer.",
+              "youVi": "Mình làm thiết kế.",
+              "tip": "Thay “a designer” bằng “a teacher” hoặc “an engineer”."
+            },
+            {
+              "ctx": "work",
+              "situation": "Giới thiệu nhóm làm việc",
+              "themEn": "Which team are you on?",
+              "themIpa": "/wɪtʃ tiːm ɑːr juː ɑːn/",
+              "themVi": "Bạn ở nhóm nào?",
+              "youEn": "I’m on the sales team. How about you?",
+              "youVi": "Mình ở nhóm bán hàng. Còn bạn?",
+              "tip": "Bạn có thể thay “sales” bằng “support” để nói về nhóm hỗ trợ."
+            },
+            {
+              "ctx": "education",
+              "situation": "Làm quen ở lớp",
+              "themEn": "Are you a student here?",
+              "themIpa": "/ɑːr juː ə ˈstuː.dənt hɪr/",
+              "themVi": "Bạn là sinh viên ở đây à?",
+              "youEn": "Yes, I am. I study design.",
+              "youVi": "Đúng rồi. Mình học thiết kế.",
+              "tip": "Thêm tên ngành sau câu trả lời ngắn để bạn mới có thể hỏi tiếp."
+            },
+            {
+              "ctx": "education",
+              "situation": "Kể về môn học",
+              "themEn": "What are you studying?",
+              "themIpa": "/wʌt ɑːr juː ˈstʌd.i.ɪŋ/",
+              "themVi": "Bạn đang học gì?",
+              "youEn": "I’m studying English.",
+              "youVi": "Mình đang học tiếng Anh.",
+              "tip": "Dùng “I’m studying…” khi nói về khóa học hiện tại."
+            },
+            {
+              "ctx": "education",
+              "situation": "Nói lý do đi học",
+              "themEn": "Why are you learning English?",
+              "themIpa": "/waɪ ɑːr juː ˈlɝː.nɪŋ ˈɪŋ.ɡlɪʃ/",
+              "themVi": "Vì sao bạn học tiếng Anh?",
+              "youEn": "I want to use it at work.",
+              "youVi": "Mình muốn dùng tiếng Anh trong công việc.",
+              "tip": "“It” ở đây thay cho English, nên bạn không cần lặp lại tên môn học."
+            },
+            {
+              "ctx": "daily",
+              "situation": "Kể về quê hương",
+              "themEn": "Where are you from?",
+              "themIpa": "/wer ɑːr juː frʌm/",
+              "themVi": "Bạn đến từ đâu?",
+              "youEn": "I’m from Vietnam. And you?",
+              "youVi": "Mình đến từ Việt Nam. Còn bạn?",
+              "tip": "Câu hỏi ngắn “And you?” chuyển lượt nói cho người kia."
+            },
+            {
+              "ctx": "daily",
+              "situation": "Nói nơi ở hiện tại",
+              "themEn": "Do you live here?",
+              "themIpa": "/duː juː lɪv hɪr/",
+              "themVi": "Bạn sống ở đây à?",
+              "youEn": "Yes, I live in Hanoi now.",
+              "youVi": "Đúng rồi, giờ mình sống ở Hà Nội.",
+              "tip": "“Now” nhấn mạnh nơi bạn đang sống hiện tại."
+            },
+            {
+              "ctx": "hobby",
+              "situation": "Kể về thời gian rảnh",
+              "themEn": "What do you do for fun?",
+              "themIpa": "/wʌt də juː duː fər fʌn/",
+              "themVi": "Bạn thích làm gì lúc rảnh?",
+              "youEn": "I enjoy reading and cooking.",
+              "youVi": "Mình thích đọc sách và nấu ăn.",
+              "tip": "Giữ cả hai động từ ở dạng -ing sau enjoy."
+            },
+            {
+              "ctx": "hobby",
+              "situation": "Tìm điểm chung",
+              "themEn": "Do you like music?",
+              "themIpa": "/duː juː laɪk ˈmjuː.zɪk/",
+              "themVi": "Bạn có thích âm nhạc không?",
+              "youEn": "Yes! I love jazz. What about you?",
+              "youVi": "Có chứ! Mình mê nhạc jazz. Còn bạn?",
+              "tip": "Một chi tiết cụ thể như thể loại nhạc giúp người kia dễ bắt chuyện hơn."
+            }
+          ],
+          "connectedListening": [
+            {
+              "id": "il-1",
+              "title": "Nghe tên thường gọi",
+              "en": "My name is Anna. You can call me Ann.",
+              "vi": "Tên mình là Anna. Cứ gọi mình là Ann nhé.",
+              "chunks": [
+                [
+                  "My name is Anna",
+                  "maɪ neɪm ɪz ˈæn.ə"
+                ],
+                [
+                  "You can call me Ann",
+                  "juː kən kɔːl miː æn"
+                ]
+              ],
+              "whyHard": "Nghe /m/ trong “name” nối sang /ɪ/ của “is”. Người nói muốn được gọi bằng cái tên ngắn hơn ở cuối câu."
+            },
+            {
+              "id": "il-2",
+              "title": "Phân biệt quê và nơi ở",
+              "en": "I’m from Canada, but I live here now.",
+              "vi": "Mình đến từ Canada, nhưng hiện sống ở đây.",
+              "chunks": [
+                [
+                  "I’m from Canada",
+                  "aɪm frəm ˈkæn.ə.də"
+                ],
+                [
+                  "but I live here now",
+                  "bət aɪ lɪv hɪr naʊ"
+                ]
+              ],
+              "whyHard": "“From” có thể nhẹ thành /frəm/. Nghe “but” để biết người nói sắp chuyển từ quê quán sang nơi ở."
+            },
+            {
+              "id": "il-3",
+              "title": "Nghe nghề nghiệp",
+              "en": "I work as a designer.",
+              "vi": "Mình làm thiết kế.",
+              "chunks": [
+                [
+                  "I work",
+                  "aɪ wɝːk"
+                ],
+                [
+                  "as a designer",
+                  "əz ə dɪˈzaɪ.nər"
+                ]
+              ],
+              "whyHard": "Nối /k/ của “work” sang “as”. Hai từ “as a” thường nhẹ, hãy tập trung vào âm tiết /zaɪ/ trong tên nghề."
+            },
+            {
+              "id": "il-4",
+              "title": "Nghe hai sở thích",
+              "en": "I enjoy reading and listening to music.",
+              "vi": "Mình thích đọc sách và nghe nhạc.",
+              "chunks": [
+                [
+                  "I enjoy reading",
+                  "aɪ ɪnˈdʒɔɪ ˈriː.dɪŋ"
+                ],
+                [
+                  "and listening to music",
+                  "ənd ˈlɪs.ən.ɪŋ tə ˈmjuː.zɪk"
+                ]
+              ],
+              "whyHard": "Nghe “and” giữa hai hoạt động. Khi nghe lại, thử ngân /ŋ/ ở cuối “reading” rồi chuyển sang “and”."
+            }
+          ],
+          "roleplays": [
+            {
+              "id": "ir-1",
+              "trackLabel": "Công việc",
+              "title": "Ngày đầu ở công ty",
+              "turns": [
+                {
+                  "partnerName": "Sam",
+                  "partnerEn": "Hi! I’m Sam. What’s your name?",
+                  "partnerVi": "Chào bạn! Mình là Sam. Bạn tên gì?",
+                  "promptVi": "Chào Sam và giới thiệu tên.",
+                  "choices": [
+                    {
+                      "en": "Hi, Sam. I’m Linh.",
+                      "vi": "Chào Sam. Mình là Linh.",
+                      "tip": "Nhắc lại tên Sam để xác nhận bạn đã nghe rõ."
+                    },
+                    {
+                      "en": "I’m Linh. Nice to meet you!",
+                      "vi": "Mình là Linh. Rất vui được làm quen!",
+                      "tip": "Sau tên, thêm một lời chào thân thiện."
+                    }
+                  ]
+                },
+                {
+                  "partnerName": "Sam",
+                  "partnerEn": "Nice to meet you, Linh! What do you do here?",
+                  "partnerVi": "Rất vui được làm quen, Linh! Bạn làm gì ở đây?",
+                  "promptVi": "Giới thiệu vai trò của bạn.",
+                  "choices": [
+                    {
+                      "en": "I’m a designer.",
+                      "vi": "Mình là nhà thiết kế.",
+                      "tip": "Đừng quên “a” khi nói tên nghề số ít."
+                    },
+                    {
+                      "en": "I work on the design team.",
+                      "vi": "Mình làm ở nhóm thiết kế.",
+                      "tip": "Bạn có thể giới thiệu bằng tên nhóm."
+                    }
+                  ]
+                },
+                {
+                  "partnerName": "Sam",
+                  "partnerEn": "I’m on the same team. Is this your first day?",
+                  "partnerVi": "Mình ở cùng nhóm đấy. Hôm nay là ngày đầu của bạn à?",
+                  "promptVi": "Xác nhận rồi kết nối với Sam.",
+                  "choices": [
+                    {
+                      "en": "Yes, it is. I’m happy to be here.",
+                      "vi": "Đúng rồi. Mình rất vui khi được ở đây.",
+                      "tip": "“It” thay cho “my first day”."
+                    },
+                    {
+                      "en": "Yes! Can we have lunch together?",
+                      "vi": "Đúng rồi! Mình ăn trưa cùng nhau nhé?",
+                      "tip": "Lời mời ăn trưa giúp hai người có dịp trò chuyện thêm."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "ir-2",
+              "trackLabel": "Lớp học",
+              "title": "Tìm bạn luyện nói",
+              "turns": [
+                {
+                  "partnerName": "Mia",
+                  "partnerEn": "Hi, I’m Mia. Are you new here?",
+                  "partnerVi": "Chào bạn, mình là Mia. Bạn mới đến à?",
+                  "promptVi": "Giới thiệu bạn là người mới.",
+                  "choices": [
+                    {
+                      "en": "Yes, I’m Linh. Nice to meet you.",
+                      "vi": "Đúng rồi, mình là Linh. Rất vui được làm quen.",
+                      "tip": "Trả lời câu hỏi trước khi giới thiệu tên."
+                    },
+                    {
+                      "en": "Hi, Mia! I’m Linh. It’s my first class.",
+                      "vi": "Chào Mia! Mình là Linh. Đây là buổi học đầu tiên của mình.",
+                      "tip": "“My first class” giải thích bạn mới đến lớp."
+                    }
+                  ]
+                },
+                {
+                  "partnerName": "Mia",
+                  "partnerEn": "What are you studying?",
+                  "partnerVi": "Bạn đang học gì?",
+                  "promptVi": "Nói môn học hoặc mục tiêu học tập.",
+                  "choices": [
+                    {
+                      "en": "I’m studying English.",
+                      "vi": "Mình đang học tiếng Anh.",
+                      "tip": "Nhấn vào tên môn học."
+                    },
+                    {
+                      "en": "I’m learning English for work.",
+                      "vi": "Mình học tiếng Anh để đi làm.",
+                      "tip": "“For work” nói ngắn gọn về mục tiêu của bạn."
+                    }
+                  ]
+                },
+                {
+                  "partnerName": "Mia",
+                  "partnerEn": "Would you like to practice together?",
+                  "partnerVi": "Bạn muốn luyện tập cùng mình không?",
+                  "promptVi": "Đồng ý và đề xuất thời gian.",
+                  "choices": [
+                    {
+                      "en": "Sure! How about after class?",
+                      "vi": "Được chứ! Sau giờ học nhé?",
+                      "tip": "“How about…?” giúp đưa ra đề xuất nhẹ nhàng."
+                    },
+                    {
+                      "en": "I’d love to. Are you free tomorrow?",
+                      "vi": "Mình rất muốn. Mai bạn rảnh không?",
+                      "tip": "Hỏi xem người kia có rảnh trước khi hẹn."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "ir-3",
+              "trackLabel": "Đời sống",
+              "title": "Ở câu lạc bộ sách",
+              "turns": [
+                {
+                  "partnerName": "Alex",
+                  "partnerEn": "Hi! I’m Alex. Where are you from?",
+                  "partnerVi": "Chào bạn! Mình là Alex. Bạn đến từ đâu?",
+                  "promptVi": "Chào và nói quê quán.",
+                  "choices": [
+                    {
+                      "en": "Hi, I’m Linh. I’m from Vietnam.",
+                      "vi": "Chào bạn, mình là Linh. Mình đến từ Việt Nam.",
+                      "tip": "Nói tên rồi đến quốc gia."
+                    },
+                    {
+                      "en": "Hi, Alex. I’m from Hanoi. And you?",
+                      "vi": "Chào Alex. Mình đến từ Hà Nội. Còn bạn?",
+                      "tip": "Bạn có thể nói thành phố quê mình."
+                    }
+                  ]
+                },
+                {
+                  "partnerName": "Alex",
+                  "partnerEn": "I’m from London. What do you like to read?",
+                  "partnerVi": "Mình đến từ London. Bạn thích đọc gì?",
+                  "promptVi": "Kể một sở thích cụ thể.",
+                  "choices": [
+                    {
+                      "en": "I like short stories.",
+                      "vi": "Mình thích truyện ngắn.",
+                      "tip": "Dùng danh từ số nhiều để nói về loại truyện."
+                    },
+                    {
+                      "en": "I love reading about travel.",
+                      "vi": "Mình thích đọc về du lịch.",
+                      "tip": "Sau “about” là chủ đề bạn quan tâm."
+                    }
+                  ]
+                },
+                {
+                  "partnerName": "Alex",
+                  "partnerEn": "Do you have any other hobbies?",
+                  "partnerVi": "Bạn còn sở thích nào khác không?",
+                  "promptVi": "Chia sẻ thêm rồi hỏi lại.",
+                  "choices": [
+                    {
+                      "en": "I also love music. How about you?",
+                      "vi": "Mình còn thích âm nhạc. Còn bạn?",
+                      "tip": "Thêm “also” để nối ý."
+                    },
+                    {
+                      "en": "I like cooking, too. Do you cook?",
+                      "vi": "Mình cũng thích nấu ăn. Bạn có nấu ăn không?",
+                      "tip": "Một câu hỏi cụ thể giúp cả hai trò chuyện tiếp."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "quiz": [
+            {
+              "id": "iq1",
+              "type": "audio",
+              "prompt": "Người kia muốn bạn gọi họ bằng tên nào?",
+              "options": [
+                "Anna",
+                "Ann",
+                "Amy"
+              ],
+              "correct": 1,
+              "explain": "Sau “call me” là tên người nói muốn bạn dùng.",
+              "audioText": "My name is Anna. You can call me Ann."
+            },
+            {
+              "id": "iq2",
+              "type": "text",
+              "prompt": "Bạn quê ở Huế và đang sống tại Hà Nội. Bạn đáp thế nào khi được hỏi “Where do you live now?”",
+              "options": [
+                "I live in Hanoi.",
+                "I’m from Hue.",
+                "I’m visiting Hanoi."
+              ],
+              "correct": 0,
+              "explain": "“Live in” nói nơi ở. “Visiting” chỉ việc ghé thăm."
+            },
+            {
+              "id": "iq3",
+              "type": "text",
+              "prompt": "Bạn muốn nói mình là kỹ sư. Câu nào đúng?",
+              "options": [
+                "I’m engineer.",
+                "I work engineer.",
+                "I’m an engineer."
+              ],
+              "correct": 2,
+              "explain": "Nghề số ít “engineer” bắt đầu bằng nguyên âm, nên dùng “an”."
+            },
+            {
+              "id": "iq4",
+              "type": "audio",
+              "prompt": "Người nói đang làm gì trong cuộc sống hiện tại?",
+              "options": [
+                "Làm giáo viên tiếng Anh",
+                "Học tiếng Anh để dùng trong công việc",
+                "Dạy thiết kế"
+              ],
+              "correct": 1,
+              "explain": "Cụm “learning English” nói về việc học. “For work” nói về mục đích.",
+              "audioText": "I’m learning English for work."
+            },
+            {
+              "id": "iq5",
+              "type": "text",
+              "prompt": "Chọn câu đúng để kể sở thích đọc sách.",
+              "options": [
+                "I enjoy reading.",
+                "I enjoy read.",
+                "I enjoy to read."
+              ],
+              "correct": 0,
+              "explain": "Sau “enjoy”, dùng động từ thêm -ing."
+            },
+            {
+              "id": "iq6",
+              "type": "text",
+              "prompt": "Một người bạn vừa nói “I love music.” Bạn cũng thích nhạc và muốn hỏi thêm. Bạn đáp thế nào?",
+              "options": [
+                "Nice to meet you.",
+                "I like music, too.",
+                "Me too! What kind of music do you like?"
+              ],
+              "correct": 2,
+              "explain": "Cả hai câu cuối đều thể hiện điểm chung. Câu hỏi ở đáp án cuối mở thêm một lượt trò chuyện."
             }
           ]
         }
@@ -3653,7 +4478,7 @@
       function speechGuide(word) {
         const key = word.trim().toLowerCase();
         const item = drills.find(d => d.word === key) || getVocabByWord(key) ||
-          TOPIC_CURRICULUM['basic-greetings'].vocab.find(d => d.word.toLowerCase() === key) ||
+          findTopicWord(key) ||
           (Object.hasOwn(EXTRA_WORD_HINTS,key) ? EXTRA_WORD_HINTS[key] : null);
         return { ipa: item?.ipa || '', tip: item?.mouthTip || item?.viSoundNote || '', vi: item?.vi || '' };
       }
@@ -4287,6 +5112,14 @@
         });
       }
 
+      function findTopicWord(key) {
+        for (const topic of Object.values(TOPIC_CURRICULUM)) {
+          const match=topic.vocab.find(v=>v.word.toLowerCase()===key);
+          if(match)return match;
+        }
+        return null;
+      }
+
       function getTopicProgress(topicId) {
         if (!state.topicProgress || typeof state.topicProgress !== 'object') state.topicProgress = {};
         if (!state.topicProgress[topicId]) {
@@ -4323,7 +5156,15 @@
         }
         ArticulationPlayer.stop(true);
         ArticulationPlayer.lastKey = null;
-        state.ui.topicSection = section || nextSection(topicId).id;
+        if (state.ui.activeTopicId !== topicId) {
+          const previous=getTopicProgress(state.ui.activeTopicId);
+          previous.cursor={section:state.ui.topicSection, word:state.ui.topicVocabIdx, context:state.ui.topicPhraseCtx, role:state.ui.topicRoleplayIdx};
+          const cursor=getTopicProgress(topicId).cursor;
+          state.ui.topicVocabIdx=cursor?.word || 0;
+          state.ui.topicPhraseCtx=cursor?.context || 'work';
+          state.ui.topicRoleplayIdx=cursor?.role || 0;
+          state.ui.topicSection=section || cursor?.section || nextSection(topicId).id;
+        } else state.ui.topicSection = section || nextSection(topicId).id;
         state.ui.activeTopicId = topicId;
         state.ui.lastLesson = topicId;
         state.ui.topicArtStep = 0;
@@ -4563,50 +5404,166 @@
       // ============================================================
       // 8B. TOPIC LEARNING STUDIO (5-PART INTERACTIVE VIEW)
       // ============================================================
-      let topicPracticeState = { revealedListening: {}, roleplayStep: 0, chosenReplies: {} };
+      function renderCulture(topic,tp) {
+        const cards=topic.cultureRules;
+        const i=cards[tp.scene] ? tp.scene : 0;
+        const card=cards[i], answer=tp.sceneAnswers?.[i];
+        const picked=card.options[answer]!==undefined;
+        const correct=answer===card.correct;
+        const alt=i%2===1;
+        const intro=topic.id==='basic-intro';
+        return `<section class="tea-culture" aria-label="Tập phản xạ theo tình huống">
+          <div class="scene-tabs overflow-x-auto no-scrollbar">
+            ${cards.map((item,j)=>`<button type="button" class="pill-tab ${j===i?'active':''}" data-scene="${j}" aria-pressed="${i===j}">${tp.sceneAnswers?.[j]===item.correct?'✓ ':''}${item.label}</button>`).join('')}
+          </div>
+          <article class="surface-card scene-card">
+            <div class="scene-lead">
+              <div>
+                <span>Tình huống ${i+1} / ${cards.length}</span>
+                <h3>${card.title}</h3>
+              </div>
+              <svg viewBox="0 0 108 90" width="100" aria-hidden="true">
+                <circle cx="64" cy="49" r="40" fill="#a7f3d0" opacity=".21"/>
+                <path d="M30 90Q31 66 59 64Q90 63 97 90" fill="${alt?'#f3ac68':'#b5e49d'}"/>
+                <path d="M53 53v16q8 12 17 0V53" fill="#e29d79"/>
+                <path d="M34 55Q22 11 61 11T91 60L74 69H44Z" fill="#243535"/>
+                <circle cx="36" cy="45" r="6" fill="#efb691"/>
+                <circle cx="86" cy="45" r="6" fill="#efb691"/>
+                <rect x="38" y="19" width="46" height="47" rx="22" fill="${alt?'#eaa87b':'#ffcb9e'}"/>
+                <path d="${alt?'M34 37Q33 7 63 9T88 43Q70 34 62 23Q54 37 34 37':'M35 40Q25 16 48 15Q51 3 70 10Q98 9 86 42L76 25Q57 35 43 30Z'}" fill="#243535"/>
+                <g fill="#30332d"><circle cx="50" cy="43" r="2.3"/><circle cx="70" cy="43" r="2.3"/></g>
+                <path d="M55 53q5 6 11 0" fill="none" stroke="#783e32" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M3 20Q3 7 18 7H29Q43 7 43 20Q43 31 33 33L34 42L23 34H16Q3 34 3 20Z" fill="#fffae8"/>
+                <path d="M14 21h.1m8 0h.1m8 0h.1" stroke="#116453" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="scene-body">
+              <p>${card.context}</p>
+              <div class="scene-speech">
+                <div><b lang="en">${card.en}</b><p>${card.vi}</p></div>
+                <button type="button" class="btn-secondary" data-speak-text="${escapeHtml(card.en)}" aria-label="Nghe lời mở đầu">${teaIcon('listen')}</button>
+              </div>
+              <strong>Bạn sẽ đáp thế nào?</strong>
+              ${card.options.map((option,j)=>`<button type="button" data-scene-answer="${j}" aria-pressed="${answer===j}" class="scene-choice btn-secondary ${answer===j?(correct?'status-chip-success':'status-chip-warning'):''}">
+                <span>${answer===j?(correct?'✓':'↺'):j?'B':'A'}</span><span lang="en">${option}</span></button>`).join('')}
+              ${picked?`<div class="scene-feedback" role="status">
+                <b>${correct?'Hợp tình huống!':'Thử cân nhắc câu còn lại'}</b>
+                <p>${card.note}</p>
+                <p><strong lang="en">${card.options[card.correct]}</strong> · ${card.replyVi}</p>
+                <div class="scene-actions">
+                  <button type="button" class="btn-secondary" data-speak-text="${escapeHtml(card.options[card.correct])}">▶ Nghe đáp</button>
+                  <button type="button" class="btn-primary" data-model-reply="${escapeHtml(card.options[card.correct])}">${teaIcon('mic')} Luyện nói</button>
+                </div>
+                <details><summary>Nếu đổi hoàn cảnh thì sao?</summary>
+                  <p>${card.change}</p>
+                  <button type="button" class="scene-example" data-speak-text="${escapeHtml(card.example)}" lang="en">▶ ${card.example}</button>
+                  <p>${card.extra}</p>
+                </details>
+              </div>`:''}
+              <div class="scene-actions">
+                ${i?`<button type="button" class="btn-secondary" data-scene="${i-1}">← Trước</button>`:''}
+                ${i<cards.length-1?`<button type="button" class="btn-primary" data-scene="${i+1}">Tình huống tiếp →</button>`:''}
+              </div>
+              <button type="button" id="topic-done-culture" class="${i===cards.length-1?'btn-primary':'btn-secondary'}">Đã hiểu · Học từ và khẩu hình →</button>
+            </div>
+          </article>
+          ${intro?' <button type="button" data-compose-jump class="btn-secondary">Tạo lời giới thiệu của mình →</button>':''}
+        </section>`;
+      }
+
+      function bindCulture(root,tp) {
+        root.querySelectorAll('[data-scene]').forEach(btn=>btn.onclick=()=>{
+          tp.scene=Number(btn.dataset.scene);
+          saveState();renderMain();
+          const card=root.querySelector('.tea-culture');
+          card.scrollIntoView({block:'start'});
+          card.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+        });
+        root.querySelectorAll('[data-scene-answer]').forEach(btn=>btn.onclick=()=>{
+          tp.sceneAnswers ||= {};
+          tp.sceneAnswers[tp.scene||0]=Number(btn.dataset.sceneAnswer);
+          saveState();renderMain();
+          const chosen=root.querySelector('[data-scene-answer][aria-pressed="true"]');
+          chosen.focus({preventScroll:true});
+          if (root.querySelector('.scene-feedback').getBoundingClientRect().bottom>innerHeight-70)
+            chosen.scrollIntoView({block:'center'});
+        });
+        root.querySelectorAll('[data-model-reply]').forEach(btn=>btn.onclick=()=>openSpeech(btn.dataset.modelReply,'speaking'));
+        const jump=root.querySelector('[data-compose-jump]');
+        if(jump) jump.onclick=()=>openTopic('basic-intro','phrases');
+      }
+
+      // Personal text stays in this page until the user explicitly saves a review card.
+      const introDraft={name:'Linh', city:'Da Nang', role:'I’m a student.', customRole:'', hobby:'reading'};
+      function introScript() {
+        const {name,city,role,hobby}=introDraft;
+        return [name.trim()?`Hi, I’m ${name.trim()}.`:'Hi!',
+          city.trim()?`I live in ${city.trim()}.`:'',
+          role==='custom'?introDraft.customRole.trim().replace(/([^.!?])$/, '$1.'):role,hobby.trim()?`I enjoy ${hobby.trim()}.`:'','How about you?'].filter(Boolean).join(' ');
+      }
+      function renderIntroBuilder(){
+        return `<section class="surface-card intro-maker">
+          <h3>Lời giới thiệu của bạn</h3>
+          <p>Thử giới thiệu trong 20 giây. Đổi các ô mẫu, nghe cả đoạn rồi nói mà không nhìn. Bạn có thể dùng tên giả và bỏ trống những ý muốn bỏ qua.</p>
+          <div class="intro-fields">
+            <label>Tên thường gọi<input data-draft="name" maxlength="32" autocomplete="off" value="${escapeHtml(introDraft.name)}" placeholder="Linh"></label>
+            <label>Thành phố đang sống<input data-draft="city" maxlength="42" autocomplete="off" value="${escapeHtml(introDraft.city)}" placeholder="Da Nang"></label>
+            <label>Bạn làm gì?
+              <select data-draft="role">${['I’m a student.','I’m a designer.','I’m an engineer.','I’m a teacher.','I work in sales.','I’m learning English.','custom',''].map(s=>`<option value="${s}" ${introDraft.role===s?'selected':''}>${s==='custom'?'Tự viết câu của bạn':s||'Bỏ qua'}</option>`).join('')}</select>
+            </label>
+            <label data-custom-role ${introDraft.role==="custom"?"":"hidden"}>Câu về công việc hoặc việc học<input data-draft="customRole" maxlength="85" autocomplete="off" value="${escapeHtml(introDraft.customRole)}" placeholder="I work in a café."></label>
+            <label>Sở thích sau “I enjoy”<input data-draft="hobby" maxlength="54" autocomplete="off" value="${escapeHtml(introDraft.hobby)}" placeholder="reading, cooking…"></label>
+          </div>
+          <p>Thử “playing football” hoặc “listening to music”. Sau “enjoy”, dùng động từ thêm <b>-ing</b>.</p>
+          <blockquote lang="en" id="intro-preview">${escapeHtml(introScript())}</blockquote>
+          <div class="scene-actions">
+            <button type="button" class="btn-secondary" data-intro-play>▶ Nghe mẫu</button>
+            <button type="button" class="btn-primary" data-intro-practice>${teaIcon('mic')} Luyện nói</button>
+          </div>
+          <div class="scene-actions">
+            <button type="button" class="btn-secondary" data-intro-hide aria-expanded="true" aria-controls="intro-preview">Ẩn lời</button>
+            <button type="button" class="btn-secondary" data-intro-save>+ Lưu ôn tập</button>
+          </div>
+          <small>Tên riêng có thể được máy nghe khác đi. Chỉ bấm lưu nếu bạn muốn giữ đoạn này trên thiết bị.</small>
+        </section>`;
+      }
+      function bindIntroBuilder(root) {
+        const box=root.querySelector('.intro-maker');
+        if(!box)return;
+        const preview=box.querySelector('#intro-preview');
+        const toggle=box.querySelector('[data-intro-hide]');
+        box.querySelectorAll('[data-draft]').forEach(input=>input.oninput=()=>{
+          introDraft[input.dataset.draft]=input.value;
+          box.querySelector('[data-custom-role]').hidden=introDraft.role!=='custom';
+          preview.textContent=introScript();
+        });
+        toggle.onclick=()=>{
+          preview.hidden=!preview.hidden;
+          toggle.textContent=preview.hidden?'Hiện lời':'Ẩn lời';
+          toggle.setAttribute('aria-expanded',!preview.hidden);
+        };
+        const play=box.querySelector('[data-intro-play]');
+        play.onclick=()=>VoiceEngine.speak(introScript(),{buttonEl:play});
+        box.querySelector('[data-intro-practice]').onclick=()=>openSpeech(introScript(),'speaking',8,'Ngắt nhẹ sau tên, nơi ở và nghề nghiệp. Kết thúc bằng một câu hỏi.');
+        box.querySelector('[data-intro-save]').onclick=()=>addPhraseToSrs({en:introScript(),vi:'Lời giới thiệu của mình',category:'daily',tip:'Thử giới thiệu mà không nhìn rồi nghe lại để so sánh.'});
+      }
+
+      function practiceFor(tp){
+        return tp.dialogue ||= {revealedListening:{},roleplayStep:0,chosenReplies:{}};
+      }
 
       function renderTopicView() {
         const topicId = state.ui.activeTopicId || 'basic-greetings';
         const topic = TOPIC_CURRICULUM[topicId] || TOPIC_CURRICULUM['basic-greetings'];
         const section = state.ui.topicSection || 'culture';
         const tp = getTopicProgress(topic.id);
+        const topicPracticeState = practiceFor(tp);
         const topicQuizState = tp.quizSession || { answers: {}, submitted: false };
 
         let bodyHtml = '';
 
         if (section === 'culture') {
-          bodyHtml = `
-            <div class="space-y-3.5">
-              ${topic.cultureRules.map(rule => `
-                <div class="surface-card p-4 sm:p-5 space-y-3">
-                  <div class="space-y-1">
-                    <span class="inline-block text-[12px] font-bold status-chip-primary px-2.5 py-0.5 rounded-full">${escapeHtml(rule.badge)}</span>
-                    <h3 class="text-[17px] font-extrabold leading-snug">${escapeHtml(rule.title)}</h3>
-                    <p class="text-[14px] text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(rule.note)}</p>
-                  </div>
-                  <div class="space-y-2">
-                    ${rule.rows.map(r => `
-                      <div class="soft-panel p-3.5 flex items-center justify-between gap-3">
-                        <div class="space-y-0.5 min-w-0">
-                          <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)]">${escapeHtml(r.tag)}</span>
-                            <span class="text-[15px] font-extrabold text-[var(--foreground)]">${escapeHtml(r.en)}</span>
-                          </div>
-                          <div class="text-[14px] font-bold text-[var(--primary)]">${formatViSoundHtml(r.viSound)}</div>
-                          <div class="text-[13px] text-[var(--muted-foreground)]">${escapeHtml(r.vi)}</div>
-                        </div>
-                        <button type="button" data-speak-text="${escapeHtml(r.en)}" class="btn-primary min-w-[44px] min-h-[44px] rounded-xl text-[14px] font-bold flex items-center justify-center shrink-0" aria-label="Nghe mẫu">▶</button>
-                      </div>
-                    `).join('')}
-                  </div>
-                </div>
-              `).join('')}
-
-              <button type="button" id="topic-done-culture" class="btn-primary focus-ring w-full min-h-[50px] px-4 rounded-2xl text-[15px] font-bold">
-                Đã hiểu · Học từ và khẩu hình →
-              </button>
-            </div>
-          `;
+          bodyHtml = renderCulture(topic,tp);
         } else if (section === 'vocab') {
           const vocabList = topic.vocab || [];
           let vIdx = state.ui.topicVocabIdx || 0;
@@ -4700,13 +5657,14 @@
           const list = topic.phrases.filter(item => item.ctx === ctx);
           bodyHtml = `
             <div class="space-y-3.5">
+              ${topic.id==='basic-intro'?renderIntroBuilder():''}
               <div class="surface-card p-3">
-                <div class="grid grid-cols-4 gap-1.5">
+                <div class="topic-contexts">
                   ${[
                     { id: 'work', label: 'Công việc' },
                     { id: 'education', label: 'Giáo dục' },
                     { id: 'daily', label: 'Đời sống' },
-                    { id: 'bye', label: 'Tạm biệt' }
+                    topic.id==='basic-intro'?{id:'hobby',label:'Sở thích'}:{id:'bye',label:'Tạm biệt'}
                   ].map(c => `
                     <button type="button" data-topic-ctx="${c.id}" class="pill-tab ${ctx === c.id ? 'active' : ''} focus-ring min-h-[42px] px-2 rounded-xl text-[13px] truncate">${c.label}</button>
                   `).join('')}
@@ -4727,7 +5685,7 @@
                       <button type="button" data-speak-text="${escapeHtml(ph.themEn)}" class="btn-secondary min-h-[38px] px-3 rounded-xl text-[13px] font-bold">▶ Nghe</button>
                     </div>
                     <div class="text-[15px] font-bold leading-snug">"${escapeHtml(ph.themEn)}"</div>
-                    <div class="text-[14px] font-bold text-[var(--primary)]">${formatViSoundHtml(ph.themViSound)}</div>
+                    <div class="text-[14px] text-[var(--primary)]">${escapeHtml(ph.themIpa)}</div>
                     <div class="text-[13px] text-[var(--muted-foreground)]">${escapeHtml(ph.themVi)}</div>
                   </div>
 
@@ -4738,8 +5696,8 @@
                       <button type="button" data-speak-text="${escapeHtml(ph.youEn)}" class="btn-primary min-h-[38px] px-3 rounded-xl text-[13px] font-bold">▶ Nghe đáp</button>
                     </div>
                     <div class="text-[15px] font-extrabold leading-snug">"${escapeHtml(ph.youEn)}"</div>
-                    <div class="text-[14px] font-bold text-[var(--primary)]">${formatViSoundHtml(ph.youViSound)}</div>
                     <div class="text-[13px] text-[var(--muted-foreground)]">${escapeHtml(ph.youVi)}</div>
+                    <button type="button" data-model-reply="${escapeHtml(ph.youEn)}" class="btn-secondary w-full rounded-xl font-bold">Luyện nói câu đáp</button>
                   </div>
 
                   <div class="text-[13px] text-[var(--muted-foreground)]">
@@ -4766,7 +5724,7 @@
               <!-- A: Connected Speech Listening for Greetings -->
               <div class="surface-card p-4 sm:p-5 space-y-3">
                 <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-[16px] font-extrabold">A. Nghe nối âm khi chào</h3>
+                  <h3 class="text-[16px] font-extrabold">A. Nghe và nhắc lại từng cụm</h3>
                   <button type="button" data-open-speed-sheet class="btn-secondary min-h-[36px] px-2.5 rounded-xl text-[12px] font-bold tabular-nums">🔊 <span data-speed-badge>${formatSpeed(state.settings.speed)}</span> ▾</button>
                 </div>
                 <div class="space-y-2.5">
@@ -4792,17 +5750,17 @@
               <!-- B: Interactive 2-Way Greeting Roleplay -->
               <div class="surface-card p-4 sm:p-5 space-y-4">
                 <div class="space-y-2.5">
-                  <h3 class="text-[16px] font-extrabold">B. Thực hành chào hỏi 2 chiều</h3>
+                  <h3 class="text-[16px] font-extrabold">B. Đóng vai theo tình huống</h3>
                   <div class="grid grid-cols-2 gap-1.5">
                     ${topic.roleplays.map((r, i) => `
                       <button type="button" data-topic-rp="${i}" class="pill-tab ${i === rpIdx ? 'active' : ''} min-h-[42px] px-2.5 rounded-xl text-[13px] truncate">
-                        ${escapeHtml(r.trackLabel)}: ${escapeHtml(r.title)}
+                        ${escapeHtml(r.trackLabel)}
                       </button>
                     `).join('')}
                   </div>
                 </div>
 
-                <div class="text-[12px] font-bold text-[var(--primary)]">Lượt ${stepIdx + 1}/${rp.turns.length}</div>
+                <div class="font-bold text-[var(--primary)]">${escapeHtml(rp.title)} · Lượt ${stepIdx + 1}/${rp.turns.length}</div>
 
                 <div class="soft-panel p-4 rounded-2xl rounded-tl-md space-y-2">
                   <div class="flex items-center justify-between gap-2">
@@ -4821,7 +5779,6 @@
                       <div class="p-4 rounded-2xl border transition-all ${selected ? 'bg-[var(--content)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]'}">
                         <button type="button" data-topic-rp-choice="${idx}" class="w-full text-left focus-ring space-y-1">
                           <div class="font-bold text-[15px] leading-snug">${escapeHtml(c.en)}</div>
-                          <div class="text-[14px] font-bold text-[var(--primary)]">${formatViSoundHtml(c.viSound)}</div>
                           <div class="text-[14px] text-[var(--muted-foreground)]">${escapeHtml(c.vi)}</div>
                         </button>
                         <div class="flex items-center gap-2 mt-2.5">
@@ -4863,7 +5820,8 @@
                   <span class="inline-block px-3 py-1 rounded-full text-[13px] font-bold ${correctCount >= 4 ? 'status-chip-success' : 'status-chip-warning'}">
                     Kết quả: ${correctCount}/${qs.length} câu đúng
                   </span>
-                  <h3 class="text-xl font-extrabold">${correctCount >= 4 ? 'Tuyệt vời! Bạn đã nắm chắc Văn hóa chào hỏi!' : 'Gần đạt rồi! Xem giải thích bên dưới và thử lại nhé.'}</h3>
+                  <h3 class="text-xl font-extrabold">${correctCount >= 4 ? "Bạn đã đạt yêu cầu bài kiểm tra!" : "Xem lại lời giải rồi thử thêm một lần nhé."}</h3>
+                  ${topic.id==="basic-greetings" && correctCount>=4 ? '<button type="button" class="btn-primary w-full min-h-[48px] rounded-xl font-bold" data-open-topic="basic-intro">Chủ đề 02 · Giới thiệu bản thân →</button>':""}
                   <div class="flex items-center gap-2 pt-1">
                     <button type="button" id="topic-quiz-retry" class="btn-secondary flex-1 min-h-[48px] rounded-2xl text-[14px] font-bold">Làm lại</button>
                     <button type="button" data-jump="overview" class="btn-primary flex-1 min-h-[48px] rounded-2xl text-[15px] font-bold">Về Lộ trình ›</button>
@@ -6109,6 +7067,9 @@
           const topicId = state.ui.activeTopicId || 'basic-greetings';
           const topic = TOPIC_CURRICULUM[topicId] || TOPIC_CURRICULUM['basic-greetings'];
           const tp = getTopicProgress(topic.id);
+          const topicPracticeState=practiceFor(tp);
+          bindCulture(root,tp);
+          bindIntroBuilder(root);
 
           root.querySelectorAll('[data-topic-sec]').forEach(btn => {
             btn.onclick = () => {
@@ -6197,7 +7158,7 @@
                   en: ph.youEn,
                   viSound: ph.youViSound,
                   vi: ph.youVi,
-                  category: parts[0] === 'bye' ? 'work' : parts[0],
+                  category: parts[0]==='hobby' || parts[0]==='bye' ? 'daily' : parts[0],
                   tip: ph.tip
                 });
               }
@@ -6217,6 +7178,7 @@
           root.querySelectorAll('[data-topic-reveal]').forEach(btn => {
             btn.onclick = () => {
               topicPracticeState.revealedListening[btn.getAttribute('data-topic-reveal')] = true;
+              saveState();
               renderMain();
             };
           });
@@ -6237,8 +7199,9 @@
               topicPracticeState.chosenReplies[stepIdx] = idx;
               hasUserInteracted = true;
               PhonemeAudio.unlock();
-              VoiceEngine.speak(rp.turns[stepIdx].choices[idx].en, { rate: state.settings.speed });
+              saveState();
               renderMain();
+              VoiceEngine.speak(rp.turns[stepIdx].choices[idx].en, { rate: state.settings.speed });
             };
           });
           const tRpMic = root.querySelector('#topic-rp-mic');
@@ -6252,12 +7215,12 @@
           }
           const tRpPrev = root.querySelector('#topic-rp-prev');
           if (tRpPrev) tRpPrev.onclick = () => {
-            if (topicPracticeState.roleplayStep > 0) { topicPracticeState.roleplayStep--; renderMain(); }
+            if (topicPracticeState.roleplayStep > 0) { topicPracticeState.roleplayStep--; saveState();renderMain(); }
           };
           const tRpNext = root.querySelector('#topic-rp-next');
           if (tRpNext) tRpNext.onclick = () => {
             const rp = topic.roleplays[state.ui.topicRoleplayIdx || 0] || topic.roleplays[0];
-            if (topicPracticeState.roleplayStep < rp.turns.length - 1) { topicPracticeState.roleplayStep++; renderMain(); }
+            if (topicPracticeState.roleplayStep < rp.turns.length - 1) { topicPracticeState.roleplayStep++; saveState();renderMain(); }
           };
           const donePractice = root.querySelector('#topic-done-practice');
           if (donePractice) {
@@ -6289,10 +7252,11 @@
               const qs = topic.quiz || [];
               let score = 0;
               qs.forEach(q => { if (topicQuizState.answers[q.id] === q.correct) score++; });
+              const firstPass = !(tp.quizScore >= 4);
               tp.quizScore = Math.max(tp.quizScore || 0, score);
               if (score >= 4) {
-                addXp(25, 'listening');
-                showToast(`Chúc mừng! Bạn đạt ${score}/${qs.length} câu ở Chủ đề 1 (+25 XP)`, 'success');
+                if(firstPass) addXp(25,'listening');
+                showToast(`Chủ đề ${topic.num} · Đúng ${score}/${qs.length} câu${firstPass?' (+25 XP)':''}`, 'success');
               } else {
                 showToast(`Bạn đạt ${score}/${qs.length} câu. Xem giải thích rồi thử lại nhé!`, 'info');
               }
@@ -6740,7 +7704,14 @@
       // Boot
       document.getElementById('tea-startup').remove();
       document.body.classList.remove('tea-loading');
-      switchTab(state.activeTab || 'overview');
+      // Open a shared lesson once, then let reload resume the current section.
+      const landingURL=new URL(location.href);
+      const lessonLink=landingURL.searchParams.get('topic');
+      if(lessonLink && Object.hasOwn(TOPIC_CURRICULUM,lessonLink)){
+        openTopic(lessonLink,'culture');
+        landingURL.searchParams.delete('topic');
+        try {history.replaceState(history.state,'',landingURL);} catch {}
+      } else switchTab(state.activeTab || 'overview');
 
       // The system font is ready immediately. Avoid competing with lessons on slow networks.
       function loadReadingFont() {
