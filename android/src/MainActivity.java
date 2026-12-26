@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
             try{
                 LessonStore loaded=new LessonStore(getApplicationContext());
                 loaded.clearUnused();
+                ApkUpdate.clean(getApplicationContext(),loaded.build);
                 main.post(()->{if(!isDestroyed()){store=loaded;openApp();}});
             }catch(Exception e){
                 main.post(()->fail("Không xác minh được nội dung. Hãy cài đè bản APK chính thức của TeaEnglish."));
@@ -182,6 +183,7 @@ public class MainActivity extends Activity {
         super.onResume();foreground=true;
         if(web!=null){web.onResume();systemBars();}
         finishMicPrompt();
+        if(staged!=null){launchInstaller();return;}
         if(ready && SystemClock.elapsedRealtime()>=nextCheck)check(false);
     }
     @Override protected void onPause(){
@@ -192,6 +194,8 @@ public class MainActivity extends Activity {
     }
     @Override protected void onDestroy(){
         main.removeCallbacksAndMessages(null);
+        if(downloading!=null)downloading.cancel();
+        if(progressDialog!=null)progressDialog.dismiss();
         worker.shutdownNow();
         if(voice!=null)voice.destroy();
         if(web!=null){root.removeView(web);web.destroy();web=null;}
@@ -201,13 +205,13 @@ public class MainActivity extends Activity {
     private void check(boolean manual){
         if(!foreground || isDestroyed())return;
         if(busy){if(manual)toast("Đang kiểm tra phiên bản…");return;}
-        nextCheck=SystemClock.elapsedRealtime()+TimeUnit.HOURS.toMillis(6);
+        nextCheck=SystemClock.elapsedRealtime()+TimeUnit.MINUTES.toMillis(30);
         busy=true;
         if(manual)toast("Đang kiểm tra phiên bản…");
         worker.execute(()->{
             try{
                 LessonStore.Release update=store.latest();
-                main.post(()->{busy=false;if(foreground&&!isDestroyed())offer(update,manual);});
+                main.post(()->{busy=false;if(foreground&&!isDestroyed())offer(update,manual);else nextCheck=0;});
             }catch(Exception e){
                 main.post(()->{
                     busy=false;
@@ -226,19 +230,124 @@ public class MainActivity extends Activity {
         String key=update.revision+"-"+update.apkBuild;
         if(!manual && key.equals(getPreferences(0).getString("later","")) &&
                 System.currentTimeMillis()<getPreferences(0).getLong("remind",0))return;
+        if(apk && !new ApkUpdate(update,store.build).valid()){
+            if(manual)toast("Thông tin bản cài chưa hợp lệ. Hãy thử lại sau.");
+            return;
+        }
+        String details=apk?"TeaEnglish "+store.appVersion+" → "+update.apkVersion+"  ·  "+
+                String.format(java.util.Locale.US,"%.1f MB",update.apkBytes/1000000.0):
+                "Bài học "+store.active.version+" → "+update.version;
         AlertDialog.Builder prompt=new AlertDialog.Builder(this)
-            .setTitle("TeaEnglish · "+update.version)
-            .setMessage(update.notes+"\n\n"+(apk?"Cài đè APK cùng chữ ký để giữ tiến độ. Không gỡ ứng dụng.":
+            .setTitle(apk?"Có phiên bản mới":"Có bài học mới")
+            .setMessage(details+"\n\n"+update.notes+"\n\n"+(apk?
+                "Sau khi tải và kiểm tra, Android sẽ hỏi bạn xác nhận. Tiến độ học được giữ nguyên.":
                 "Ứng dụng sẽ mở lại trang chủ và giữ tiến độ học."))
             .setNegativeButton("Để sau",(d,i)->getPreferences(0).edit().putString("later",key)
-                .putLong("remind",System.currentTimeMillis()+86400000L).apply());
-        if(apk){
-            if(update.apkLink.startsWith(LessonStore.SERVER) ||
-                    update.apkLink.startsWith("https://github.com/minhtyumt-netizen/speakroot-english/releases/"))
-                prompt.setPositiveButton("Tải APK",(d,i)->external(Uri.parse(update.apkLink)));
-        }else prompt.setPositiveButton("Cập nhật",(d,i)->install(update));
+                .putLong("remind",System.currentTimeMillis()+86400000L).apply())
+            .setPositiveButton("Cập nhật",(d,i)->{
+                if(apk)download(update);else install(update);
+            });
         prompt.show();
     }
+
+    private ApkUpdate downloading;
+    private java.io.File staged;
+    private AlertDialog progressDialog;
+    private boolean awaitingSettings;
+    private static final int INSTALL_ACCESS=22;
+
+    private void download(LessonStore.Release release){
+        if(busy || !foreground)return;
+        ApkUpdate task=new ApkUpdate(release,store.build);
+        busy=true;
+        downloading=task;
+        ProgressBar progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100);
+        progress.setPadding(dp(24),0,dp(24),dp(6));
+        AlertDialog dialog=new AlertDialog.Builder(this)
+            .setTitle("Đang tải TeaEnglish "+release.apkVersion)
+            .setMessage("0%")
+            .setView(progress)
+            .setCancelable(false)
+            .setNegativeButton("Hủy",(d,i)->{
+                task.cancel();
+                downloading=null;busy=false;progressDialog=null;
+                toast("Đã hủy tải. Bạn vẫn có thể học tiếp.");
+            }).show();
+        progressDialog=dialog;
+        worker.execute(()->{
+            try{
+                java.io.File result=task.prepare(getApplicationContext(),percent->main.post(()->{
+                    if(downloading!=task || isDestroyed())return;
+                    progress.setProgress(percent);
+                    dialog.setMessage(percent==100?"Đang kiểm tra bản cài…":percent+"%");
+                }));
+                main.post(()->{
+                    if(isDestroyed() || downloading!=task)return;
+                    busy=false;downloading=null;progressDialog=null;
+                    dialog.dismiss();staged=result;
+                    if(foreground)launchInstaller();
+                });
+            }catch(Exception failure){
+                main.post(()->{
+                    if(isDestroyed() || downloading!=task)return;
+                    busy=false;downloading=null;progressDialog=null;
+                    dialog.dismiss();
+                    if(!foreground){nextCheck=0;return;}
+                    String reason=failure instanceof SecurityException?
+                        "Không xác minh được bản cài nên TeaEnglish đã dừng cập nhật.":
+                        "Không tải được bản cài. Hãy kiểm tra kết nối và dung lượng trống.";
+                    new AlertDialog.Builder(this).setTitle("Chưa cập nhật được")
+                        .setMessage(reason+" Bạn vẫn có thể học với phiên bản hiện tại.")
+                        .setPositiveButton("Thử lại",(d,i)->check(true))
+                        .setNegativeButton("Đóng",null).show();
+                });
+            }
+        });
+    }
+    private void launchInstaller(){
+        if(!foreground || staged==null || awaitingSettings)return;
+        java.io.File file=staged;
+        if(!file.isFile()){
+            staged=null;toast("Tệp đã bị dọn. Hãy kiểm tra cập nhật để tải lại.");return;
+        }
+        if(!getPackageManager().canRequestPackageInstalls()){
+            awaitingSettings=true;
+            new AlertDialog.Builder(this).setTitle("Cho phép cập nhật TeaEnglish")
+                .setMessage("Android cần bạn cho phép TeaEnglish cài bản cập nhật. Chọn “Cho phép từ nguồn này” cho TeaEnglish rồi quay lại để xác nhận. Bạn có thể thu hồi quyền sau khi cài.")
+                .setCancelable(false)
+                .setPositiveButton("Mở cài đặt",(d,i)->{
+                    try{
+                        startActivityForResult(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:"+getPackageName())),INSTALL_ACCESS);
+                    }catch(ActivityNotFoundException|SecurityException blocked){
+                        staged=null;awaitingSettings=false;
+                        toast("Android chưa cho phép cài đặt. Bản hiện tại vẫn hoạt động.");
+                    }
+                })
+                .setNegativeButton("Để sau",(d,i)->{staged=null;awaitingSettings=false;}).show();
+            return;
+        }
+        staged=null;
+        try{
+            Intent intent=new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(UpdateProvider.uri(file),UpdateProvider.APK_TYPE)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(intent);
+        }catch(ActivityNotFoundException|SecurityException e){
+            toast("Android không mở được trình cài đặt. Hãy kiểm tra quyền cài ứng dụng.");
+        }
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(request!=INSTALL_ACCESS)return;
+        awaitingSettings=false;
+        if(!getPackageManager().canRequestPackageInstalls()){
+            staged=null;
+            toast("Bạn chưa cấp quyền. Có thể thử lại ở mục Kiểm tra cập nhật.");
+        }else launchInstaller();
+    }
+
     private void install(LessonStore.Release update){
         if(busy)return;
         busy=true;

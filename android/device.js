@@ -68,12 +68,14 @@
       <h3>Dữ liệu trên máy</h3>
       <div class="device-group"><button id="device-clean">Dọn bộ nhớ đệm <span>›</span></button></div>
       <p>Tiến độ chỉ lưu trên máy này. Dọn bộ nhớ đệm vẫn giữ bài học và tiến độ. Gỡ ứng dụng sẽ xóa dữ liệu.</p>
-      <h3>Phiên bản</h3>
+      <h3>Cập nhật phần mềm</h3>
       <div class="device-group"><button id="device-check">Kiểm tra cập nhật <span>›</span></button>
-      <details><summary>Lịch sử cập nhật</summary><p id="device-history"></p></details></div>`;
+      <details><summary>Lịch sử cập nhật</summary><p id="device-history"></p></details></div>
+      <p>TeaEnglish tự kiểm tra khi bạn mở ứng dụng. Bạn chọn khi nào tải bản mới. Android sẽ hỏi xác nhận trước khi cài.</p>`;
     document.body.appendChild(sheet);
     el('device-version').textContent='Ứng dụng '+native.version()+' · Bài học '+native.lessons();
     el('device-history').textContent=native.lessons()+' · '+native.notes()+
+      (['1.0.0','1.1.0'].includes(native.lessons())?'':'\n1.1.0 · Học mẫu trước khi luyện tập, thêm ngữ pháp và hội thoại hai giọng.')+
       (native.lessons()==='1.0.0'?'':'\n1.0.0 · Phát hành TeaEnglish cho Android.');
     for(const key of ['theme','full','motion','haptics']){
       const control=el('device-'+key);

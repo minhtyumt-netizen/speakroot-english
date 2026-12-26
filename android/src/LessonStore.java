@@ -32,7 +32,8 @@ final class LessonStore {
 
     static final class Release {
         final int revision, minBuild, apkBuild;
-        final String version, notes, apkLink;
+        final String version, notes, apkLink, apkSha256, apkVersion;
+        final long apkBytes;
         final Map<String,String> files=new HashMap<>();
         final byte[] document;
         Release(byte[] data,PublicKey key) throws Exception {
@@ -50,6 +51,9 @@ final class LessonStore {
             minBuild=o.getInt("minBuild");
             apkBuild=o.getInt("apkBuild");
             apkLink=o.optString("apkLink","");
+            apkSha256=o.optString("apkSha256","");
+            apkBytes=o.optLong("apkBytes",0);
+            apkVersion=o.optString("apkVersion",version);
             notes=o.getString("notes");
             JSONObject entries=o.getJSONObject("files");
             for(Iterator<String> it=entries.keys();it.hasNext();){

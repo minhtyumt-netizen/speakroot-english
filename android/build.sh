@@ -9,11 +9,11 @@ mkdir -p build
 out="$(mktemp -d "$PWD/build/work.XXXXXX")"
 trap 'rm -rf "$out"' EXIT
 mkdir -p "$out"/{assets/web,gen,classes,dex}
-cp ../tea-release.json "$out/assets/"
+cp "${TEA_CHANNEL:-../tea-release.json}" "$out/assets/tea-release.json"
 python3 - "$out/assets/web" <<'PY'
 import json, pathlib, sys, hashlib
 root = pathlib.Path(sys.argv[1])
-release=json.loads(json.loads(pathlib.Path('../tea-release.json').read_text())['payload'])
+release=json.loads(json.loads((root.parent/'tea-release.json').read_text())['payload'])
 for key, digest in release['files'].items():
     data=(pathlib.Path('..')/key).read_bytes()
     if hashlib.sha256(data).hexdigest()!=digest: sys.exit('Release out of date: '+key)
