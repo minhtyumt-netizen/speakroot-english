@@ -301,22 +301,251 @@
       border: none;
       cursor: pointer;
     }
+
+    /* TeaEnglish shell */
+    :root {
+      --background: #f5f8f7;
+      --foreground: #152d30;
+      --muted-foreground: #52676c;
+      --primary: #086d60;
+      --content: #eef4f2;
+      --tint: #e1f6ed;
+      --amber-ink: #954a0d;
+      --amber-bg: #fff1d8;
+      --blue-ink: #345cb4;
+      --blue-bg: #eaf1ff;
+      --bar-height: 66px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1516;
+        --foreground: #edf7f6;
+        --muted-foreground: #adc1c0;
+        --primary: #68e5c7;
+        --content: #1a2c2a;
+        --tint: #143931;
+        --amber-ink: #ffd48d;
+        --amber-bg: #422f1e;
+        --blue-ink: #aecaff;
+        --blue-bg: #1d3050;
+      }
+    }
+    html { scroll-padding-block: calc(var(--bar-height) + 14px) 94px; }
+    body > header { background: var(--card); }
+    .tea-bar, #app-main { max-width: 1140px; margin: auto; padding-inline: clamp(14px, 3vw, 30px); }
+    .tea-bar, .tea-brand, .tea-actions, .tea-row, .tea-title, .tea-stats,
+    .tea-icon, .tea-lookup, .tea-review, .tea-start, .tea-topic, .tea-back {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .tea-bar, .tea-row { justify-content: space-between; }
+    .tea-bar { min-height: var(--bar-height); }
+    .tea-brand { font-size: 20px; font-weight: 800; letter-spacing: -.8px; }
+    .tea-brand span { color: var(--primary); }
+    .tea-brand svg { width: 38px; height: 38px; }
+    .tea-bar button, #app-main button, #assessment-modal button, #voice-settings-panel button { min-height: 44px; }
+    #toast { pointer-events: none; }
+    [data-clear-blank] { margin-block: 3px; }
+    .status-chip-warning { color: var(--amber-ink); background: var(--amber-bg); }
+    .tea-bar button:active, .tea-start:active { transform: scale(.98); }
+    .tea-bar .pill-tab { background: none; border-radius: 12px; font-size: 14px; padding-inline: 12px; }
+    .tea-bar .pill-tab.active { background: var(--tint); color: var(--primary); }
+    .tea-actions button { border-radius: 14px; }
+    #btn-open-test { padding-inline: 14px; }
+    @media (min-width: 768px) and (max-width: 1050px) {
+      .tea-bar { flex-wrap: wrap; padding-block: 9px; }
+      .tea-bar nav { order: 3; flex-basis: 100%; justify-content: space-between; }
+      :root { --bar-height: 114px; }
+      .tea-bar { min-height: auto; }
+    }
+    @media (max-width: 767px) {
+      :root { --bar-height: 60px; }
+      .tea-brand { font-size: 17px; gap: 6px; }
+      .tea-brand svg { width: 32px; height: 32px; }
+      .tea-actions { gap: 6px; }
+      .tea-actions button { padding-inline: 10px; }
+      #app-main { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+      .bottom-nav { box-shadow: 0 -4px 18px #102d3010; }
+      #toast { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+    }
+    @media (max-width: 370px) {
+      #btn-open-test { padding: 0; width: 44px; justify-content: center; }
+      #btn-open-test span, #btn-voice-settings svg:last-child { display: none; }
+    }
+    #voice-settings-panel { z-index: 60; }
+    #voice-settings-panel > div:last-child { max-height: 92dvh; overflow-y: auto; }
+    #app-main input, #app-main textarea, #app-main select { font-size: 16px; }
+    #app-main :focus-visible, .tea-bar :focus-visible {
+      outline: 3px solid var(--primary); outline-offset: 2px;
+    }
+    .tea-icon { justify-content: center; flex: none; }
+    .tea-icon svg, .tea-svg { width: 21px; height: 21px; flex: none; }
+    .tea-title { font-size: 18px; font-weight: 800; letter-spacing: -.45px; line-height: 1.4; }
+    .tea-title svg { color: var(--primary); }
+    .tea-meta { color: var(--muted-foreground); font-weight: 500; font-size: 13px; }
+    .tea-panel { padding: 20px; min-width: 0; }
+    .tea-home {
+      display: grid; gap: 18px 22px;
+      grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
+      grid-template-areas: "heading heading" "hero daily" "lookup review" "road side";
+    }
+    .tea-heading { grid-area: heading; padding-top: 5px; }
+    .tea-heading h2 { font-size: 25px; font-weight: 800; letter-spacing: -.8px; }
+    .tea-stats { font-size: 13px; font-weight: 700; }
+    .tea-stats span {
+      display: flex; align-items: center; gap: 4px; color: var(--primary);
+      background: var(--tint); border-radius: 10px; padding: 6px 10px;
+    }
+    .tea-stats span:last-child { background: var(--amber-bg); color: var(--amber-ink); }
+    .tea-stats svg { width: 17px; height: 17px; }
+    .tea-hero {
+      grid-area: hero; position: relative; isolation: isolate; overflow: hidden;
+      background: radial-gradient(ellipse at 92% 65%, #199f83, transparent 55%), linear-gradient(115deg,#064e4b,#097a68);
+      border-radius: 22px; color: white; padding: 28px; display: flex;
+      flex-direction: column; align-items: flex-start; justify-content: center;
+      box-shadow: 0 5px 15px #05534512;
+    }
+    .tea-art { position: absolute; z-index: -1; right: 0; bottom: 0; width: 45%; max-height: 100%; }
+    .tea-hero h3 { font-size: clamp(24px,2.5vw,32px); font-weight: 800; letter-spacing: -.9px; line-height: 1.25; margin: 12px 0 6px; max-width: 62%; text-wrap: balance; }
+    .tea-eyebrow { color: #b8f8dd; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 700; }
+    .tea-next { font-size: 14px; font-weight: 500; color: #ebfffa; max-width: 62%; }
+    .tea-progress { display: flex; gap: 5px; width: min(56%,260px); align-items: center; margin: 10px 0 16px; }
+    .tea-progress i { flex: 1; height: 6px; border-radius: 12px; background: #ffffff45; }
+    .tea-progress .done { background: #b5f8b0; }
+    .tea-progress b { padding-left: 6px; font-size: 13px; }
+    .tea-start { background: #fff; color: #07574c; border-radius: 14px; font-weight: 800; padding: 0 19px; height: 48px; }
+    .tea-start:hover { background: #e3ffed; }
+    #app-main .tea-start:focus-visible { outline-color: white; }
+    .tea-daily { grid-area: daily; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+    .tea-goals { display: grid; gap: 8px; }
+    .tea-goals button {
+      display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700;
+      padding: 4px; border-radius: 12px;
+    }
+    .tea-goals button:hover, .tea-topic[data-open-topic]:hover { background: var(--content); }
+    .tea-goals .tea-icon, .tea-review .tea-icon {
+      width: 40px; height: 40px; border-radius: 13px; background: var(--tint); color: var(--primary);
+    }
+    .tea-goals button:nth-child(2) .tea-icon { background: var(--blue-bg); color: var(--blue-ink); }
+    .tea-goals button:nth-child(3) .tea-icon, .tea-review .tea-icon { background: var(--amber-bg); color: var(--amber-ink); }
+    .tea-goals button > svg, .tea-review > svg, .tea-topic > svg { margin-left: auto; color: var(--muted-foreground); width: 18px; }
+    .tea-goals .done > svg { color: var(--success); }
+    .tea-lookup { grid-area: lookup; padding: 7px 8px 7px 17px; color: var(--muted-foreground); border-radius: 16px; }
+    .tea-lookup input { background: none; flex: 1; min-width: 0; height: 44px; color: var(--foreground); }
+    .tea-lookup input::placeholder { color: var(--muted-foreground); font-size: 14px; }
+    .tea-lookup button { border-radius: 12px; padding: 0 18px; font-size: 14px; font-weight: 700; }
+    .tea-review { grid-area: review; padding: 9px 18px; font-weight: 700; font-size: 14px; gap: 12px; border-radius: 16px; }
+    .tea-road { grid-area: road; align-self: start; }
+    .tea-levels { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; margin: 16px 0 8px; padding: 4px; border-radius: 14px; background: var(--content); }
+    .tea-levels button { font-size: 14px; font-weight: 700; border-radius: 11px; color: var(--muted-foreground); }
+    .tea-levels button[aria-pressed="true"] { background: var(--card); color: var(--primary); box-shadow: 0 1px 5px #063c3520; }
+    .tea-topic { text-align: left; padding: 17px 4px; gap: 14px; width: 100%; }
+    .tea-topic + .tea-topic { border-top: 1px solid var(--border); }
+    .tea-topic:last-child { padding-bottom: 6px; }
+    .tea-topic b, .tea-topic small { display: block; }
+    .tea-topic small { margin-top: 3px; }
+    .tea-topic .tea-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--content); color: var(--muted-foreground); font-size: 14px; font-weight: 700; }
+    .tea-topic[data-open-topic] .tea-icon { background: var(--primary); color: var(--primary-foreground); }
+    .tea-topic[data-open-topic] b, .tea-topic[data-open-topic] > svg { color: var(--primary); }
+    .tea-side { grid-area: side; align-self: start; display: grid; gap: 16px; }
+    .tea-side p.tea-meta { margin: 8px 0 16px; }
+    .tea-side span.tea-meta { font-size: 12px; text-align: right; }
+    .tea-side .btn-secondary { font-size: 14px; font-weight: 700; width: 100%; border-radius: 13px; margin-top: 16px; }
+    .tea-meters { display: grid; gap: 14px; }
+    @media (max-width: 850px) {
+      .tea-home {
+        grid-template-columns: minmax(0,1fr); gap: 14px;
+        grid-template-areas: "heading" "hero" "lookup" "daily" "review" "road" "side";
+      }
+      .tea-heading { padding: 0; }
+      .tea-heading h2 { font-size: 21px; }
+      .tea-panel { padding: 16px; }
+      .tea-goals { grid-template-columns: repeat(3,1fr); }
+      .tea-goals button { flex-direction: column; font-size: 13px; gap: 6px; position: relative; }
+      .tea-goals button > svg { display: none; }
+      .tea-goals .done > svg { display: block; position: absolute; top: 0; left: calc(50% + 9px); background: var(--card); border-radius: 50%; }
+      .tea-art { max-width: 285px; }
+    }
+    @media (max-width: 500px) {
+      .tea-home { gap: 12px; }
+      .tea-hero { padding: 19px 17px; }
+      .tea-eyebrow { font-size: 11px; letter-spacing: .85px; }
+      .tea-hero h3 { font-size: 23px; margin: 9px 0 5px; max-width: 59%; }
+      .tea-art { width: 46%; bottom: 50%; transform: translateY(55%); }
+      .tea-next { font-size: 13px; }
+      .tea-progress { width: 52%; margin: 8px 0 12px; }
+      .tea-start { padding: 0 14px; font-size: 14px; height: 46px; }
+      .tea-title { font-size: 16px; }
+      .tea-topic { padding: 15px 0; gap: 10px; }
+      .tea-topic .tea-icon { width: 33px; height: 33px; font-size: 13px; }
+      .tea-topic b { font-size: 14px; }
+      .tea-topic small { font-size: 12px; }
+      .tea-levels button { font-size: 13px; }
+      .tea-review, .tea-daily { padding: 12px 14px; }
+      .tea-daily { gap: 8px; }
+      .tea-stats span { padding: 5px 7px; font-size: 12px; }
+      .tea-lookup { padding: 5px 6px 5px 12px; }
+      .tea-lookup button { padding: 0 12px; }
+    }
+    @media (max-width: 370px) {
+      .tea-start { padding: 0 12px; gap: 4px; }
+      .tea-lookup input::placeholder { font-size: 13px; }
+      .tea-stats { gap: 4px; }
+      .tea-heading h2 { font-size: 18px; }
+    }
+    .tea-studio { max-width: 820px; margin-inline: auto; overflow-wrap: anywhere; }
+    .tea-back { font-weight: 700; font-size: 14px; color: var(--primary); }
+    .tea-head { padding: 0 4px; }
+    .tea-head h2 { font-size: clamp(21px,3vw,26px); font-weight: 800; letter-spacing: -.6px; }
+    .tea-steps {
+      display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 3px; padding: 5px;
+      position: sticky; top: calc(var(--bar-height) + 4px); z-index: 15; border-radius: 17px;
+      box-shadow: 0 4px 14px #112b3210;
+    }
+    .tea-steps button {
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: 3px; padding: 5px 0; font-weight: 700; font-size: clamp(10px,3vw,14px);
+      color: var(--muted-foreground); border-radius: 12px;
+    }
+    .tea-steps button span { width: 21px; height: 21px; line-height: 21px; border-radius: 50%; background: var(--content); font-size: 12px; }
+    .tea-steps .done span { background: var(--tint); color: var(--primary); }
+    .tea-steps [aria-current] { background: var(--primary); color: var(--primary-foreground); }
+    .tea-steps [aria-current] span { background: var(--card); color: var(--primary); }
+    .tea-steps .tea-svg { width: 100%; }
+    .tea-studio :is(button, input, [data-word-strip]) { scroll-margin-block-start: 75px; }
+    .tea-studio :is([data-topic-ctx], [data-topic-rp]) { white-space: normal; padding: 6px; }
+    .tea-studio [data-topic-q][aria-pressed="true"]:not(:disabled) {
+      background: var(--tint); color: var(--primary); border-color: var(--primary);
+    }
+    .tea-studio [data-topic-q]:disabled { cursor: default; }
+    .tea-hint { font-size: 14px; color: var(--muted-foreground); line-height: 1.6; }
+    .tea-hint b { color: var(--primary); }
+    .tea-studio [data-topic-vocab][aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+    @media (min-width: 600px) {
+      .tea-steps button { flex-direction: row; gap: 7px; }
+    }
+    @media (max-height: 560px) {
+      .tea-steps { position: static; }
+      .tea-studio :is(button, input, [data-word-strip]) { scroll-margin-block-start: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in, .wave-bar { animation: none; }
+      button { transition: none !important; }
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen">
   <!-- Compact Sticky Top Header -->
-  <header class="sticky top-0 z-30 border-b border-[var(--border)]" style="background: color-mix(in srgb, var(--background) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
-    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 font-extrabold text-[15px] tracking-tight">
-          TE
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base font-extrabold tracking-tight truncate leading-none">TeaEnglish</h1>
-          <p class="hidden lg:block text-xs text-[var(--muted-foreground)] mt-0.5 truncate">Công việc · Giáo dục · Đời sống</p>
-        </div>
-      </div>
-
+  <header class="sticky top-0 z-30 border-b border-[var(--border)]">
+    <div class="tea-bar">
+      <button type="button" class="tea-brand" data-tab="overview" aria-label="TeaEnglish · Trang chủ">
+        <svg aria-hidden="true" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="13" fill="#087467"/>
+          <path d="M27 18h3c7 0 3 9-4 9" stroke="#fff" stroke-width="3"/>
+          <path fill="#fff" d="M8 16h20v5q0 10-10 10T8 21Z"/>
+          <path fill="#c2fa9d" d="M17 14Q18 5 29 6q-2 9-12 8M16 14q-6 0-7-6 7 0 7 6"/>
+        </svg>
+        <span>TeaEnglish</span>
+      </button>
       <!-- Desktop Navigation (6 tabs) -->
       <nav aria-label="Điều hướng máy tính" class="hidden md:flex items-center gap-1 whitespace-nowrap">
         <button type="button" data-tab="overview" class="pill-tab active focus-ring px-3 py-1.5 rounded-xl text-[13px] shrink-0">Trang chủ</button>
@@ -330,15 +559,15 @@
         </button>
       </nav>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="tea-actions">
         <button id="btn-voice-settings" type="button" class="btn-secondary focus-ring min-h-[40px] px-3 rounded-full text-[13px] font-bold flex items-center gap-1.5" title="Chỉnh tốc độ và giọng đọc">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
           <span id="header-speed-label" class="tabular-nums">1.0x · US</span>
           <svg class="w-3.5 h-3.5 opacity-60 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </button>
-        <button id="btn-open-test" type="button" class="btn-primary focus-ring min-h-[40px] px-3.5 rounded-full text-[13px] font-bold flex items-center gap-1.5">
+        <button id="btn-open-test" aria-label="Kiểm tra trình độ" type="button" class="btn-primary focus-ring min-h-[40px] px-3.5 rounded-full text-[13px] font-bold flex items-center gap-1.5">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-          <span class="hidden sm:inline">Test năng lực</span>
+          <span class="hidden sm:inline">Kiểm tra</span>
           <span class="sm:hidden">Test</span>
         </button>
       </div>
@@ -427,7 +656,7 @@
   </nav>
 
   <!-- Assessment Modal -->
-  <div id="assessment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" style="background: rgba(0,0,0,0.5);">
+  <div id="assessment-modal" role="dialog" aria-label="Kiểm tra trình độ" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" style="background: rgba(0,0,0,0.5);">
     <div class="surface-card w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 rounded-2xl space-y-4 fade-in">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -443,7 +672,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-20 md:bottom-5 left-4 right-4 md:left-auto md:right-5 z-50 md:max-w-sm surface-card px-4 py-3 text-[14px] font-semibold shadow-xl fade-in text-center md:text-left"></div>
+  <div id="toast" role="status" class="hidden fixed bottom-20 md:bottom-5 left-4 right-4 md:left-auto md:right-5 z-50 md:max-w-sm surface-card px-4 py-3 text-[14px] font-semibold shadow-xl fade-in text-center md:text-left"></div>
 
   <script>
     (function () {
@@ -453,6 +682,20 @@
       // 1. SAFE STORAGE & DEFAULT PERSONALIZED PROFILE
       // ============================================================
       const STORAGE_KEY = 'speakroot_vn_profile_v1';
+
+      function studyDate(offset = 0) {
+        const day = new Date();
+        day.setDate(day.getDate() + offset);
+        return [day.getFullYear(), String(day.getMonth() + 1).padStart(2, '0'), String(day.getDate()).padStart(2, '0')].join('-');
+      }
+
+      function dailyProgress(profile) {
+        const today = studyDate();
+        if (profile.dailyDone?.date !== today) {
+          profile.dailyDone = { date: today, pron: false, listen: false, speak: false };
+        }
+        return profile.dailyDone;
+      }
 
       const DEFAULT_STATE = {
         activeTab: 'overview',
@@ -477,14 +720,14 @@
           weakestAxis: 'listening',
           xp: 0,
           streak: 1,
-          lastStudyDate: new Date().toISOString().slice(0, 10)
+          lastStudyDate: studyDate()
         },
         pronunciationProgress: {},
         listeningDone: {},
         speakingDone: {},
         topicProgress: {},
         dailyDone: {
-          date: new Date().toISOString().slice(0, 10),
+          date: studyDate(),
           pron: false,
           listen: false,
           speak: false
@@ -601,10 +844,11 @@
           if (typeof merged.ui.topicArtStep !== 'number') merged.ui.topicArtStep = 0;
           if (typeof merged.ui.topicVocabIdx !== 'number') merged.ui.topicVocabIdx = 0;
           if (typeof merged.ui.showViInSpeaking !== 'boolean') merged.ui.showViInSpeaking = true;
-          const today = new Date().toISOString().slice(0, 10);
-          if (!merged.dailyDone || merged.dailyDone.date !== today) {
-            merged.dailyDone = { date: today, pron: false, listen: false, speak: false };
+          // Preserve the previous UTC-based checklist when upgrading across midnight.
+          if (!parsed.ui?.localStudyDate && merged.dailyDone?.date === new Date().toISOString().slice(0, 10)) {
+            merged.dailyDone.date = studyDate();
           }
+          dailyProgress(merged);
           return merged;
         } catch (e) {
           return deepClone(DEFAULT_STATE);
@@ -615,6 +859,7 @@
 
       function saveState() {
         try {
+          state.ui.localStudyDate = true;
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
           // Storage blocked in restricted preview; keep running smoothly in memory.
@@ -4570,6 +4815,11 @@
       }
 
       function addXp(points, axis) {
+        const today = studyDate();
+        if (state.profile.lastStudyDate !== today) {
+          state.profile.streak = state.profile.lastStudyDate === studyDate(-1) ? state.profile.streak + 1 : 1;
+          state.profile.lastStudyDate = today;
+        }
         state.profile.xp += points;
         if (axis && typeof state.profile.scores[axis] === 'number') {
           state.profile.scores[axis] = Math.min(100, state.profile.scores[axis] + Math.max(1, Math.round(points / 4)));
@@ -4779,14 +5029,36 @@
         updateSpeedControlsUI();
       }
 
+      const dialogOpeners = [];
+      function showDialog(id, focusId) {
+        const panel = document.getElementById(id);
+        dialogOpeners.push(document.activeElement);
+        if (id === 'voice-settings-panel') document.getElementById('assessment-modal').inert = true;
+        panel.classList.remove('hidden');
+        document.querySelectorAll('body > header, #app-main, #mobile-bottom-nav').forEach(el => el.inert = true);
+        document.body.style.overflow = 'hidden';
+        document.getElementById(focusId).focus();
+      }
+
+      function hideDialog(id) {
+        const panel = document.getElementById(id);
+        if (panel.classList.contains('hidden')) return;
+        panel.classList.add('hidden');
+        if (id === 'voice-settings-panel') document.getElementById('assessment-modal').inert = false;
+        const opener = dialogOpeners.pop();
+        if (!dialogOpeners.length) {
+          document.querySelectorAll('body > header, #app-main, #mobile-bottom-nav').forEach(el => el.inert = false);
+          document.body.style.overflow = '';
+        }
+        opener?.focus({ preventScroll: true });
+      }
+
       function openVoiceSheet() {
-        const panel = document.getElementById('voice-settings-panel');
-        if (panel) panel.classList.remove('hidden');
+        showDialog('voice-settings-panel', 'global-speed-slider');
       }
 
       function closeVoiceSheet() {
-        const panel = document.getElementById('voice-settings-panel');
-        if (panel) panel.classList.add('hidden');
+        hideDialog('voice-settings-panel');
       }
 
       function updateHeaderBadges() {
@@ -4812,28 +5084,37 @@
         return state.topicProgress[topicId];
       }
 
+      function topicSections(tp) {
+        return [
+          { id: 'culture', label: 'Văn hóa', done: !!tp.culture },
+          { id: 'vocab', label: 'Từ vựng', done: Object.keys(tp.vocabSeen || {}).length >= 3 },
+          { id: 'phrases', label: 'Mẫu câu', done: !!tp.phrases },
+          { id: 'practice', label: 'Nghe nói', done: !!tp.practice },
+          { id: 'quiz', label: 'Kiểm tra', done: typeof tp.quizScore === 'number' && tp.quizScore >= 4 }
+        ];
+      }
+
       function getTopicPercent(topicId) {
-        const tp = getTopicProgress(topicId);
-        let done = 0;
-        if (tp.culture) done += 20;
-        if (tp.vocabSeen && Object.keys(tp.vocabSeen).length >= 3) done += 20;
-        if (tp.phrases) done += 20;
-        if (tp.practice) done += 20;
-        if (typeof tp.quizScore === 'number' && tp.quizScore >= 4) done += 20;
-        return done;
+        return topicSections(getTopicProgress(topicId)).filter(s => s.done).length * 20;
+      }
+
+      function nextSection(topicId) {
+        const steps = topicSections(getTopicProgress(topicId));
+        const current = topicId === state.ui.activeTopicId && steps.find(s => s.id === state.ui.topicSection);
+        return (current && !current.done ? current : steps.find(s => !s.done)) || steps[0];
       }
 
       function openTopic(topicId, section) {
         const data = TOPIC_CURRICULUM[topicId];
         if (!data) {
-          showToast('Chủ đề này sẽ xây dựng tiếp theo! Hoàn thành Chủ đề 1 trước hoặc nhắn mình mở tiếp nhé.', 'info');
+          showToast('Chủ đề này đang được biên soạn.', 'info');
           return;
         }
         ArticulationPlayer.stop(true);
         ArticulationPlayer.lastKey = null;
+        state.ui.topicSection = section || nextSection(topicId).id;
         state.ui.activeTopicId = topicId;
-        if (section) state.ui.topicSection = section;
-        else if (!state.ui.topicSection) state.ui.topicSection = 'culture';
+        state.ui.lastLesson = topicId;
         state.ui.topicArtStep = 0;
         switchTab('topic');
       }
@@ -4843,12 +5124,12 @@
         state.activeTab = tabName;
         saveState();
         const navKey = tabName === 'topic' ? 'overview' : tabName;
-        document.querySelectorAll('[data-tab]').forEach(btn => {
-          btn.classList.toggle('active', btn.getAttribute('data-tab') === navKey);
-        });
-        document.querySelectorAll('[data-mobile-tab]').forEach(btn => {
-          const mTab = btn.getAttribute('data-mobile-tab');
-          btn.classList.toggle('active', mTab === navKey || (mTab === 'vocab' && navKey === 'pronunciation'));
+        document.querySelectorAll('nav [data-tab], [data-mobile-tab]').forEach(btn => {
+          const active = btn.dataset.tab === navKey || btn.dataset.mobileTab === navKey ||
+            (btn.dataset.mobileTab === 'vocab' && navKey === 'pronunciation');
+          btn.classList.toggle('active', active);
+          if (active) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
         });
         renderMain();
         try { window.scrollTo(0, 0); } catch (e) {}
@@ -4874,121 +5155,195 @@
       // ============================================================
       // 8. TAB 1: HOME ROADMAP BY TOPICS (BASIC -> ADVANCED)
       // ============================================================
+      function teaIcon(name) {
+        const paths = {
+          arrow: 'M4 12h16m-7-7 7 7-7 7',
+          back: 'M20 12H4m7-7-7 7 7 7',
+          next: 'm9 6 6 6-6 6',
+          check: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7',
+          star: 'm12 2 3 6.5 7 1-5 5 .9 7-5.9-3.4-6 3.4 1-7-5-5 7-1Z',
+          level: 'm2 9 10-5 10 5-10 5L2 9m4 3v5q6 5 12 0v-5m4-3v7',
+          search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
+          cards: 'M3 9h18v12H3zM6 5h12M9 2h6M7 13h4',
+          mic: 'M9 6a3 3 0 1 1 6 0v6a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1m-7 8v3',
+          listen: 'M3 17v-5a9 9 0 0 1 18 0v5M3 13h4v7H5q-2 0-2-2zM21 13h-4v7h2q2 0 2-2z',
+          chat: 'M21 12a9 9 0 0 1-13 8l-6 2 2-6A9 9 0 1 1 21 12ZM8 12h.1M12 12h.1M16 12h.1',
+          lock: 'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',
+          book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+          chart: 'M4 20v-6m7 6V9m7 11V4'
+        };
+        return `<svg class="tea-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+      }
+
+      // Inline illustration keeps the lesson card self-contained and crisp at any size.
+      const teaIllustration = `
+        <svg class="tea-art" viewBox="0 0 310 260" aria-hidden="true" fill="none">
+          <defs>
+            <linearGradient id="ceramic" x2="1" y2=".3">
+              <stop stop-color="#ffedcc"/><stop offset=".45" stop-color="#fffef3"/><stop offset="1" stop-color="#ffefcf"/>
+            </linearGradient>
+            <path id="twinkle" d="M0-11Q1-1 9 0 1 1 0 11-1 1-9 0-1-1 0-11" fill="#ffe688"/>
+          </defs>
+          <circle cx="171" cy="144" r="111" fill="#90f8c0" fill-opacity=".1"/>
+          <ellipse cx="164" cy="227" rx="131" ry="13" fill="#003e39" opacity=".28"/>
+          <g fill="#53ce96">
+            <path d="M81 211Q4 194 20 141q54 13 61 70" />
+            <path d="M67 191Q29 136 59 97q28 32 8 94" fill="#8ae09c"/>
+            <path d="M230 207Q222 129 284 112q1 62-54 95" fill="#9dea97"/>
+            <path d="M229 218q25-58 73-50-9 48-73 50"/>
+          </g>
+          <path d="M36 162l43 50m-21-93 8 71m203-52-39 69m49-22-50 32" stroke="#08725f" stroke-width="3" stroke-linecap="round"/>
+          <g transform="rotate(-3 160 200)">
+            <path d="M79 200h161v26H79a13 13 0 0 1 0-26" fill="#ff9f68"/>
+            <path d="M83 205h157q-6 8 0 16H83a8 8 0 0 1 0-16" fill="#fff4db"/>
+            <path d="M87 212h148" stroke="#f9dab0" stroke-width="2"/>
+            <path d="M176 205h17v29l-9-6-8 6" fill="#e85e42"/>
+          </g>
+          <g transform="rotate(4 159 183)">
+            <path d="M65 172h167a14 14 0 0 1 0 28H65z" fill="#ffd369"/>
+            <path d="M65 177h159a9 9 0 0 1 0 18H65q6-9 0-18" fill="#fffced"/>
+            <path d="M70 186h141" stroke="#efd6aa" stroke-width="2"/>
+          </g>
+          <ellipse cx="155" cy="178" rx="61" ry="8" fill="#c66943" opacity=".35"/>
+          <path d="M204 112c49-19 48 40-9 39" stroke="#fff3d6" stroke-width="14"/>
+          <path d="M83 99q0 77 57 81h19q54-5 55-81" fill="url(#ceramic)"/>
+          <ellipse cx="148.5" cy="99" rx="65.5" ry="14" fill="#fffef5"/>
+          <ellipse cx="148.5" cy="100" rx="57" ry="9" fill="#a85a23"/>
+          <ellipse cx="148.5" cy="103" rx="53" ry="6" fill="#db8a3a"/>
+          <path d="M108 104q10-5 23-3" stroke="#ffe3a4" stroke-linecap="round" stroke-width="3"/>
+          <path d="M173 100q27-5 27 6v31" stroke="#d1a765" stroke-width="2"/>
+          <path d="m200 131 10 7v16h-20v-16Z" fill="#56ba84"/><circle cx="200" cy="138" r="2.2" fill="white"/>
+          <g fill="#223a36"><ellipse cx="118" cy="131" rx="4" ry="6"/><ellipse cx="166" cy="131" rx="4" ry="6"/></g>
+          <g fill="#ffad92"><ellipse cx="108" cy="142" rx="8" ry="4"/><ellipse cx="176" cy="142" rx="8" ry="4"/></g>
+          <path d="M134 141q8 11 16 0" stroke="#223a36" stroke-width="4" stroke-linecap="round"/>
+          <path d="M122 74c-17-21 12-24-1-42m22 42c-10-10 7-16 0-26" stroke="#c6ffdb" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
+          <g transform="rotate(-9 213 50)">
+            <path d="M199 71l-16 11 3-17q-13-9-13-22 0-28 41-28 42 0 42 29 0 32-57 27" fill="#f8ffde"/>
+            <text x="214" y="55" text-anchor="middle" font-size="31" font-weight="800" fill="#095e53">Hi!</text>
+          </g>
+          <use href="#twinkle" x="79" y="62"/><use href="#twinkle" x="264" y="87"/>
+          <use href="#twinkle" x="37" y="214"/><circle cx="284" cy="57" r="3" fill="#aff6cd"/>
+          <circle cx="46" cy="79" r="3" fill="#aff6cd"/>
+        </svg>`;
+
       function renderOverview() {
         const p = state.profile;
         const dueCount = getDueCards().length;
-        const pronMastered = Object.values(state.pronunciationProgress).filter(v => v === 'mastered').length;
-        const totalPron = PRONUNCIATION_MODULES.reduce((acc, m) => acc + m.items.length, 0);
-        const listenCompleted = Object.keys(state.listeningDone).length;
-        const speakCompleted = Object.keys(state.speakingDone).length;
-        const levelShort = (p.levelTitle || 'A0').split('·')[0].trim();
-
-        const activeLevelId = state.ui.roadmapLevel || 'basic';
-        const activeLevel = ROADMAP_LEVELS.find(l => l.id === activeLevelId) || ROADMAP_LEVELS[0];
-        const greetPct = getTopicPercent('basic-greetings');
+        const level = ROADMAP_LEVELS.find(l => l.id === state.ui.roadmapLevel) || ROADMAP_LEVELS[0];
+        const topic = TOPIC_CURRICULUM[state.ui.activeTopicId] || TOPIC_CURRICULUM['basic-greetings'];
+        const steps = topicSections(getTopicProgress(topic.id));
+        const next = nextSection(topic.id);
+        const pct = getTopicPercent(topic.id);
+        const started = pct > 0 || next.id !== 'culture' || state.ui.lastLesson === topic.id;
+        const counts = [
+          [Object.values(state.pronunciationProgress).filter(v => v === 'mastered').length,
+            PRONUNCIATION_MODULES.reduce((sum, m) => sum + m.items.length, 0)],
+          [Object.keys(state.listeningDone).length, LISTENING_LESSONS.length],
+          [Object.keys(state.speakingDone).length, SPEAKING_SCENARIOS.length]
+        ];
+        const today = dailyProgress(state);
+        const goals = [
+          ['pronunciation', 'Phát âm', 'mic', today.pron],
+          ['listening', 'Nghe hiểu', 'listen', today.listen],
+          ['speaking', 'Giao tiếp', 'chat', today.speak]
+        ];
+        const done = goals.filter(g => g[3]).length;
 
         return `
-          <section class="fade-in space-y-4">
-            <!-- Block 1: Compact Roadmap Header & Quick Continue -->
-            <div class="surface-card p-5 space-y-3.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2 text-[12px]">
-                  <span class="px-2.5 py-1 rounded-full font-bold status-chip-primary">${escapeHtml(levelShort)}</span>
-                  <span class="px-2.5 py-1 rounded-full bg-[var(--content)] text-[var(--foreground)] font-semibold tabular-nums">🔥 ${p.streak} ngày</span>
-                  <span class="px-2.5 py-1 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] font-semibold tabular-nums">⭐ ${p.xp} XP</span>
-                </div>
-                <button type="button" id="ov-start-test" class="btn-secondary focus-ring min-h-[36px] px-3 rounded-xl text-[13px] font-bold shrink-0">
-                  ${p.tested ? 'Test lại' : 'Test 2p'}
-                </button>
+          <section class="tea-home fade-in">
+            <div class="tea-row tea-heading">
+              <h2>Học hôm nay</h2>
+              <div class="tea-stats">
+                <span aria-label="Trình độ">${teaIcon('level')}${escapeHtml(p.levelCode)}</span>
+                <span>${teaIcon('star')}${Number(p.xp)} XP</span>
+              </div>
+            </div>
+            <article class="tea-hero">
+              ${teaIllustration}
+              <div class="tea-eyebrow">${escapeHtml(topic.levelLabel)}</div>
+              <h3>${escapeHtml(topic.title)}</h3>
+              <p class="tea-next">${pct === 100 ? 'Đã hoàn thành cả 5 phần' : 'Phần ' + (steps.findIndex(s => s.id === next.id) + 1) + ' · ' + next.label}</p>
+              <div class="tea-progress" aria-label="Tiến độ chủ đề">
+                ${steps.map(s => `<i class="${s.done ? 'done' : ''}"></i>`).join('')}
+                <b>${pct}%</b>
+              </div>
+              <button type="button" class="tea-start" data-open-topic="${topic.id}">
+                ${pct === 100 ? 'Ôn lại bài' : started ? 'Học tiếp' : 'Bắt đầu học'} ${teaIcon('arrow')}
+              </button>
+            </article>
+
+            <form id="ov-quick-word-form" class="surface-card tea-lookup" role="search">
+              ${teaIcon('search')}
+              <input id="ov-quick-word-input" type="search" aria-label="Tra từ và xem khẩu hình" required placeholder="Tra từ và xem khẩu hình" autocapitalize="off" spellcheck="false"/>
+              <button type="submit" class="btn-primary">Tra từ</button>
+            </form>
+
+            <section class="surface-card tea-panel tea-daily">
+              <div class="tea-row">
+                <h3 class="tea-title">Luyện kỹ năng</h3>
+                <span class="tea-meta">${done}/3 kỹ năng</span>
+              </div>
+              <div class="tea-goals">
+                ${goals.map(([tab, label, icon, complete]) => `
+                  <button type="button" data-jump="${tab}" class="${complete ? 'done' : ''}" aria-label="${label}${complete ? ', đã luyện hôm nay' : ''}">
+                    <span class="tea-icon">${teaIcon(icon)}</span>${label}
+                    ${teaIcon(complete ? 'check' : 'next')}
+                  </button>`).join('')}
+              </div>
+            </section>
+            <button type="button" data-jump="review" class="feature-tile tea-review">
+              <span class="tea-icon">${teaIcon('cards')}</span>
+              ${dueCount ? 'Ôn ' + dueCount + ' thẻ đến hạn' : 'Đã ôn hết · Xem kho từ'}
+              ${teaIcon('next')}
+            </button>
+
+            <section class="surface-card tea-panel tea-road">
+              <div class="tea-row">
+                <h3 class="tea-title">${teaIcon('book')} Lộ trình học</h3>
+                <span class="tea-meta">${escapeHtml(level.badge)} · ${level.topics.length} chủ đề</span>
+              </div>
+              <div class="tea-levels" role="group" aria-label="Chọn trình độ">
+                ${ROADMAP_LEVELS.map(l => `
+                  <button type="button" data-roadmap-level="${l.id}" aria-pressed="${l.id === level.id}">
+                    ${escapeHtml(l.label)}
+                  </button>`).join('')}
               </div>
               <div>
-                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">Lộ trình học theo chủ đề</h2>
-                <p class="text-[14px] text-[var(--muted-foreground)] mt-0.5">Chọn chủ đề bên dưới để học từ cơ bản đến nâng cao.</p>
-              </div>
-              <button type="button" data-open-topic="basic-greetings" class="btn-primary focus-ring w-full min-h-[50px] px-4 rounded-2xl text-[15px] font-bold flex items-center justify-between gap-2">
-                <span class="truncate">▶ ${greetPct > 0 ? 'Tiếp tục' : 'Bắt đầu'}: Chủ đề 1 · Văn hóa chào hỏi</span>
-                <span class="text-[13px] opacity-90 tabular-nums shrink-0">${greetPct}% ›</span>
-              </button>
-            </div>
-
-            <!-- Block 2: Level Switcher + Topic Cards (DEFAULT ON HOME) -->
-            <div class="space-y-3">
-              <div class="p-1 rounded-2xl bg-[var(--content)] border border-[var(--border)] grid grid-cols-3 gap-1">
-                ${ROADMAP_LEVELS.map(lv => `
-                  <button type="button" data-roadmap-level="${lv.id}" class="min-h-[44px] rounded-xl text-[14px] font-bold transition-all focus-ring ${lv.id === activeLevel.id ? 'bg-[var(--card)] text-[var(--primary)] shadow-sm' : 'text-[var(--muted-foreground)]'}">
-                    ${escapeHtml(lv.label)}
-                  </button>
-                `).join('')}
-              </div>
-
-              <div class="flex items-center justify-between gap-2 px-1">
-                <div class="text-[14px] font-extrabold">${escapeHtml(activeLevel.label)} <span class="text-[var(--muted-foreground)] font-semibold">(${escapeHtml(activeLevel.badge)})</span></div>
-                <div class="text-[12px] font-semibold text-[var(--muted-foreground)]">${activeLevel.topics.length} chủ đề</div>
-              </div>
-
-              <div class="space-y-2.5">
-                ${activeLevel.topics.map(tp => {
-                  const isReady = tp.status === 'ready';
-                  const pct = isReady ? getTopicPercent(tp.id) : 0;
+                ${level.topics.map(item => {
+                  const ready = item.status === 'ready' && TOPIC_CURRICULUM[item.id];
+                  const percent = ready && getTopicPercent(item.id);
+                  const tag = ready ? 'button' : 'div';
                   return `
-                    <button type="button" data-open-topic="${tp.id}" class="feature-tile focus-ring w-full p-4 text-left flex items-start gap-3.5 ${isReady ? '' : 'opacity-75'}">
-                      <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-[15px] shrink-0 ${pct === 100 ? 'status-chip-success' : (isReady ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--content)] text-[var(--muted-foreground)]')}">
-                        ${pct === 100 ? '✓' : escapeHtml(tp.num)}
-                      </div>
-                      <div class="flex-1 min-w-0 space-y-1.5">
-                        <div class="flex items-start justify-between gap-2">
-                          <div class="text-[16px] font-extrabold leading-snug text-[var(--foreground)]">${escapeHtml(tp.title)}</div>
-                          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${isReady ? (pct === 100 ? 'status-chip-success' : 'status-chip-primary') : 'bg-[var(--content)] text-[var(--muted-foreground)]'}">
-                            ${isReady ? (pct > 0 ? pct + '%' : 'Sẵn sàng') : escapeHtml(tp.tag)}
-                          </span>
-                        </div>
-                        <p class="text-[13px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(tp.summary)}</p>
-                        ${isReady ? `
-                          <div class="flex items-center gap-2 pt-0.5">
-                            <div class="flex-1 h-2 rounded-full overflow-hidden" style="background: var(--content);">
-                              <div class="h-full rounded-full transition-all duration-300" style="width:${Math.max(8, pct)}%; background: var(--primary);"></div>
-                            </div>
-                            <span class="text-[13px] font-bold text-[var(--primary)] shrink-0">Vào học ›</span>
-                          </div>
-                        ` : ''}
-                      </div>
-                    </button>
-                  `;
+                    <${tag} ${ready ? 'type="button" data-open-topic="' + item.id + '"' : ''} class="tea-topic">
+                      <span class="tea-icon">${percent === 100 ? teaIcon('check') : escapeHtml(item.num)}</span>
+                      <span>
+                        <b>${escapeHtml(item.title)}</b>
+                        <small class="tea-meta">${!ready ? 'Sắp có · ' : percent ? percent + '% · ' : ''}${escapeHtml(item.summary)}</small>
+                      </span>
+                      ${teaIcon(ready ? 'next' : 'lock')}
+                    </${tag}>`;
                 }).join('')}
               </div>
-            </div>
+            </section>
 
-            ${dueCount > 0 ? `
-              <button type="button" data-jump="review" class="feature-tile focus-ring w-full px-4 py-3.5 flex items-center justify-between gap-3">
-                <span class="text-[15px] font-bold">Ôn tập hôm nay</span>
-                <span class="status-chip-warning px-3 py-1 rounded-full text-[13px] font-bold tabular-nums">${dueCount} thẻ ›</span>
-              </button>
-            ` : ''}
-
-            <!-- Compact Instant Word Search -->
-            <div class="surface-card p-4 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-[15px] font-bold">Tra nhanh 1 từ + Hình lưỡi</h3>
-                <span class="text-[12px] font-semibold text-[var(--primary)]">IPA · Việt · Hơi</span>
-              </div>
-              <form id="ov-quick-word-form" class="flex gap-2">
-                <input id="ov-quick-word-input" type="text" placeholder="Nhập từ: hello, banana, schedule..." class="flex-1 min-w-0 min-h-[46px] px-3.5 rounded-xl text-base bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus-ring" />
-                <button type="submit" class="btn-primary focus-ring min-h-[46px] px-5 rounded-xl text-[15px] font-bold shrink-0">Tra</button>
-              </form>
-            </div>
-
-            <!-- Compact Progress Bars -->
-            <div class="surface-card p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-[15px] font-bold">Tiến độ kỹ năng</h3>
-                <span class="text-[12px] text-[var(--muted-foreground)] tabular-nums">${pronMastered}/${totalPron} âm · ${listenCompleted}/${LISTENING_LESSONS.length} nghe · ${speakCompleted}/${SPEAKING_SCENARIOS.length} nói</span>
-              </div>
-              <div class="space-y-3">
-                ${renderSkillMeter('Phát âm', p.scores.pronunciation, 'var(--chart-1)', p.weakestAxis === 'pronunciation')}
-                ${renderSkillMeter('Nghe hiểu', p.scores.listening, 'var(--chart-2)', p.weakestAxis === 'listening')}
-                ${renderSkillMeter('Giao tiếp', p.scores.speaking, 'var(--chart-3)', p.weakestAxis === 'speaking')}
-              </div>
-            </div>
+            <aside class="tea-side">
+              <section class="surface-card tea-panel">
+                <div class="tea-row">
+                  <h3 class="tea-title">${teaIcon('chart')} Tiến độ kỹ năng</h3>
+                  ${p.streak > 1 && p.lastStudyDate >= studyDate(-1) ? `<span class="tea-meta">${Number(p.streak)} ngày liên tiếp</span>` : ''}
+                </div>
+                <p class="tea-meta">${p.tested ? escapeHtml(p.levelTitle) : 'Kiểm tra trình độ để biết nên luyện kỹ năng nào trước.'}</p>
+                <div class="tea-meters">
+                  ${goals.map(([tab, label], i) => {
+                    const score = p.scores[tab];
+                    const [practiced, total] = counts[i];
+                    return renderSkillMeter(label, p.tested ? score : Math.round(100 * practiced / total),
+                      'var(--chart-' + (i + 1) + ')', p.tested && p.weakestAxis === tab, p.tested ? score + '%' : practiced + '/' + total);
+                  }).join('')}
+                </div>
+                <button type="button" id="ov-start-test" class="btn-secondary">${p.tested ? 'Kiểm tra lại' : 'Kiểm tra đầu vào · 2 phút'}</button>
+              </section>
+            </aside>
           </section>
         `;
       }
@@ -4997,22 +5352,13 @@
       // 8B. TOPIC LEARNING STUDIO (5-PART INTERACTIVE VIEW)
       // ============================================================
       let topicPracticeState = { revealedListening: {}, roleplayStep: 0, chosenReplies: {} };
-      let topicQuizState = { answers: {}, submitted: false };
 
       function renderTopicView() {
         const topicId = state.ui.activeTopicId || 'basic-greetings';
         const topic = TOPIC_CURRICULUM[topicId] || TOPIC_CURRICULUM['basic-greetings'];
         const section = state.ui.topicSection || 'culture';
         const tp = getTopicProgress(topic.id);
-        const pct = getTopicPercent(topic.id);
-
-        const sections = [
-          { id: 'culture', label: '1. Văn hóa', done: !!tp.culture },
-          { id: 'vocab', label: '2. Từ & Lưỡi', done: tp.vocabSeen && Object.keys(tp.vocabSeen).length >= 3 },
-          { id: 'phrases', label: '3. Mẫu câu', done: !!tp.phrases },
-          { id: 'practice', label: '4. Nghe & Nói', done: !!tp.practice },
-          { id: 'quiz', label: '5. Kiểm tra', done: typeof tp.quizScore === 'number' && tp.quizScore >= 4 }
-        ];
+        const topicQuizState = tp.quizSession || { answers: {}, submitted: false };
 
         let bodyHtml = '';
 
@@ -5045,7 +5391,7 @@
               `).join('')}
 
               <button type="button" id="topic-done-culture" class="btn-primary focus-ring w-full min-h-[50px] px-4 rounded-2xl text-[15px] font-bold">
-                Đã nắm quy tắc → Học 12 từ &amp; khẩu hình ›
+                Đã hiểu · Học từ và khẩu hình →
               </button>
             </div>
           `;
@@ -5054,25 +5400,31 @@
           let vIdx = state.ui.topicVocabIdx || 0;
           if (vIdx < 0 || vIdx >= vocabList.length) vIdx = 0;
           const entry = vocabList[vIdx];
-          if (entry) {
-            if (!tp.vocabSeen) tp.vocabSeen = {};
+          if (!tp.vocabSeen) tp.vocabSeen = {};
+          if (entry && !tp.vocabSeen[entry.word]) {
             tp.vocabSeen[entry.word] = true;
+            saveState();
           }
+          const seen = Object.keys(tp.vocabSeen).length;
 
           bodyHtml = `
             <div class="space-y-3.5">
               <!-- Horizontal Word Strip -->
-              <div class="surface-card p-3.5 space-y-2">
-                <div class="flex items-center justify-between text-[13px]">
-                  <span class="font-bold">Chọn từ / cụm chào hỏi (${vIdx + 1}/${vocabList.length})</span>
-                  <span class="text-[var(--primary)] font-bold tabular-nums">Đã xem ${Object.keys(tp.vocabSeen || {}).length}/${vocabList.length}</span>
+              <div class="surface-card p-3.5 space-y-2" data-word-strip>
+                <div class="tea-row">
+                  <b>Từ và khẩu hình</b>
+                  <span class="tea-meta">Đã xem ${seen}/${vocabList.length}</span>
                 </div>
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                   ${vocabList.map((it, idx) => `
-                    <button type="button" data-topic-vocab="${idx}" class="min-h-[40px] px-3.5 rounded-xl text-[14px] font-bold border shrink-0 whitespace-nowrap transition-all ${idx === vIdx ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
-                      ${escapeHtml(it.word)}
+                    <button type="button" data-topic-vocab="${idx}" aria-pressed="${idx === vIdx}" class="btn-secondary px-3.5 rounded-xl text-[14px] font-bold shrink-0 whitespace-nowrap">
+                      ${escapeHtml(it.word)}${tp.vocabSeen[it.word] ? ' ✓' : ''}
                     </button>
                   `).join('')}
+                </div>
+                <div class="tea-row">
+                  <p class="tea-hint">${seen >= 3 ? 'Đã đạt mục tiêu 3 từ.' : 'Xem thêm ' + (3 - seen) + ' từ để hoàn thành phần này.'}</p>
+                  ${seen >= 3 ? '<button type="button" data-topic-sec="phrases" class="tea-back shrink-0">Mẫu câu →</button>' : ''}
                 </div>
               </div>
 
@@ -5329,7 +5681,9 @@
                     <button type="button" data-jump="overview" class="btn-primary flex-1 min-h-[48px] rounded-2xl text-[15px] font-bold">Về Lộ trình ›</button>
                   </div>
                 </div>
-              ` : ''}
+              ` : `
+                <p class="tea-hint" role="status">Đã trả lời <b>${answeredCount}/${qs.length}</b> · Cần đúng 4 câu để hoàn thành.</p>
+              `}
 
               ${qs.map((q, qIdx) => {
                 const picked = topicQuizState.answers[q.id];
@@ -5350,7 +5704,7 @@
                           if (oIdx === q.correct) cls = 'status-chip-success border border-[var(--success)] font-bold';
                           else if (picked === oIdx) cls = 'status-chip-error border border-[var(--error)]';
                         }
-                        return `<button type="button" data-topic-q="${q.id}" data-topic-opt="${oIdx}" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl text-[14px] text-left border transition-all ${cls}">${escapeHtml(opt)}</button>`;
+                        return `<button type="button" data-topic-q="${q.id}" aria-pressed="${picked === oIdx}" ${topicQuizState.submitted ? 'disabled' : ''} data-topic-opt="${oIdx}" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl text-[14px] text-left border transition-all ${cls}">${escapeHtml(opt)}</button>`;
                       }).join('')}
                     </div>
                     ${topicQuizState.submitted ? `
@@ -5371,49 +5725,44 @@
           `;
         }
 
+        const sections = topicSections(tp);
+        const pct = getTopicPercent(topic.id);
         return `
-          <section class="fade-in space-y-3.5">
-            <!-- Top Back & Progress Bar -->
-            <div class="surface-card p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <button type="button" data-jump="overview" class="btn-secondary focus-ring min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold shrink-0">← Trang chủ</button>
-                <span class="text-[13px] font-extrabold text-[var(--primary)] tabular-nums">${pct}% hoàn thành</span>
+          <section class="tea-studio fade-in space-y-3.5">
+            <div class="tea-head">
+              <div class="tea-row">
+                <button type="button" data-jump="overview" class="tea-back">${teaIcon('back')} Lộ trình</button>
+                <span class="tea-meta" role="status">${pct / 20}/5 phần · ${pct}%</span>
               </div>
-              <div>
-                <div class="text-[12px] font-bold text-[var(--muted-foreground)]">${escapeHtml(topic.levelLabel)}</div>
-                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">${escapeHtml(topic.title)}</h2>
-              </div>
-              <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--content);">
-                <div class="h-full rounded-full transition-all duration-300" style="width:${Math.max(6, pct)}%; background: var(--primary);"></div>
-              </div>
-
-              <!-- 5 Section Pills -->
-              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-                ${sections.map(s => `
-                  <button type="button" data-topic-sec="${s.id}" class="pill-tab ${section === s.id ? 'active' : ''} focus-ring min-h-[40px] px-3.5 rounded-xl text-[13px] shrink-0 whitespace-nowrap">
-                    ${escapeHtml(s.label)}${s.done ? ' ✓' : ''}
-                  </button>
-                `).join('')}
-              </div>
+              <p class="tea-meta">${escapeHtml(topic.levelLabel)}</p>
+              <h2>${escapeHtml(topic.title)}</h2>
             </div>
+            <nav class="surface-card tea-steps" aria-label="Các phần của bài học">
+              ${sections.map((s, i) => `
+                <button type="button" data-topic-sec="${s.id}" class="${s.done ? 'done' : ''}"
+                  aria-label="Phần ${i + 1}, ${s.label}${s.done ? ', đã xong' : ''}"
+                  ${section === s.id ? 'aria-current="step"' : ''}>
+                  <span>${s.done ? teaIcon('check') : i + 1}</span>${s.label}
+                </button>`).join('')}
+            </nav>
 
             ${bodyHtml}
           </section>
         `;
       }
 
-      function renderSkillMeter(title, pct, barColor, isWeakest) {
+      function renderSkillMeter(title, pct, barColor, isWeakest, displayValue) {
         return `
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-[14px]">
               <span class="font-semibold">${escapeHtml(title)}</span>
               <div class="flex items-center gap-2">
                 ${isWeakest ? '<span class="text-[11px] px-2 py-0.5 rounded-full status-chip-warning font-bold">Ưu tiên</span>' : ''}
-                <span class="font-bold tabular-nums">${pct}%</span>
+                <span class="font-bold tabular-nums">${displayValue}</span>
               </div>
             </div>
             <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--content);">
-              <div class="h-full rounded-full transition-all duration-300" style="width:${Math.max(6, pct)}%; background:${barColor};"></div>
+              <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${barColor};"></div>
             </div>
           </div>
         `;
@@ -5485,7 +5834,7 @@
                 ${filtered.map(item => {
                   const active = !activeQuery && item.word === entry.word;
                   return `
-                    <button type="button" data-vocab-word="${escapeHtml(item.word)}" class="min-h-[40px] px-3.5 rounded-xl text-[14px] font-bold border shrink-0 transition-all ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
+                    <button type="button" aria-pressed="${active}" data-vocab-word="${escapeHtml(item.word)}" class="min-h-[40px] px-3.5 rounded-xl text-[14px] font-bold border shrink-0 transition-all ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
                       ${escapeHtml(item.word)}
                     </button>
                   `;
@@ -5683,7 +6032,7 @@
                   const active = it.id === item.id;
                   const mark = st === 'mastered' ? ' ✓' : '';
                   return `
-                    <button type="button" data-pron-item="${it.id}" class="min-h-[40px] px-3.5 rounded-xl text-[14px] font-bold border shrink-0 whitespace-nowrap transition-all ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
+                    <button type="button" aria-pressed="${active}" data-pron-item="${it.id}" class="min-h-[40px] px-3.5 rounded-xl text-[14px] font-bold border shrink-0 whitespace-nowrap transition-all ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
                       ${escapeHtml(it.word)}${mark}
                     </button>
                   `;
@@ -5867,7 +6216,7 @@
                   const active = l.id === lesson.id;
                   const done = !!state.listeningDone[l.id];
                   return `
-                    <button type="button" data-listen-item="${l.id}" class="min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold border shrink-0 whitespace-nowrap transition-all ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
+                    <button type="button" aria-pressed="${active}" data-listen-item="${l.id}" class="min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold border shrink-0 whitespace-nowrap transition-all ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
                       Bài ${idx + 1}${done ? ' ✓' : ''}
                     </button>
                   `;
@@ -6023,7 +6372,7 @@
                   const active = s.id === sc.id;
                   const done = !!state.speakingDone[s.id];
                   return `
-                    <button type="button" data-speak-scenario="${s.id}" class="min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold border shrink-0 whitespace-nowrap transition-all ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
+                    <button type="button" aria-pressed="${active}" data-speak-scenario="${s.id}" class="min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold border shrink-0 whitespace-nowrap transition-all ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-transparent'}">
                       Tình huống ${idx + 1}${done ? ' ✓' : ''}
                     </button>
                   `;
@@ -6281,13 +6630,13 @@
       function openAssessmentModal() {
         stopArtSequence();
         testState = { idx: 0, answers: {} };
-        document.getElementById('assessment-modal').classList.remove('hidden');
+        showDialog('assessment-modal', 'btn-close-assessment');
         renderAssessmentBody();
       }
 
       function closeAssessmentModal() {
         VoiceEngine.stop();
-        document.getElementById('assessment-modal').classList.add('hidden');
+        hideDialog('assessment-modal');
       }
 
       function renderAssessmentBody() {
@@ -6443,6 +6792,13 @@
         else if (state.activeTab === 'speaking') container.innerHTML = renderSpeaking();
         else if (state.activeTab === 'review') container.innerHTML = renderReview();
 
+        // Keep the selected item visible after rebuilding a horizontal picker.
+        container.querySelectorAll('.overflow-x-auto').forEach(strip => {
+          const selected = strip.querySelector('.active, [aria-pressed="true"]');
+          if (!selected || strip.scrollWidth <= strip.clientWidth) return;
+          strip.scrollLeft = selected.offsetLeft - strip.firstElementChild.offsetLeft
+            - (strip.clientWidth - selected.offsetWidth) / 2;
+        });
         bindDynamicEvents(container);
         updateHeaderBadges();
 
@@ -6489,13 +6845,20 @@
 
         // Overview jumps, Roadmap level switcher, & Topic cards
         root.querySelectorAll('[data-jump]').forEach(btn => {
-          btn.onclick = () => switchTab(btn.getAttribute('data-jump'));
+          btn.onclick = () => {
+            const tab = btn.getAttribute('data-jump');
+            if (btn.classList.contains('tea-review')) state.ui.srsFilter = getDueCards().length ? 'due' : 'all';
+            switchTab(tab);
+          };
         });
         root.querySelectorAll('[data-roadmap-level]').forEach(btn => {
           btn.onclick = () => {
-            state.ui.roadmapLevel = btn.getAttribute('data-roadmap-level');
+            const query = root.querySelector('#ov-quick-word-input').value;
+            state.ui.roadmapLevel = btn.dataset.roadmapLevel;
             saveState();
             renderMain();
+            root.querySelector('#ov-quick-word-input').value = query;
+            root.querySelector('[data-roadmap-level][aria-pressed="true"]').focus({ preventScroll: true });
           };
         });
         root.querySelectorAll('[data-open-topic]').forEach(btn => {
@@ -6539,11 +6902,6 @@
             if (vIdx < 0 || vIdx >= vocabList.length) vIdx = 0;
             const entry = vocabList[vIdx];
             if (entry) {
-              if (!tp.vocabSeen) tp.vocabSeen = {};
-              if (!tp.vocabSeen[entry.word]) {
-                tp.vocabSeen[entry.word] = true;
-                saveState();
-              }
               const tWidget = root.querySelector('[data-art-widget-root="topic"]');
               bindArtWidgetEvents(tWidget, entry, 'topic');
 
@@ -6575,38 +6933,25 @@
               }
             }
 
+            function selectTopicWord(index) {
+              if (!vocabList[index]) return;
+              ArticulationPlayer.stop(true);
+              ArticulationPlayer.lastKey = null;
+              state.ui.topicVocabIdx = index;
+              state.ui.topicArtStep = 0;
+              saveState();
+              renderMain({ forceArt: state.settings.autoPlayArt !== false });
+              const strip = root.querySelector('[data-word-strip]');
+              strip.scrollIntoView({ block: 'start' });
+              strip.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+            }
             root.querySelectorAll('[data-topic-vocab]').forEach(btn => {
-              btn.onclick = () => {
-                ArticulationPlayer.stop(true);
-                ArticulationPlayer.lastKey = null;
-                state.ui.topicVocabIdx = Number(btn.getAttribute('data-topic-vocab'));
-                state.ui.topicArtStep = 0;
-                saveState();
-                renderMain({ forceArt: state.settings.autoPlayArt !== false });
-              };
+              btn.onclick = () => selectTopicWord(Number(btn.dataset.topicVocab));
             });
             const prevV = root.querySelector('#topic-vocab-prev');
-            if (prevV) prevV.onclick = () => {
-              if (vIdx > 0) {
-                ArticulationPlayer.stop(true);
-                ArticulationPlayer.lastKey = null;
-                state.ui.topicVocabIdx = vIdx - 1;
-                state.ui.topicArtStep = 0;
-                saveState();
-                renderMain({ forceArt: state.settings.autoPlayArt !== false });
-              }
-            };
+            if (prevV) prevV.onclick = () => selectTopicWord(vIdx - 1);
             const nextV = root.querySelector('#topic-vocab-next');
-            if (nextV) nextV.onclick = () => {
-              if (vIdx < vocabList.length - 1) {
-                ArticulationPlayer.stop(true);
-                ArticulationPlayer.lastKey = null;
-                state.ui.topicVocabIdx = vIdx + 1;
-                state.ui.topicArtStep = 0;
-                saveState();
-                renderMain({ forceArt: state.settings.autoPlayArt !== false });
-              }
-            };
+            if (nextV) nextV.onclick = () => selectTopicWord(vIdx + 1);
           }
 
           root.querySelectorAll('[data-topic-ctx]').forEach(btn => {
@@ -6701,7 +7046,8 @@
           const donePractice = root.querySelector('#topic-done-practice');
           if (donePractice) {
             donePractice.onclick = () => {
-              if (!tp.practice) { tp.practice = true; state.dailyDone.speak = true; addXp(15, 'speaking'); }
+              dailyProgress(state).speak = true;
+              if (!tp.practice) { tp.practice = true; addXp(15, 'speaking'); }
               state.ui.topicSection = 'quiz';
               saveState();
               renderMain();
@@ -6709,11 +7055,15 @@
             };
           }
 
+          const topicQuizState = tp.quizSession || { answers: {}, submitted: false };
           root.querySelectorAll('[data-topic-q]').forEach(btn => {
             btn.onclick = () => {
               if (topicQuizState.submitted) return;
-              topicQuizState.answers[btn.getAttribute('data-topic-q')] = Number(btn.getAttribute('data-topic-opt'));
+              topicQuizState.answers[btn.dataset.topicQ] = Number(btn.dataset.topicOpt);
+              tp.quizSession = topicQuizState;
+              saveState();
               renderMain();
+              root.querySelector(`[data-topic-q="${btn.dataset.topicQ}"][aria-pressed="true"]`).focus({ preventScroll: true });
             };
           });
           const quizSubmit = root.querySelector('#topic-quiz-submit');
@@ -6738,7 +7088,8 @@
           const quizRetry = root.querySelector('#topic-quiz-retry');
           if (quizRetry) {
             quizRetry.onclick = () => {
-              topicQuizState = { answers: {}, submitted: false };
+              delete tp.quizSession;
+              saveState();
               renderMain();
             };
           }
@@ -6959,7 +7310,7 @@
             btn.onclick = () => {
               const val = btn.getAttribute('data-pron-rate');
               state.pronunciationProgress[activePron.id] = val;
-              state.dailyDone.pron = true;
+              dailyProgress(state).pron = true;
               if (val === 'hard') {
                 addPhraseToSrs({
                   en: activePron.sentence,
@@ -7002,7 +7353,7 @@
             btn.onclick = () => { listenSession.selectedWords[Number(btn.getAttribute('data-clear-blank'))] = ''; listenSession.checked = false; renderMain(); };
           });
           const lisCheck = root.querySelector('#lis-check-cloze');
-          if (lisCheck) lisCheck.onclick = () => { listenSession.checked = true; listenSession.showXray = true; state.listeningDone[activeLesson.id] = true; state.dailyDone.listen = true; addXp(12, 'listening'); renderMain(); };
+          if (lisCheck) lisCheck.onclick = () => { listenSession.checked = true; listenSession.showXray = true; state.listeningDone[activeLesson.id] = true; dailyProgress(state).listen = true; addXp(12, 'listening'); renderMain(); };
           const lisReset = root.querySelector('#lis-reset-cloze');
           if (lisReset) lisReset.onclick = () => { listenSession.selectedWords = []; listenSession.checked = false; renderMain(); };
           const lisXray = root.querySelector('#lis-toggle-xray');
@@ -7011,7 +7362,7 @@
             btn.onclick = () => {
               listenSession.quizChoice = Number(btn.getAttribute('data-lis-quiz'));
               state.listeningDone[activeLesson.id] = true;
-              state.dailyDone.listen = true;
+              dailyProgress(state).listen = true;
               if (listenSession.quizChoice === activeLesson.correctOption) { addXp(10, 'listening'); showToast('Chính xác! Bạn đã nghe hiểu đúng ý chính.', 'success'); }
               saveState();
               renderMain();
@@ -7077,7 +7428,7 @@
           const rpNext = root.querySelector('#rp-next-turn');
           if (rpNext) rpNext.onclick = () => { if (roleplaySession.stepIndex < activeSc.turns.length - 1) { roleplaySession.stepIndex++; renderMain(); } };
           const rpFinish = root.querySelector('#rp-finish');
-          if (rpFinish) rpFinish.onclick = () => { state.speakingDone[activeSc.id] = true; state.dailyDone.speak = true; addXp(15, 'speaking'); showToast('Hoàn thành tình huống giao tiếp! +15 XP', 'success'); renderMain(); };
+          if (rpFinish) rpFinish.onclick = () => { state.speakingDone[activeSc.id] = true; dailyProgress(state).speak = true; addXp(15, 'speaking'); showToast('Hoàn thành tình huống giao tiếp! +15 XP', 'success'); renderMain(); };
         }
 
         // SRS Review events
@@ -7188,8 +7539,8 @@
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          closeVoiceSheet();
-          closeAssessmentModal();
+          if (!document.getElementById('voice-settings-panel').classList.contains('hidden')) closeVoiceSheet();
+          else if (!document.getElementById('assessment-modal').classList.contains('hidden')) closeAssessmentModal();
         }
       });
       document.getElementById('global-speed-slider').addEventListener('input', (e) => {
