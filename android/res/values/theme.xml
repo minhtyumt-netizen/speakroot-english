@@ -1,0 +1,13 @@
+<resources>
+  <style name="TeaTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:fontFamily">sans</item>
+    <item name="android:windowBackground">#FFF9ED</item>
+    <item name="android:windowSplashScreenBackground">#FFF9ED</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@mipmap/tea</item>
+    <item name="android:colorAccent">#176140</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+    <item name="android:forceDarkAllowed">false</item>
+  </style>
+  <color name="matcha">#11513E</color>
+</resources>

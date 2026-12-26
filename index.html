@@ -4258,17 +4258,20 @@
       document.addEventListener('pointerdown', markUserInteracted, { once: true, passive: true });
       document.addEventListener('keydown', markUserInteracted, { once: true, passive: true });
 
+      // WebView uses Android's speech services. Browsers keep their native Web Speech API.
+      const device=window.TeaDevice;
+      const speechSynth=device?.synth || window.speechSynthesis;
       const VoiceEngine = {
         voices: [],
         init() {
-          if (!('speechSynthesis' in window)) return;
-          const load = () => { this.voices = window.speechSynthesis.getVoices() || []; };
+          if (!speechSynth) return;
+          const load = () => { this.voices = speechSynth.getVoices() || []; };
           load();
-          window.speechSynthesis.onvoiceschanged = load;
+          speechSynth.onvoiceschanged = load;
         },
         pickVoice(accent) {
-          if (!this.voices.length && 'speechSynthesis' in window) {
-            this.voices = window.speechSynthesis.getVoices() || [];
+          if (!this.voices.length && speechSynth) {
+            this.voices = speechSynth.getVoices() || [];
           }
           const exact = this.voices.find(v => v.lang && v.lang.toLowerCase() === accent.toLowerCase() && /google|samantha|daniel|natural|enhanced/i.test(v.name));
           if (exact) return exact;
@@ -4277,8 +4280,8 @@
           return this.voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) || null;
         },
         stop() {
-          if ('speechSynthesis' in window) {
-            try { window.speechSynthesis.cancel(); } catch (e) {}
+          if (speechSynth) {
+            try { speechSynth.cancel(); } catch (e) {}
           }
         },
         speak(text, opts = {}) {
@@ -4286,14 +4289,14 @@
           if (!opts.fromArticulation && typeof ArticulationPlayer !== 'undefined' && ArticulationPlayer.active) {
             ArticulationPlayer.stop(false);
           }
-          if (!('speechSynthesis' in window)) {
+          if (!speechSynth) {
             showToast('Trình duyệt hiện tại chưa hỗ trợ phát âm thanh tự động (Web Speech API).', 'warning');
             opts.onEnd?.(false);
             return;
           }
           try {
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(text);
+            speechSynth.cancel();
+            const utter = device ? {text} : new SpeechSynthesisUtterance(text);
             const accent = opts.accent || state.settings.accent || 'en-US';
             const rate = clampSpeed(typeof opts.rate === 'number' ? opts.rate : state.settings.speed);
             utter.lang = accent;
@@ -4322,7 +4325,7 @@
             };
             utter.onend = () => restore(true);
             utter.onerror = () => restore(false);
-            window.speechSynthesis.speak(utter);
+            speechSynth.speak(utter);
           } catch (e) {
             showToast('Không thể phát âm lúc này. Hãy thử bấm lại.', 'warning');
             opts.onEnd?.(false);
@@ -4628,7 +4631,7 @@
 
       const speechLab = document.getElementById('speech-lab');
       const speechEl = key => document.getElementById('speech-' + key);
-      const Recognizer = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const Recognizer = device ? device.Recognizer : window.SpeechRecognition || window.webkitSpeechRecognition;
       const canRecord = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
       const recordBtn = speechEl('record');
       const replay = speechEl('replay');
@@ -4686,6 +4689,13 @@
         const local = speechEl('local').checked;
         speechEl('privacy').textContent = (local ? '' : 'Trình duyệt có thể gửi giọng nói đến dịch vụ nhận diện. ') +
           (canRecord ? 'TeaEnglish chỉ giữ tạm bản thu đến khi bạn thu lại, đổi bài hoặc đóng cửa sổ.' : 'Thiết bị này không hỗ trợ lưu bản nghe lại.');
+        if(device){
+          speechEl('privacy').textContent=local?'Bản thu chỉ ở trên máy và được xóa khi bạn đóng cửa sổ hoặc thu lại.':
+            'Android có thể gửi giọng nói tới dịch vụ nhận diện. Để nghe lại bản thu thay vì chấm điểm, chọn chế độ chỉ thu bên trên.';
+          if(!canRecord && !Recognizer)speechStatus('Hãy cập nhật Android System WebView để dùng micro.',true);
+          else speechStatus(local?'Thu và nghe lại trên máy.':'Đọc theo mẫu sau khi thấy “Đang nghe”.');
+          return;
+        }
         if (!canRecord && !Recognizer) speechStatus('Trình duyệt này chưa hỗ trợ thu hoặc chấm giọng nói. Hãy mở trang trong Chrome và cấp quyền mic.', true);
         else if (!Recognizer) speechStatus('Trình duyệt này chỉ hỗ trợ thu và nghe lại. Thử mở trang bằng Chrome để chấm điểm.', true);
         else speechStatus(local ? 'Chỉ thu âm, không chấm điểm.' : 'Đọc theo mẫu để nhận điểm trên thang 100.');
@@ -4808,7 +4818,7 @@
       }
 
       const micErrors = new Map([
-        ['not-allowed', 'Chưa có quyền mic hoặc nhận diện. Kiểm tra quyền của trang trong trình duyệt rồi thử lại.'],
+        ['not-allowed', device ? 'Cho phép TeaEnglish dùng micro trong Cài đặt → Ứng dụng → TeaEnglish → Quyền.' : 'Chưa có quyền mic hoặc nhận diện. Kiểm tra quyền của trang trong trình duyệt rồi thử lại.'],
         ['service-not-allowed', 'Dịch vụ nhận diện bị chặn. Hãy thử chế độ chỉ thu âm.'],
         ['audio-capture', 'Không lấy được âm thanh. Kiểm tra mic và đóng ứng dụng khác đang dùng mic.'],
         ['network', 'Chưa kết nối được dịch vụ nhận diện. Kiểm tra mạng hoặc chọn chỉ thu âm.'],
@@ -4905,7 +4915,15 @@
         recordBtn.textContent = 'Hủy';
         speechStatus('Đang mở mic… Hãy cho phép truy cập khi được hỏi.');
         try {
-          if (canRecord) {
+          if (device) {
+            t.waitingPermission = true;
+            const allowed = await device.requestMic();
+            t.waitingPermission = false;
+            if (take !== t) return;
+            if (!allowed) return finishTake(t, micErrors.get('not-allowed'));
+          }
+          // Android speech recognition needs exclusive access to the microphone.
+          if (canRecord && (!device || t.local)) {
             t.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             if (take !== t) { stopMic(t); return; }
             try { startRecorder(t); } catch {
@@ -4960,7 +4978,7 @@
       speechLab.oncancel = e => { e.preventDefault(); closeSpeech(); };
       window.addEventListener('pagehide', closeSpeech);
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden && take) {
+        if (document.hidden && take && !take.waitingPermission) {
           cancelTake();
           speechControls(false);
           speechStatus('Đã tắt mic khi rời trang. Bấm thu để bắt đầu lại.');
@@ -5695,10 +5713,13 @@
         });
         const idx=state.ui.topicVocabIdx;
         const next=topic.vocab[idx+1];
-        if(root.querySelector('.word-picture') && next && !navigator.connection?.saveData){
-          const img=new Image();
-          img.fetchPriority='low';
-          img.src=pictureUrl(wordPicture(topic,next).key);
+        if(root.querySelector('.word-picture') && next && (device || !navigator.connection?.saveData)){
+          for(const upcoming of topic.vocab.slice(idx+1,idx+3)){
+            const image=new Image();
+            image.fetchPriority='low';
+            image.src=pictureUrl(wordPicture(topic,upcoming).key);
+            image.decode?.().catch(()=>{});
+          }
         }
         on('#topic-vocab-prev',()=>goToWord(idx-1));
         on('#topic-vocab-next',()=>{
@@ -5738,6 +5759,7 @@
         on('[data-recall-pick]',btn=>{
           if(review.picked!=null)return;
           review.picked=Number(btn.dataset.recallPick);
+          device?.feedback(review.picked===idxQ);
           saveState();renderMain({autoPlayArt:false});
           root.querySelector('#recall-next').focus({preventScroll:true});
           root.querySelector('.recall [role=status]').scrollIntoView({block:'nearest'});
@@ -5822,6 +5844,8 @@
         root.querySelectorAll('[data-scene-answer]').forEach(btn=>btn.onclick=()=>{
           tp.sceneAnswers ||= {};
           tp.sceneAnswers[tp.scene||0]=Number(btn.dataset.sceneAnswer);
+          const lesson=TOPIC_CURRICULUM[state.ui.activeTopicId];
+          device?.feedback(lesson.cultureRules[tp.scene||0].correct===tp.sceneAnswers[tp.scene||0]);
           saveState();renderMain();
           const chosen=root.querySelector('[data-scene-answer][aria-pressed="true"]');
           chosen.focus({preventScroll:true});
@@ -7497,6 +7521,7 @@
               const qs = topic.quiz || [];
               let score = 0;
               qs.forEach(q => { if (topicQuizState.answers[q.id] === q.correct) score++; });
+              device?.feedback(score>=4);
               const firstPass = !(tp.quizScore >= 4);
               tp.quizScore = Math.max(tp.quizScore || 0, score);
               if (score >= 4) {
@@ -7880,6 +7905,7 @@
         const resetBtn = root.querySelector('#btn-reset-data');
         if (resetBtn) {
           resetBtn.onclick = () => {
+            if(device && !confirm('Xóa toàn bộ tiến độ trên máy này? Thao tác này không thể hoàn tác.')) return;
             ArticulationPlayer.stop(true);
             ArticulationPlayer.lastKey = null;
             state = deepClone(DEFAULT_STATE);
@@ -7958,7 +7984,32 @@
         if(valid)landingURL.searchParams.delete('part');
         landingURL.searchParams.delete('topic');
         try {history.replaceState(history.state,'',landingURL);} catch {}
-      } else switchTab(state.activeTab || 'overview');
+      } else switchTab(device ? 'overview' : state.activeTab || 'overview');
+
+      device?.init({
+        settings:()=>state.settings,
+        setQuiet(quiet){state.settings.topicQuiet=quiet;saveState();},
+        voice:openVoiceSheet,
+        notice:msg=>showToast(msg,'warning'),
+        pause(){
+          stopHearing();ArticulationPlayer.stop();VoiceEngine.stop();replay.pause();
+          if(take && !take.waitingPermission){
+            cancelTake();speechControls(false);speechStatus('Đã tắt mic khi rời bài.');
+          }
+          saveState();
+        },
+        back(){
+          if(speechLab.open)closeSpeech();
+          else if(document.querySelector('.garden[open]'))document.querySelector('.garden').close();
+          else if(!document.getElementById('voice-settings-panel').classList.contains('hidden'))closeVoiceSheet();
+          else if(!document.getElementById('assessment-modal').classList.contains('hidden'))closeAssessmentModal();
+          else if(state.activeTab==='topic' && state.ui.topicMouth && document.querySelector('.show-mouth')){
+            state.ui.topicMouth=false;lessonStep();
+          }else if(state.activeTab!=='overview')switchTab('overview');
+          else return false;
+          return true;
+        }
+      });
 
       // The system font is ready immediately. Avoid competing with lessons on slow networks.
       function loadReadingFont() {
@@ -7970,7 +8021,7 @@
         font.fetchPriority='low';
         document.head.appendChild(font);
       }
-      window.addEventListener('load',()=>setTimeout(loadReadingFont,200),{once:true});
+      if(!device)window.addEventListener('load',()=>setTimeout(loadReadingFont,200),{once:true});
     })();
   </script>
 </body>
